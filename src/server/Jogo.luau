@@ -47,6 +47,13 @@ local BADGES_ERA: { [string]: number } = {
 	alta = 1843349409320890,
 }
 local BADGE_DONO = 1939407495041830
+-- badges de mapa completo (todas as linhas) e de completar os três
+local BADGES_MAPA: { [string]: number } = {
+	brasil = 2292098752181056,
+	eua = 2159435759037054,
+	europa = 3782837331141883,
+}
+local BADGE_MUNDO = 2691675418879707
 local AUTOSAVE_SEGUNDOS = 60
 
 type Sessao = {
@@ -124,6 +131,24 @@ local function badgesDeEra(s: any)
 		if id and i <= maior then
 			darBadge(s.jogador, id)
 		end
+	end
+end
+
+-- Mapas completos: cada mapa com todas as linhas dá a badge dele; os três juntos dão Around the World
+local function badgesDeMapa(s: any)
+	local completos = 0
+	for id, dados in MAPAS do
+		local e = s.mapas[id]
+		if e and type(e.trechos) == "table" and Economia.linhasCompletas(e, dados) >= #dados.linhas then
+			completos += 1
+			local b = BADGES_MAPA[id]
+			if b then
+				darBadge(s.jogador, b)
+			end
+		end
+	end
+	if completos >= 3 then
+		darBadge(s.jogador, BADGE_MUNDO)
 	end
 end
 
@@ -860,6 +885,7 @@ function Acoes.construir(s: Sessao, args: any): (boolean, string?)
 	if Economia.linhaCompleta(e, linha) then
 		ganharXp(s, e, Metas.XP.linha)
 		table.insert(s.eventos, { tipo = "linha", nome = linha.nome })
+		badgesDeMapa(s)
 	end
 	return true, nil
 end
@@ -1559,6 +1585,7 @@ local function aoEntrar(jogador: Player)
 		atualizarPlacar(s, nil)
 		enviarEstado(s)
 		badgesDeEra(s)
+		badgesDeMapa(s)
 		badgesDeDono()
 	end
 end

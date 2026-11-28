@@ -171,3 +171,45 @@ def vapor():
         df.ellipse([x - r, y - r, x + r, y + r], fill=255)
     pintar(img, fu.filter(ImageFilter.GaussianBlur(3)).point(lambda v: int(v * 0.85)), (240, 232, 220))
     return acabamento(img, ((760, 220, 40), (230, 520, 22), (820, 760, 18), (620, 180, 14)))
+
+def silhueta(mapa, alvo=600):
+    a = np.array(Image.open(f"/tmp/{mapa}_terra_full.png"))
+    m = ((a[..., 0] > 200) & (a[..., 3] > 128)).astype(np.uint8) * 255
+    m = cv2.morphologyEx(m, cv2.MORPH_OPEN, np.ones((5, 5), np.uint8))
+    ys, xs = np.where(m > 0); m = m[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
+    im = Image.fromarray(m); e = alvo / max(im.size)
+    im = im.resize((int(im.width * e), int(im.height * e)), Image.LANCZOS)
+    out = M(); out.paste(im, ((S - im.width) // 2, (S - im.height) // 2 + 10)); return out
+
+def mapa_badge(mapa, alvo, fundo=None):
+    img = base(fundo) if fundo else base()
+    m = silhueta(mapa, alvo)
+    metal(img, m, halo=True)
+    # trilhos estilizados por cima: duas linhas tracejadas escuras
+    return acabamento(img, ((250, 250, 40), (800, 300, 26), (780, 780, 20), (240, 760, 16)))
+
+def mundo():
+    img = base(((40, 60, 95), (26, 34, 60), (12, 14, 28)))
+    g = M(); d = ImageDraw.Draw(g)
+    d.ellipse([272, 272, 752, 752], fill=255)
+    metal(img, g, [(120, 170, 220), (60, 110, 170), (30, 60, 110), (70, 120, 180), (20, 40, 80)], halo=False)
+    h = Image.new("RGBA", (S, S), (255, 200, 90, 0)); h.putalpha(dil(g, 30).filter(ImageFilter.GaussianBlur(35)).point(lambda v: int(v * 0.45))); img.alpha_composite(h)
+    g2 = grad([(120, 170, 220), (60, 110, 170), (30, 60, 110), (70, 120, 180), (20, 40, 80)]); g2.putalpha(g); img.alpha_composite(g2); bisel(img, g, 1.0, 6)
+    # meridianos
+    lin = M(); dl = ImageDraw.Draw(lin)
+    for k in (0.3, 0.62, 0.9): dl.ellipse([C - 240 * k, 272, C + 240 * k, 752], outline=255, width=5)
+    for yv, k in ((C, 1.0), (C - 120, 0.87), (C + 120, 0.87), (C - 200, 0.55), (C + 200, 0.55)):
+        dl.line([(C - 240 * k, yv), (C + 240 * k, yv)], fill=255, width=5)
+    gg = grad(OURO); gg.putalpha(ImageChops.multiply(lin, g)); img.alpha_composite(gg)
+    # anel de trilho em volta
+    an = M(); da = ImageDraw.Draw(an); da.ellipse([200, 380, 824, 644], outline=255, width=30)
+    corte = M(); ImageDraw.Draw(corte).rectangle([0, 0, S, C], fill=255)
+    tras = ImageChops.multiply(an, corte)
+    fr = ImageChops.subtract(an, corte)
+    metal(img, fr, PRATA)
+    dorm = M(); dd = ImageDraw.Draw(dorm)
+    for i in range(16):
+        a = math.pi * (0.05 + i * 0.9 / 15); x = C + 312 * math.cos(a); y = C + 132 * math.sin(a)
+        dd.line([(x, y - 22), (x, y + 22)], fill=255, width=10)
+    pintar(img, ImageChops.multiply(dorm, fr.point(lambda v: 255 if v > 0 else 0)).point(lambda v: v // 2), (60, 30, 12))
+    return acabamento(img, ((230, 240, 38), (790, 250, 26), (800, 800, 20), (240, 790, 16)))
