@@ -1928,6 +1928,21 @@ function MapaView._layoutMonumentos(self: MapaView)
 	local tam = tamanhoMonumento(z)
 	local ocupados = if eu.ocupadosZoom == z then eu.ocupados or {} else {}
 	local meio = tam * 0.42
+	-- a escolha do lado é refeita só quando o zoom muda bastante (ou a situação das linhas muda);
+	-- no meio do zoom o ícone só acompanha, com o mesmo lado: sem isso o zoom engasgava
+	local refazer = eu.monZoom == nil or math.abs(math.log(z / eu.monZoom)) > 0.18 or eu.monChave ~= self.assinaturaTrens
+	if not refazer then
+		for _, item in eu.monumentos do
+			local c = item.pos * z
+			local p = c + (item.direcao or Vector2.new(-1, 0)) * (tam * (item.fatorRaio or 0.85))
+			item.desvioTela = p - c
+			item.icone.Position = UDim2.fromOffset(p.X, p.Y)
+			item.icone.Size = UDim2.fromOffset(tam, tam)
+		end
+		return
+	end
+	eu.monZoom = z
+	eu.monChave = self.assinaturaTrens
 	for _, item in eu.monumentos do
 		local c = item.pos * z
 		-- trilhos perto da cidade, já em pixels do conteúdo
@@ -1940,10 +1955,12 @@ function MapaView._layoutMonumentos(self: MapaView)
 			end
 		end
 		local melhor, melhorNota = c + Vector2.new(-tam, 0), math.huge
-		for _, raio in { tam * 0.85, tam * 1.35 } do
+		for _, fator in { 0.85, 1.35 } do
+			local raio = tam * fator
 			for k = 0, 7 do
 				local ang = math.rad(180 + k * 45) -- começa pela esquerda (o nome fica à direita)
-				local p = c + Vector2.new(math.cos(ang), math.sin(ang)) * raio
+				local direcao = Vector2.new(math.cos(ang), math.sin(ang))
+				local p = c + direcao * raio
 				local nota = raio * 0.05 + k * 0.01
 				local r0x, r0y, r1x, r1y = p.X - meio, p.Y - meio, p.X + meio, p.Y + meio
 				for _, o in ocupados do
@@ -1961,6 +1978,7 @@ function MapaView._layoutMonumentos(self: MapaView)
 				end
 				if nota < melhorNota then
 					melhor, melhorNota = p, nota
+					item.direcao, item.fatorRaio = direcao, fator
 				end
 			end
 		end
