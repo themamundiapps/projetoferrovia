@@ -21,6 +21,7 @@ local Jornal = require(Shared:WaitForChild("Jornal"))
 local Tarifas = require(Shared:WaitForChild("Tarifas"))
 local Decisoes = require(Shared:WaitForChild("Decisoes"))
 local Loja = require(Shared:WaitForChild("Loja"))
+local Monumentos = require(Shared:WaitForChild("Monumentos"))
 local DadosBrasil = require(Shared:WaitForChild("Dados"):WaitForChild("Brasil"))
 local DadosEUA = require(Shared:WaitForChild("Dados"):WaitForChild("EUA"))
 local DadosEuropa = require(Shared:WaitForChild("Dados"):WaitForChild("Europa"))
@@ -326,6 +327,18 @@ local function sanear(salvo: any): EstadoMapa
 	end
 	e.tutorial = salvo.tutorial == true
 	e.tarifas = Tarifas.sanear(salvo.tarifas)
+	-- monumentos: só ids que existem em algum mapa; o valor é o horário da construção
+	if type(salvo.monumentos) == "table" then
+		for k, v in salvo.monumentos do
+			if type(k) == "string" and numero(v) then
+				for mapaId in Monumentos.lista do
+					if Monumentos.achar(mapaId, k) then
+						(e.monumentos :: any)[k] = v
+					end
+				end
+			end
+		end
+	end
 	if type(salvo.nomeCompanhia) == "string" and #salvo.nomeCompanhia <= 64 then
 		e.nomeCompanhia = salvo.nomeCompanhia
 	end
@@ -478,6 +491,7 @@ local function pacoteEstado(s: Sessao, renda: number?): any
 		nomeCompanhia = e.nomeCompanhia,
 		decisoes = e.decisoes,
 		tarifas = e.tarifas,
+		monumentos = e.monumentos,
 		jornal = e.jornal,
 		eventos = s.eventos,
 		trechos = e.trechos,
@@ -995,6 +1009,41 @@ function Acoes.melhorarEstacao(s: Sessao, args: any): (boolean, string?)
 	e.estacoes[args.estacao] = Economia.nivelEstacao(e, args.estacao) + 1
 	Metas.contar(e, "estacoes", 1)
 	ganharXp(s, e, Metas.XP.estacao)
+	return true, nil
+end
+
+-- Constrói um monumento do mapa atual (requisitos e preço em Monumentos.luau). Os outros jogadores
+-- do servidor veem no chat.
+function Acoes.monumento(s: Sessao, args: any): (boolean, string?)
+	if type(args) ~= "table" or type(args.id) ~= "string" then
+		return false, L("Pedido inválido.", "Invalid request.")
+	end
+	local dados = MAPAS[s.mapaAtual]
+	local e = s.mapas[s.mapaAtual]
+	local m = Monumentos.achar(s.mapaAtual, args.id)
+	if not m then
+		return false, L("Monumento desconhecido.", "Unknown monument.")
+	end
+	if Monumentos.construido(e, m.id) then
+		return false, L("Este monumento já foi construído.", "This monument is already built.")
+	end
+	local _, ok = Monumentos.requisitos(e, dados, m)
+	if not ok then
+		return false, L("Ainda faltam requisitos para este monumento.", "This monument's requirements aren't met yet.")
+	end
+	local custo = Monumentos.custo(e, dados, m)
+	if e.dinheiro < custo then
+		return false, L("Dinheiro insuficiente.", "Not enough money.")
+	end
+	e.dinheiro -= custo
+	e.monumentos = e.monumentos or {}
+	;(e.monumentos :: any)[m.id] = os.time()
+	table.insert(s.eventos, { tipo = "monumento", id = m.id })
+	for _, outro in Players:GetPlayers() do
+		if outro ~= s.jogador then
+			remoteConquista:FireClient(outro, s.jogador.DisplayName, "monumento:" .. s.mapaAtual .. ":" .. m.id)
+		end
+	end
 	return true, nil
 end
 

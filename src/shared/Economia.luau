@@ -159,6 +159,7 @@ export type EstadoMapa = {
 	jornal: Jornal, -- eventos do Jornal da Companhia (ver Jornal.luau)
 	decisoes: EstadoDecisoes, -- eventos com escolha (ver Decisoes.luau)
 	tarifas: Tarifas.EstadoTarifas?, -- preço por classe e serviço de bordo (ver Tarifas.luau)
+	monumentos: { [string]: number }?, -- id do monumento -> horário em que foi construído (ver Monumentos.luau)
 	-- compras na loja (não vai no save do mapa: o servidor monta a partir dos passes do jogador e do
 	-- save da loja, e manda junto com o estado). Ver Loja.luau.
 	loja: EstadoLoja?,
@@ -195,6 +196,7 @@ function Economia.estadoNovo(): EstadoMapa
 		jornal = { ativos = {}, edicoes = {}, proximo = 0 },
 		decisoes = { pendente = nil, efeitos = {}, vistas = {}, historico = {} },
 		tarifas = Tarifas.padrao(),
+		monumentos = {},
 	}
 end
 
@@ -339,6 +341,17 @@ end
 function Economia.offlineMaximo(estado: EstadoMapa): number
 	local loja = estado.loja
 	return if loja and loja.offline then Loja.OFFLINE_LONGO_SEGUNDOS else Economia.OFFLINE_MAX_SEGUNDOS
+end
+
+-- Cada monumento construído soma este tanto na renda do mapa inteiro.
+Economia.BONUS_MONUMENTO = 0.05
+
+function Economia.fatorMonumentos(estado: EstadoMapa): number
+	local n = 0
+	for _ in estado.monumentos or {} do
+		n += 1
+	end
+	return 1 + Economia.BONUS_MONUMENTO * n
 end
 
 function Economia.fatorNivel(estado: EstadoMapa): number
@@ -1070,7 +1083,8 @@ function Economia.balanco(estado: EstadoMapa, dados: any, semLoja: boolean?): Ba
 	local rede = Economia.rede(estado, dados)
 	local cargas = Economia.cargasPorLinha(estado, dados)
 	local satisfacao = Economia.satisfacao(estado, dados, rede)
-	local fatorSat = (0.85 + 0.3 * satisfacao) * Economia.fatorNivel(estado) * (if semLoja then 1 else Economia.fatorLoja(estado))
+	local fatorSat = (0.85 + 0.3 * satisfacao) * Economia.fatorNivel(estado) * Economia.fatorMonumentos(estado)
+		* (if semLoja then 1 else Economia.fatorLoja(estado))
 	local eventos = Economia.eventosAtivos(estado)
 	for _, ev in Economia.efeitosDecisoes(estado) do
 		table.insert(eventos, ev)

@@ -12,6 +12,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Emojis = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Emojis"))
 local Assets = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Assets"))
+local Monumentos = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Monumentos"))
 local Idioma = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Idioma"))
 local Tracado = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Tracado"))
 
@@ -1845,6 +1846,100 @@ function MapaView._layout(self: MapaView)
 	end
 	eu.ocupados = ocupados -- os avisos que sobem das estações desviam destes retângulos
 	eu.ocupadosZoom = z
+	self:_layoutMonumentos()
+end
+
+-- ---------------------------------------------------------------- monumentos
+
+-- Tamanho do ícone do monumento na tela, pelo zoom.
+local function tamanhoMonumento(z: number): number
+	return math.clamp(26 + z * 9, 32, 72)
+end
+
+-- Situação de cada monumento do mapa: { [id] = "construido" | "disponivel" | "bloqueado" }.
+-- Os ícones são criados na primeira chamada; depois só muda a aparência.
+function MapaView.definirMonumentos(self: MapaView, situacoes: { [string]: string })
+	local eu = self :: any
+	if not eu.monumentos then
+		eu.monumentos = {}
+		for _, m in Monumentos.doMapa(eu.dados.id) do
+			local cidade = eu.dados.estacoes[m.cidade]
+			if not cidade then
+				continue
+			end
+			local icone = novo("ImageLabel", {
+				Name = "monumento_" .. m.id,
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				BackgroundTransparency = 1,
+				Image = m.imagem,
+				ZIndex = Z.estacao,
+			}, self.conteudo) :: ImageLabel
+			local escala = novo("UIScale", {}, icone) :: UIScale
+			table.insert(eu.monumentos, { m = m, pos = cidade.pos, icone = icone, escala = escala, situacao = "", pulso = nil })
+		end
+	end
+	for _, item in eu.monumentos do
+		local sit = situacoes[item.m.id] or "bloqueado"
+		if sit == item.situacao then
+			continue
+		end
+		item.situacao = sit
+		if item.pulso then
+			item.pulso:Cancel()
+			item.pulso = nil
+			item.escala.Scale = 1
+		end
+		local icone: ImageLabel = item.icone
+		if sit == "construido" then
+			-- pronto: colorido, inteiro
+			icone.ImageColor3 = Color3.new(1, 1, 1)
+			icone.ImageTransparency = 0
+		elseif sit == "disponivel" then
+			-- dá para construir: colorido, meio apagado, pulsando
+			icone.ImageColor3 = Color3.new(1, 1, 1)
+			icone.ImageTransparency = 0.3
+			item.pulso = TweenService:Create(item.escala, TweenInfo.new(0.8, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { Scale = 1.15 })
+			item.pulso:Play()
+		else
+			-- ainda bloqueado: uma sombra
+			icone.ImageColor3 = Color3.fromRGB(70, 60, 50)
+			icone.ImageTransparency = 0.65
+		end
+	end
+	self:_layoutMonumentos()
+end
+
+function MapaView._layoutMonumentos(self: MapaView)
+	local eu = self :: any
+	if not eu.monumentos then
+		return
+	end
+	local z = self.zoom
+	local tam = tamanhoMonumento(z)
+	for _, item in eu.monumentos do
+		local p = item.pos * z + item.m.desvio * (tam / 48)
+		item.icone.Position = UDim2.fromOffset(p.X, p.Y)
+		item.icone.Size = UDim2.fromOffset(tam, tam)
+	end
+end
+
+-- Cidade do monumento cujo ícone está sob um ponto do mapa (raio em pixels de TELA), ou nil.
+function MapaView.monumentoProximo(self: MapaView, ponto: Vector2, raioTela: number): string?
+	local eu = self :: any
+	if not eu.monumentos then
+		return nil
+	end
+	local z = self.zoom
+	local tam = tamanhoMonumento(z)
+	local melhor, melhorDist = nil, (raioTela + tam * 0.4) / z
+	for _, item in eu.monumentos do
+		local centro = item.pos + item.m.desvio * (tam / 48) / z
+		local d = (centro - ponto).Magnitude
+		if d < melhorDist then
+			melhor, melhorDist = item.m.cidade, d
+		end
+	end
+	return melhor
 end
 
 -- ---------------------------------------------------------------- entrada

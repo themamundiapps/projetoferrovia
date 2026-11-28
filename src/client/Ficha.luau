@@ -9,6 +9,7 @@ local Economia = require(Shared:WaitForChild("Economia"))
 local Emojis = require(Shared:WaitForChild("Emojis"))
 local Idioma = require(Shared:WaitForChild("Idioma"))
 local Assets = require(Shared:WaitForChild("Assets"))
+local Monumentos = require(Shared:WaitForChild("Monumentos"))
 local HistoriasEra = require(Shared:WaitForChild("Dados"):WaitForChild("HistoriasEra"))
 
 local ORDEM_ERAS = { "vapor", "diesel", "eletrico", "alta" }
@@ -377,9 +378,87 @@ function Ficha._montar(self: Ficha, id: string, linhas: { any })
 	end)
 	local lMotivo = est:texto("fraco", "", sEstacao, 7)
 
+	-- monumento da cidade: desenho, requisitos e o botão de construir
+	local monumento = Monumentos.daCidade(dados.id, id)
+	local vivoMonumento: (() -> ())? = nil
+	if monumento then
+		local mon = monumento
+		local sMon = secao(Idioma.L("Monumento", "Monument"), 5)
+		local linhaMon = novo("Frame", {
+			LayoutOrder = 3,
+			Size = UDim2.new(1, 0, 0, 84),
+			BackgroundTransparency = 1,
+			ZIndex = 31,
+		}, sMon)
+		local desenho = novo("ImageLabel", {
+			Size = UDim2.fromOffset(84, 84),
+			BackgroundTransparency = 1,
+			Image = mon.imagem,
+			ZIndex = 32,
+		}, linhaMon) :: ImageLabel
+		local textos = novo("Frame", {
+			Position = UDim2.fromOffset(94, 0),
+			Size = UDim2.new(1, -94, 1, 0),
+			BackgroundTransparency = 1,
+			ZIndex = 31,
+		}, linhaMon)
+		est:lista(textos, 2)
+		local lNomeMon = est:texto("subtitulo", Idioma.t(mon.nome), textos, 1)
+		lNomeMon.TextSize = 17
+		local lSituacao = est:texto("fraco", "", textos, 2)
+		lSituacao.RichText = true
+		local lRequisitos = est:texto("corpo", "", sMon, 4)
+		lRequisitos.RichText = true
+		lRequisitos.TextSize = 14
+		local botaoMon = est:botao("principal", "", sMon, 5)
+		botaoMon.Name = "BtnMonumento"
+		botaoMon.Size = UDim2.new(1, 0, 0, 46)
+		botaoMon.Activated:Connect(function()
+			self.aoAgir:Fire("monumento", { id = mon.id })
+		end)
+		local lFalta = est:texto("fraco", "", sMon, 6)
+		vivoMonumento = function()
+			local estado = self.estado
+			local bonus = math.round(Economia.BONUS_MONUMENTO * 100)
+			if Monumentos.construido(estado, mon.id) then
+				desenho.ImageColor3 = Color3.new(1, 1, 1)
+				desenho.ImageTransparency = 0
+				lSituacao.Text = `<font color="#{c.positive:ToHex()}">{Idioma.L("Construído", "Built")} · +{bonus}% {Idioma.L("de renda no mapa", "income on this map")}</font>`
+				lRequisitos.Visible = false
+				botaoMon.Visible = false
+				lFalta.Visible = false
+				return
+			end
+			local reqs, ok = Monumentos.requisitos(estado, dados, mon)
+			desenho.ImageColor3 = if ok then Color3.new(1, 1, 1) else Color3.fromRGB(110, 100, 90)
+			desenho.ImageTransparency = if ok then 0 else 0.35
+			lSituacao.Text = Idioma.L(`Dá +{bonus}% de renda no mapa inteiro`, `Gives +{bonus}% income on the whole map`)
+			local partes = {}
+			for _, r in reqs do
+				local cor = if r.ok then c.positive else c.inkMuted
+				table.insert(partes, `<font color="#{cor:ToHex()}">{if r.ok then "✓" else "•"} {Idioma.t(r.texto)}</font>`)
+			end
+			lRequisitos.Text = table.concat(partes, "\n")
+			lRequisitos.Visible = true
+			botaoMon.Visible = true
+			local custo = Monumentos.custo(estado, dados, mon)
+			if not ok then
+				botaoMon.Text = `{Emojis.cadeado} {Idioma.L("Construir", "Build")} · {Economia.formatar(custo, simbolo)}`
+				est:habilitar(botaoMon, false)
+				lFalta.Text = ""
+			else
+				local podePagar = estado.dinheiro >= custo
+				botaoMon.Text = `{Emojis.monumento} {Idioma.L("Construir", "Build")} · {Economia.formatar(custo, simbolo)}`
+				est:habilitar(botaoMon, podePagar)
+				lFalta.Text = if podePagar then "" else T("ficha_faltam", Economia.formatar(custo - estado.dinheiro, simbolo))
+			end
+			lFalta.Visible = lFalta.Text ~= ""
+		end
+	end
+
 	-- linhas que passam pela cidade (tocar numa linha mostra ela no mapa)
 	if #linhas > 0 then
-		local sLinhas = secao(T("ficha_linhas"), 5)
+		local sLinhas = secao(T("ficha_linhas"), 6)
 		for i, l in linhas do
 			local cor: Color3 = est.era.linhas[l.linha.cor] or c.ink
 			local b = novo("TextButton", {
@@ -449,21 +528,24 @@ function Ficha._montar(self: Ficha, id: string, linhas: { any })
 	-- porto e produção
 	local lPorto: TextLabel? = nil
 	if e.porto then
-		lPorto = est:texto("corpo", "", secao(T("ficha_secao_porto"), 6), 3)
+		lPorto = est:texto("corpo", "", secao(T("ficha_secao_porto"), 7), 3)
 	end
 	local lProducao: TextLabel? = nil
 	if e.produz and (Economia.CARGAS :: any)[e.produz] then
-		lProducao = est:texto("corpo", "", secao(T("ficha_producao"), 7), 3)
+		lProducao = est:texto("corpo", "", secao(T("ficha_producao"), 8), 3)
 	end
 
 	-- história
-	local lHistoria = est:texto("corpo", Idioma.t(historiaNaEra(id, e, est.era.id)), secao(T("ficha_historia"), 8), 3)
+	local lHistoria = est:texto("corpo", Idioma.t(historiaNaEra(id, e, est.era.id)), secao(T("ficha_historia"), 9), 3)
 	lHistoria.FontFace = Font.new(f.body.Family, Enum.FontWeight.Regular, Enum.FontStyle.Italic)
 	lHistoria.LineHeight = 1.15
 
 	-- valores que mudam com o jogo
 	self._vivo = function()
 		local estado = self.estado
+		if vivoMonumento then
+			vivoMonumento()
+		end
 		local rede = Economia.rede(estado, dados)
 		local naRede = Economia.estacaoNaRede(estado, dados, id)
 		local mov = Economia.movimentoEstacao(estado, dados, id, rede)

@@ -17,6 +17,7 @@ local Idioma = require(Shared:WaitForChild("Idioma"))
 local L = Idioma.L
 local Emojis = require(Shared:WaitForChild("Emojis"))
 local Equipe = require(Shared:WaitForChild("Equipe"))
+local Monumentos = require(Shared:WaitForChild("Monumentos"))
 -- Mapas jogáveis; dadosAtual é o do mapa aberto (o servidor diz qual no estado: estado.mapa).
 local DADOS: { [string]: any } = {
 	brasil = require(Shared:WaitForChild("Dados"):WaitForChild("Brasil")),
@@ -243,6 +244,11 @@ local function aplicarNaTela(estado: any)
 	mapa.pinturas = (estado.loja or {}).pinturas == true -- passe Pinturas Especiais: locomotivas douradas
 	mapa:definirTrens(trensDoMapa(estado))
 	mapa:definirFrete(freteDoMapa(estado))
+	local sitMonumentos = {}
+	for _, m in Monumentos.doMapa(dadosAtual.id) do
+		sitMonumentos[m.id] = Monumentos.situacao(estado, dadosAtual, m)
+	end
+	mapa:definirMonumentos(sitMonumentos)
 	ui:atualizarEstado(estado)
 	menu:atualizarEstado(estado)
 	tutorial:atualizarEstado(estado)
@@ -311,6 +317,23 @@ local function avisarEventos(estado: any)
 				Celebracao.mostrar({ emoji = Emojis.medalha, titulo = L("CONQUISTA!", "ACHIEVEMENT!"), sub = m.nome, detalhe = `+{m.xp} XP`, fonte = fonteComemoracao() })
 				local eu = Players.LocalPlayer.DisplayName
 				chatSistema(L(`{Emojis.medalha} {eu} ganhou a conquista "{m.nome}"!`, `{Emojis.medalha} {eu} earned the achievement "{m.nome}"!`))
+			end
+		elseif ev.tipo == "monumento" then
+			local m = Monumentos.achar(dadosAtual.id, ev.id)
+			if m then
+				local nome = Idioma.t(m.nome)
+				Som.efeito("conquista")
+				ui:enfileirar(L(`{Emojis.monumento} Monumento construído: {nome}! +5% de renda no mapa`, `{Emojis.monumento} Monument built: {nome}! +5% income on this map`), 5)
+				Celebracao.mostrar({
+					emoji = Emojis.monumento,
+					titulo = L("MONUMENTO!", "MONUMENT!"),
+					sub = nome,
+					detalhe = L("+5% de renda no mapa", "+5% income on this map"),
+					grande = true,
+					fonte = fonteComemoracao(),
+				})
+				local eu = Players.LocalPlayer.DisplayName
+				chatSistema(L(`{Emojis.monumento} {eu} construiu "{nome}"!`, `{Emojis.monumento} {eu} built "{nome}"!`))
 			end
 		elseif ev.tipo == "nivel" then
 			Som.efeito("conquista")
@@ -554,8 +577,9 @@ local function montar(eraId: string, mapaNovo: boolean?)
 	end))
 
 	table.insert(conexoesTela, mapa.aoTocar.Event:Connect(function(pontoMapa: Vector2)
-		-- estação tem prioridade sobre trecho quando o toque cai em cima dela
-		local estacao = mapa:estacaoProxima(pontoMapa, 14)
+		-- estação tem prioridade sobre trecho quando o toque cai em cima dela; o ícone de um
+		-- monumento abre a ficha da cidade dele, onde dá para construir
+		local estacao = mapa:estacaoProxima(pontoMapa, 14) or mapa:monumentoProximo(pontoMapa, 4)
 		if estacao then
 			abrirCidade(estacao)
 			return
@@ -797,6 +821,17 @@ remoteEstado.OnClientEvent:Connect(aplicarEstado)
 local remoteConquista = Remotes:WaitForChild("Conquista", 10) :: RemoteEvent?
 if remoteConquista then
 	remoteConquista.OnClientEvent:Connect(function(nome: string, medalhaId: string)
+		-- monumento construído por outro jogador: "monumento:<mapa>:<id>"
+		local mapaId, monId = string.match(tostring(medalhaId), "^monumento:([%w_]+):([%w_]+)$")
+		if mapaId and monId and type(nome) == "string" then
+			local mon = Monumentos.achar(mapaId, monId)
+			if mon and ui then
+				local nomeMon = Idioma.t(mon.nome)
+				ui:conquistaDeOutro(L(`{Emojis.monumento} <b>{nome}</b> construiu <b>{nomeMon}</b>`, `{Emojis.monumento} <b>{nome}</b> built <b>{nomeMon}</b>`))
+				chatSistema(L(`{Emojis.monumento} {nome} construiu "{nomeMon}"!`, `{Emojis.monumento} {nome} built "{nomeMon}"!`))
+			end
+			return
+		end
 		local m = Metas.acharMedalha(medalhaId)
 		if m and ui and type(nome) == "string" then
 			ui:conquistaDeOutro(L(`{Emojis.medalha} <b>{nome}</b> ganhou a conquista <b>{m.nome}</b>`, `{Emojis.medalha} <b>{nome}</b> earned the achievement <b>{m.nome}</b>`))

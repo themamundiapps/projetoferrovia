@@ -34,6 +34,7 @@ local Emojis = {
 	distancia = "📏",
 	presente = "🎁",
 	prestigio = "⭐",
+	monumento = "🏛️",
 	conectar = "🔗",
 	construir = "🔨",
 	assinar = "✍️",
