@@ -463,4 +463,13 @@ Assets.Sons = {
 	erro = "rbxasset://sounds/switch.wav", -- embutido
 } :: { [string]: string }
 
+-- Locomotivas de lado no mapa (frente para a direita, 256x112): base, camada pintada com a cor da
+-- linha (tons de cinza, multiplicados pelo ImageColor3) e a versão dourada do passe Pinturas Especiais.
+Assets.Trens = {
+	vapor = { base = "rbxassetid://95411491519125", faixa = "rbxassetid://113483144434442", ouro = "rbxassetid://118021593896725" },
+	diesel = { base = "rbxassetid://100978108080395", faixa = "rbxassetid://91355435957509", ouro = "rbxassetid://74337192810964" },
+	eletrico = { base = "rbxassetid://80137198097487", faixa = "rbxassetid://114248278852419", ouro = "rbxassetid://140433552052068" },
+	alta = { base = "rbxassetid://136896518621794", faixa = "rbxassetid://123088739042690", ouro = "rbxassetid://108617170900162" },
+} :: { [string]: { base: string, faixa: string, ouro: string } }
+
 return Assets

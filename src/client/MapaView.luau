@@ -82,7 +82,7 @@ export type Frete = {
 -- Um trem desenhado (carros: a locomotiva e os vagões, se houver, que seguem a curva da trilha).
 -- aresta: trecho (entre estações) em que a locomotiva está, no sentido em que anda; carga: o que o trem leva nele,
 -- mostrado como emoji em cima do trem.
-type Trem = { carros: { Frame }, emoji: TextLabel, trilha: Trilha, fase: number, aresta: string?, carga: { string }?, valor: number? }
+type Trem = { carros: { GuiObject }, emoji: TextLabel, trilha: Trilha, fase: number, aresta: string?, carga: { string }?, valor: number? }
 
 type RotuloMapa = {
 	pos: Vector2,
@@ -263,6 +263,7 @@ function MapaView.new(pai: Instance, mapa: any, dados: any, era: any): MapaView
 	}, MapaView)
 	local selfAny = self :: any
 	selfAny.faixasSeparadas = dados.id == "europa"
+	selfAny.dados = dados -- linhas e cores, para pintar os trens
 
 	self:_criarTiles(mapa)
 	self:_criarRotulosMapa(dados)
@@ -917,14 +918,19 @@ end
 -- Tamanho do trem em pixels de tela: a altura acompanha a espessura da linha.
 local function medidasTrem(zoom: number): (number, number, number, number)
 	local altura = espessuraLinha(zoom) + (if zoom < 1 then 2 else 3)
-	return altura, altura * 1.9, altura * 1.45, math.max(1.5, altura * 0.3) -- altura, locomotiva, vagão, folga
+	return altura, altura * 3.4, altura * 1.45, math.max(1.5, altura * 0.3) -- altura, locomotiva, vagão, folga
 end
+-- A locomotiva de lado tem a proporção da imagem (256 x 112).
+local PROPORCAO_TREM = 256 / 112
+-- Inclinação máxima do trem de lado nas subidas e descidas do traçado (em graus).
+local INCLINACAO_MAX = 32
+local COR_OURO_FAIXA = Color3.fromRGB(236, 190, 80)
 
 function MapaView._tamanhoTrens(self: MapaView)
 	local altura, loco, vagao = medidasTrem(self.zoom)
 	for _, t in self.trens do
 		for k, c in t.carros do
-			c.Size = UDim2.fromOffset(if k == 1 then loco else vagao, if k == 1 then altura else altura * 0.85)
+			c.Size = if k == 1 then UDim2.fromOffset(loco, loco / PROPORCAO_TREM) else UDim2.fromOffset(vagao, altura * 0.85)
 		end
 	end
 end
@@ -959,6 +965,11 @@ function MapaView.definirTrens(self: MapaView, lista: { LinhaTrens })
 	end
 	table.clear(self.trens)
 	local cores = self.era.cores
+	local sprites = (Assets :: any).Trens and (Assets :: any).Trens[self.era.id] or nil
+	local corLinha: { [string]: Color3 } = {}
+	for _, linha in (self.dados :: any).linhas or {} do
+		corLinha[linha.id] = self.era.linhas[linha.cor] or cores.ink
+	end
 	for _, l in lista do
 		if #l.pontos < 2 or l.n <= 0 then
 			continue
@@ -1018,8 +1029,34 @@ function MapaView.definirTrens(self: MapaView, lista: { LinhaTrens })
 		local transp = if l.situacao == "vazio" then 0.55 else 0
 		local visiveis = math.min(l.n, MAX_TRENS_VISIVEIS)
 		for k = 1, visiveis do
-			local carros: { Frame } = {}
+			local carros: { GuiObject } = {}
 			for c = 1, 1 + VAGOES do
+				if c == 1 and sprites then
+					-- locomotiva de lado da era, com as partes na cor da linha (ou toda dourada com o passe)
+					local carro = novo("ImageLabel", {
+						Name = `trem_{l.id}_{k}`,
+						AnchorPoint = Vector2.new(0.5, 0.5),
+						BackgroundTransparency = 1,
+						Image = if self.pinturas then sprites.ouro else sprites.base,
+						ImageColor3 = if l.situacao == "lotado" then Color3.fromRGB(255, 150, 140) else Color3.new(1, 1, 1),
+						ImageTransparency = transp,
+						Visible = self.mostrarTrens,
+						ZIndex = Z.trem + 1,
+					}, self.conteudo) :: ImageLabel
+					novo("ImageLabel", {
+						Name = "Cor",
+						Size = UDim2.fromScale(1, 1),
+						BackgroundTransparency = 1,
+						Image = sprites.faixa,
+						ImageColor3 = if self.pinturas then COR_OURO_FAIXA
+							elseif l.situacao == "lotado" then cores.negative
+							else (corLinha[l.id] or cores.ink),
+						ImageTransparency = transp,
+						ZIndex = Z.trem + 2,
+					}, carro)
+					table.insert(carros, carro)
+					continue
+				end
 				local carro = novo("Frame", {
 					Name = `trem_{l.id}_{k}_{c}`,
 					AnchorPoint = Vector2.new(0.5, 0.5),
@@ -1118,12 +1155,33 @@ function MapaView._moverTrens(self: MapaView)
 				local mostrar = t.emoji.Text ~= "" and z >= ZOOM_EMOJI
 				t.emoji.Visible = mostrar
 				if mostrar then
-					t.emoji.Position = UDim2.fromOffset(p.X, p.Y - altura * 0.6 - 1)
+					t.emoji.Position = UDim2.fromOffset(p.X, p.Y - (loco / PROPORCAO_TREM) * 0.55 - 1)
 					t.emoji.TextSize = tamanhoEmoji
 				end
 			end
 			carro.Position = UDim2.fromOffset(p.X, p.Y)
-			carro.Rotation = math.deg(math.atan2(dir.Y, dir.X))
+			if carro:IsA("ImageLabel") then
+				-- de lado: a frente aponta para onde o trem anda; indo para a esquerda a imagem é espelhada
+				-- (rodas sempre para baixo) e a inclinação acompanha o traçado só até INCLINACAO_MAX
+				local mov = dir * sentido
+				local esquerda = mov.X < 0
+				local ang = math.deg(math.atan2(mov.Y, math.abs(mov.X)))
+				ang = math.clamp(ang, -INCLINACAO_MAX, INCLINACAO_MAX)
+				carro.Rotation = if esquerda then -ang else ang
+				local espelho = if esquerda then Vector2.new(256, 0) else Vector2.zero
+				local tamanho = if esquerda then Vector2.new(-256, 112) else Vector2.new(256, 112)
+				if carro.ImageRectSize ~= tamanho then
+					carro.ImageRectOffset = espelho
+					carro.ImageRectSize = tamanho
+					local camada = carro:FindFirstChild("Cor") :: ImageLabel?
+					if camada then
+						camada.ImageRectOffset = espelho
+						camada.ImageRectSize = tamanho
+					end
+				end
+			else
+				carro.Rotation = math.deg(math.atan2(dir.Y, dir.X))
+			end
 			d -= sentido * tam
 		end
 		-- trecho (entre estações) em que a locomotiva está, no sentido em que anda
