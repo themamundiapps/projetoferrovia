@@ -485,4 +485,19 @@ Assets.Trens = {
 	},
 } :: { [string]: { [string]: string } }
 
+-- Ícones das mercadorias (256x256, fundo transparente), no estilo dos monumentos: selo das cidades
+-- produtoras e carga em cima dos trens no mapa.
+Assets.Cargas = {
+	cafe = "rbxassetid://111431949288429",
+	acucar = "rbxassetid://81031904216562",
+	minerio = "rbxassetid://116437473712313",
+	madeira = "rbxassetid://77218592939274",
+	gado = "rbxassetid://121624625828684",
+	borracha = "rbxassetid://74850970254639",
+	graos = "rbxassetid://104629314373931",
+	carvao = "rbxassetid://84855756207462",
+	petroleo = "rbxassetid://130207863769123",
+	aco = "rbxassetid://113555053466293",
+} :: { [string]: string }
+
 return Assets

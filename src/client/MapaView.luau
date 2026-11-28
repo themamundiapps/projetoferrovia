@@ -58,7 +58,7 @@ type Estacao = {
 	tamanho: number,
 	nivel: number,
 	rotulo: TextLabel,
-	selo: TextLabel?, -- ☕/⛏️ das cidades produtoras
+	selo: GuiObject?, -- ícone da mercadoria das cidades produtoras (ImageLabel; TextLabel com emoji se faltar o ícone)
 	seloConectado: boolean?, -- a produtora tem caminho até um porto (selo forte)
 	seloAte: number?, -- selo escondido até este instante (a carga acabou de embarcar num trem)
 	placa: ImageLabel?, -- cartucho atrás do nome (capitais e metrópoles, com o kit da era)
@@ -92,7 +92,9 @@ type Trem = {
 	transp: number,
 	era: string,
 	proximoEfeito: number,
-	emoji: TextLabel,
+	emoji: Frame, -- ícones da carga em cima da locomotiva
+	textoCarga: string?, -- a mesma carga em emojis (para o aviso de frete)
+	tamIcone: number?,
 	trilha: Trilha,
 	fase: number,
 	aresta: string?,
@@ -766,8 +768,19 @@ function MapaView._criarEstacoes(self: MapaView, dados: any)
 			folgaPlaca = math.max(PLACA_FOLGA, math.ceil((pc.margem or 0) * PLACA_ALTURA / pc.altura) + 6)
 		end
 
-		local selo: TextLabel? = nil
-		if e.produz then
+		local selo: GuiObject? = nil
+		local iconeCarga = e.produz and (Assets :: any).Cargas and (Assets :: any).Cargas[e.produz]
+		if iconeCarga then
+			selo = novo("ImageLabel", {
+				Name = id .. "_carga",
+				AnchorPoint = Vector2.new(0.5, 1),
+				Size = UDim2.fromOffset(26, 26),
+				BackgroundTransparency = 1,
+				Image = iconeCarga,
+				ImageTransparency = 0.7,
+				ZIndex = Z.rotulo,
+			}, self.conteudo) :: ImageLabel
+		elseif e.produz then
 			local emoji = (Emojis :: any)["carga_" .. e.produz]
 			if emoji then
 				selo = novo("TextLabel", {
@@ -873,6 +886,11 @@ function MapaView.definirSituacao(self: MapaView, situacoes: { [string]: string 
 	end
 end
 
+-- Propriedade de transparência do selo (ícone ou emoji).
+local function propSelo(selo: GuiObject): string
+	return if selo:IsA("ImageLabel") then "ImageTransparency" else "TextTransparency"
+end
+
 -- Selo de carga: forte quando a produtora tem caminho até um porto, apagado quando não.
 function MapaView.definirCargas(self: MapaView, conectadas: { [string]: boolean })
 	for _, e in self.estacoes do
@@ -880,7 +898,7 @@ function MapaView.definirCargas(self: MapaView, conectadas: { [string]: boolean 
 		if selo then
 			e.seloConectado = conectadas[e.id] == true
 			if not (e.seloAte and os.clock() < e.seloAte) then
-				selo.TextTransparency = if e.seloConectado then 0 else 0.65
+				(selo :: any)[propSelo(selo)] = if e.seloConectado then 0 else 0.65
 			end
 		end
 	end
@@ -1104,17 +1122,21 @@ function MapaView.definirTrens(self: MapaView, lista: { LinhaTrens })
 				novo("UIStroke", { Color = cores.ink, Thickness = if c == 1 then 1.5 else 1.2, Transparency = transp }, carro)
 				table.insert(carros, carro)
 			end
-			local emoji = novo("TextLabel", {
+			local emoji = novo("Frame", {
 				Name = `carga_{l.id}_{k}`,
 				AnchorPoint = Vector2.new(0.5, 1),
 				Size = UDim2.fromOffset(0, 0),
 				AutomaticSize = Enum.AutomaticSize.XY,
 				BackgroundTransparency = 1,
-				Text = "",
-				TextSize = 16,
 				Visible = false,
 				ZIndex = Z.rotulo,
-			}, self.conteudo) :: TextLabel
+			}, self.conteudo) :: Frame
+			novo("UIListLayout", {
+				FillDirection = Enum.FillDirection.Horizontal,
+				VerticalAlignment = Enum.VerticalAlignment.Center,
+				Padding = UDim.new(0, 0),
+				SortOrder = Enum.SortOrder.LayoutOrder,
+			}, emoji)
 			-- vagões de carga: criados escondidos, aparecem um a um conforme o trem pega carga
 			local vagoes: { ImageLabel } = {}
 			if sprites and sprites.vagao then
@@ -1230,11 +1252,21 @@ function MapaView._moverTrens(self: MapaView)
 			if k == 1 then
 				iFrente = i
 				-- a carga vai em cima da locomotiva
-				local mostrar = t.emoji.Text ~= "" and z >= ZOOM_EMOJI
+				local mostrar = (t.textoCarga or "") ~= "" and z >= ZOOM_EMOJI
 				t.emoji.Visible = mostrar
 				if mostrar then
 					t.emoji.Position = UDim2.fromOffset(p.X, p.Y - hLoco * 0.55 - 1)
-					t.emoji.TextSize = tamanhoEmoji
+					local tamIcone = math.round(tamanhoEmoji * 1.25)
+					if t.tamIcone ~= tamIcone then
+						t.tamIcone = tamIcone
+						for _, c in t.emoji:GetChildren() do
+							if c:IsA("ImageLabel") then
+								c.Size = UDim2.fromOffset(tamIcone, tamIcone)
+							elseif c:IsA("TextLabel") then
+								c.TextSize = tamanhoEmoji
+							end
+						end
+					end
 				end
 			end
 			carro.Position = UDim2.fromOffset(p.X, p.Y)
@@ -1291,12 +1323,61 @@ function MapaView._mostrarCarga(self: MapaView, t: Trem)
 		quantos[c] = (quantos[c] or 0) + 1
 	end
 	local partes = {}
+	for _, filho in t.emoji:GetChildren() do
+		if filho:IsA("GuiObject") then
+			filho:Destroy()
+		end
+	end
+	local tam = t.tamIcone or 18
+	local ordemIcone = 0
+	local function icone(c: string)
+		ordemIcone += 1
+		local img = (Assets :: any).Cargas and (Assets :: any).Cargas[c]
+		if img then
+			novo("ImageLabel", {
+				LayoutOrder = ordemIcone,
+				Size = UDim2.fromOffset(tam, tam),
+				BackgroundTransparency = 1,
+				Image = img,
+				ZIndex = Z.rotulo,
+			}, t.emoji)
+		else
+			novo("TextLabel", {
+				LayoutOrder = ordemIcone,
+				AutomaticSize = Enum.AutomaticSize.XY,
+				Size = UDim2.fromOffset(0, 0),
+				BackgroundTransparency = 1,
+				Text = (self.frete.emojis :: any)[c] or "",
+				TextSize = math.round(tam * 0.8),
+				ZIndex = Z.rotulo,
+			}, t.emoji)
+		end
+	end
 	for _, c in ordem do
 		local emoji = (self.frete.emojis :: any)[c] or ""
 		local n = quantos[c]
 		table.insert(partes, if n <= 3 then string.rep(emoji, n) else `{emoji}×{n}`)
+		-- até 3 ícones iguais lado a lado; de 4 para cima, um ícone e "×4"
+		for _ = 1, math.min(n, if n <= 3 then 3 else 1) do
+			icone(c)
+		end
+		if n > 3 then
+			ordemIcone += 1
+			local lbl = novo("TextLabel", {
+				LayoutOrder = ordemIcone,
+				AutomaticSize = Enum.AutomaticSize.XY,
+				Size = UDim2.fromOffset(0, 0),
+				BackgroundTransparency = 1,
+				Text = `×{n}`,
+				FontFace = self.era.fontes.display,
+				TextSize = math.round(tam * 0.75),
+				TextColor3 = self.era.cores.ink,
+				ZIndex = Z.rotulo,
+			}, t.emoji) :: TextLabel
+			novo("UIStroke", { Color = self.era.cores.panel, Thickness = 1.5 }, lbl)
+		end
 	end
-	t.emoji.Text = table.concat(partes, " ")
+	t.textoCarga = table.concat(partes, " ")
 end
 
 -- A carga embarcou num trem: o selo da produtora some por uns segundos e volta.
@@ -1304,12 +1385,12 @@ function MapaView._esconderSelo(self: MapaView, id: string, agora: number)
 	for _, e in self.estacoes do
 		if e.id == id and e.selo then
 			e.seloAte = agora + SELO_SUMIDO
-			e.selo.TextTransparency = 1
-			local selo = e.selo
+			local selo = e.selo :: GuiObject
+			(selo :: any)[propSelo(selo)] = 1
 			task.delay(SELO_SUMIDO, function()
 				if selo.Parent and e.seloAte and os.clock() >= e.seloAte - 0.05 then
 					e.seloAte = nil
-					TweenService:Create(selo, TweenInfo.new(0.4), { TextTransparency = if e.seloConectado then 0 else 0.65 }):Play()
+					TweenService:Create(selo, TweenInfo.new(0.4), { [propSelo(selo)] = if e.seloConectado then 0 else 0.65 }):Play()
 				end
 			end)
 			return
@@ -1336,14 +1417,18 @@ function MapaView._trocarAresta(self: MapaView, t: Trem, aresta: string, de: str
 			self:_mostrarCarga(t)
 			self:_engatarVagoes(t)
 			if t.emoji.Visible then
-				-- o emoji "pula" para cima do trem
-				t.emoji.TextTransparency = 1
-				TweenService:Create(t.emoji, TweenInfo.new(0.35), { TextTransparency = 0 }):Play()
+				-- a carga "pula" para cima do trem
+				for _, c in t.emoji:GetChildren() do
+					if c:IsA("ImageLabel") then
+						c.ImageTransparency = 1
+						TweenService:Create(c, TweenInfo.new(0.35), { ImageTransparency = 0 }):Play()
+					end
+				end
 			end
 		end
 	elseif t.carga and #t.carga > 0 then
 		if de == t.trilha.ids[1] then
-			self:_avisoMapa(de, `{t.emoji.Text} +{self.frete.formatar(t.valor or 0)}`, self.era.cores.positive, 19, agora)
+			self:_avisoMapa(de, `{t.textoCarga or ""} +{self.frete.formatar(t.valor or 0)}`, self.era.cores.positive, 19, agora)
 		end
 		t.carga, t.valor = nil, nil
 		self:_mostrarCarga(t)

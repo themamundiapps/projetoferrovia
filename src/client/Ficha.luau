@@ -532,7 +532,18 @@ function Ficha._montar(self: Ficha, id: string, linhas: { any })
 	end
 	local lProducao: TextLabel? = nil
 	if e.produz and (Economia.CARGAS :: any)[e.produz] then
-		lProducao = est:texto("corpo", "", secao(T("ficha_producao"), 8), 3)
+		local sProd = secao(T("ficha_producao"), 8)
+		local icone = (Assets :: any).Cargas and (Assets :: any).Cargas[e.produz]
+		if icone then
+			novo("ImageLabel", {
+				LayoutOrder = 3,
+				Size = UDim2.fromOffset(44, 44),
+				BackgroundTransparency = 1,
+				Image = icone,
+				ZIndex = 32,
+			}, sProd)
+		end
+		lProducao = est:texto("corpo", "", sProd, 4)
 	end
 
 	-- história
@@ -625,7 +636,9 @@ function Ficha._montar(self: Ficha, id: string, linhas: { any })
 		if lProducao then
 			local carga = (Economia.CARGAS :: any)[e.produz]
 			local porDia = e.porte * ((Economia.PRODUCAO_POR_PORTE :: any)[e.produz] or 0) * (1 + Economia.BONUS_POR_NIVEL * nivel)
-			local texto = `{(Emojis :: any)[carga.emoji] or ""} {T("ficha_produz", carga.nome, Economia.numero(math.round(porDia)), carga.unidade)}`
+			-- com o ícone desenhado acima, o texto vai sem o emoji
+			local emojiCarga = if (Assets :: any).Cargas and (Assets :: any).Cargas[e.produz] then "" else `{(Emojis :: any)[carga.emoji] or ""} `
+			local texto = `{emojiCarga}{T("ficha_produz", carga.nome, Economia.numero(math.round(porDia)), carga.unidade)}`
 			-- em qual linha a carga conta (a primeira linha construída que passa aqui) e se chega a um porto
 			local situacao = T("ficha_sem_porto")
 			local cor = c.inkMuted

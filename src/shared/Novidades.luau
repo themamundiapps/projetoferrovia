@@ -7,6 +7,14 @@ export type Novidade = { data: string, titulo: Texto, texto: Texto }
 
 local Novidades: { Novidade } = {
 	{
+		data = "2026-11-28",
+		titulo = { pt = "Versão 0.1.2: monumentos e trens de carga", en = "Version 0.1.2: monuments and freight trains" },
+		texto = {
+			pt = "Construa três monumentos em cada mapa: cada um dá +5% de renda. Os trens agora engatam um vagão a cada carga que pegam, soltam fumaça, faíscas e rastro conforme a era, e as mercadorias ganharam ícones novos.",
+			en = "Build three monuments on each map: each one gives +5% income. Trains now couple a wagon for every load they pick up, puff smoke, sparks and trails depending on the era, and goods have brand-new icons.",
+		},
+	},
+	{
 		data = "2026-11-26",
 		titulo = { pt = "Versão 0.1.1: mapas e chat", en = "Version 0.1.1: maps and chat" },
 		texto = {
