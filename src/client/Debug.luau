@@ -25,6 +25,7 @@ local SECOES = {
 	{ "Jornal e decisões", { { "Notícia", "evento" }, { "Decisão", "decisao" } } },
 	{ "Contrato", { { "Cumprir", "contrato" }, { "Falhar", "contrato", "falhar" } } },
 	{ "Missões e pesquisas", { { "Completar missões", "missoes" }, { "Missões novas", "missoes", "novas" }, { "Terminar pesquisas", "pesquisas" } } },
+	{ "Passes (só nesta sessão do Studio)", { { "Testar sem passes", "passes", "off" }, { "Voltar aos meus passes", "passes", "on" } } },
 }
 
 local function novo(classe: string, props: { [string]: any }, pai: Instance?): any

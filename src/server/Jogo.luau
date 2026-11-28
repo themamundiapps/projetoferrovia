@@ -1823,7 +1823,17 @@ if RunService:IsStudio() then
 				for _, ev in e.decisoes.efeitos do
 					ev.fim -= seg
 				end
-			elseif comando == "estado" then
+			elseif comando == "passes" then
+				-- "off": joga como quem não tem nenhum passe (para testar); "on": volta a consultar o Roblox
+				if valor == "off" then
+					for _, p in Loja.PASSES do
+						s.loja.passes[p.id] = false
+					end
+				else
+					consultarPasses(s)
+				end
+				aplicarLoja(s)
+						elseif comando == "estado" then
 				return e
 			end
 			enviarEstado(s)
