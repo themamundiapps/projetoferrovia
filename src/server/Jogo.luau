@@ -54,6 +54,22 @@ local BADGES_MAPA: { [string]: number } = {
 	europa = 3782837331141883,
 }
 local BADGE_MUNDO = 2691675418879707
+
+-- Recompensa diária: uma por dia (dia UTC). Entrando em dias seguidos a sequência avança até o 7º dia
+-- e recomeça; faltou um dia, volta ao 1º. Dinheiro = minutos de renda do mapa aberto (com um mínimo
+-- para quem ainda não tem renda); impulso = Impulso 2x da loja por alguns minutos.
+local DIARIO: { { tipo: string, minutos: number } } = {
+	{ tipo = "dinheiro", minutos = 10 },
+	{ tipo = "dinheiro", minutos = 20 },
+	{ tipo = "impulso", minutos = 15 },
+	{ tipo = "dinheiro", minutos = 30 },
+	{ tipo = "dinheiro", minutos = 45 },
+	{ tipo = "impulso", minutos = 30 },
+	{ tipo = "dinheiro", minutos = 60 },
+}
+local function hojeUTC(): number
+	return os.time() // 86400
+end
 local AUTOSAVE_SEGUNDOS = 60
 
 type Sessao = {
@@ -75,6 +91,8 @@ type Sessao = {
 	pontosRanking: number, -- última pontuação enviada ao ranking global
 	pioneiro: boolean, -- título "Pioneer" (entrou antes de FIM_PIONEIRO)
 	funil: number, -- último passo do funil de onboarding já registrado (-1 = jogador antigo, fora do funil)
+	diario: { dia: number, seq: number }, -- recompensa diária: último dia (UTC) coletado e posição na sequência (1 a 7)
+	offline: { seg: number, max: number }, -- tempo fora do mapa aberto e o limite do cofre offline
 }
 
 -- Parte do save com as compras. Os passes ficam guardados só como reserva (se a consulta ao Roblox
@@ -469,6 +487,14 @@ local function pacoteEstado(s: Sessao, renda: number?): any
 		projetos = e.projetos,
 		agora = os.time(),
 		ganhoOffline = s.ganhoOffline,
+		offline = s.offline,
+		diario = (function()
+			local d = s.diario
+			local hoje = hojeUTC()
+			local pendente = d.dia ~= hoje
+			local proxima = if not pendente then d.seq elseif d.dia == hoje - 1 then d.seq % #DIARIO + 1 else 1
+			return { pendente = pendente, proxima = proxima, seq = d.seq, premios = DIARIO }
+		end)(),
 		salvando = s.podeSalvar,
 	}
 end
@@ -701,7 +727,7 @@ local function salvar(s: Sessao): boolean
 			s.loja.recibos[id] = nil
 		end
 	end
-	return Persistencia.salvar(s.jogador.UserId, { versao = VERSAO_SAVE, mapas = mapas, loja = s.loja, mapaAtual = s.mapaAtual, pioneiro = s.pioneiro, funil = s.funil })
+	return Persistencia.salvar(s.jogador.UserId, { versao = VERSAO_SAVE, mapas = mapas, loja = s.loja, mapaAtual = s.mapaAtual, pioneiro = s.pioneiro, funil = s.funil, diario = s.diario })
 end
 
 -- ---------------------------------------------------------------- loja (ver Loja.luau)
@@ -1423,6 +1449,29 @@ function Acoes.idioma(s: Sessao, args: any): (boolean, string?)
 	return true, nil
 end
 
+-- Coleta a recompensa do dia (no mapa aberto).
+function Acoes.diario(s: Sessao, _args: any): (boolean, string?)
+	local hoje = hojeUTC()
+	local d = s.diario
+	if d.dia == hoje then
+		return false, L("Você já pegou a recompensa de hoje. Volte amanhã!", "You already collected today's reward. Come back tomorrow!")
+	end
+	local proxima = if d.dia == hoje - 1 then d.seq % #DIARIO + 1 else 1
+	local premio = DIARIO[proxima]
+	local dados = MAPAS[s.mapaAtual]
+	local e = s.mapas[s.mapaAtual]
+	s.diario = { dia = hoje, seq = proxima }
+	if premio.tipo == "impulso" then
+		s.loja.impulsoAte = math.max(s.loja.impulsoAte, os.time()) + premio.minutos * 60
+		aplicarLoja(s)
+		return true, L(`Dia {proxima}: Impulso 2x por {premio.minutos} min!`, `Day {proxima}: 2x Boost for {premio.minutos} min!`)
+	end
+	local renda = math.max(0, Economia.rendaTotal(e, dados))
+	local valor = math.max(renda * premio.minutos * 60, 100 * premio.minutos)
+	e.dinheiro += valor
+	return true, L(`Dia {proxima}: + {Economia.formatar(valor, dados.simbolo)}!`, `Day {proxima}: + {Economia.formatar(valor, dados.simbolo)}!`)
+end
+
 -- O cliente avisa quando o jogador aperta Jogar no menu (passo 2 do funil).
 function Acoes.funil(s: Sessao, _args: any): (boolean, string?)
 	registrarFunil(s, 2)
@@ -1516,6 +1565,8 @@ local function aoEntrar(jogador: Player)
 		pontosRanking = -1,
 		pioneiro = false,
 		funil = -1,
+		diario = { dia = 0, seq = 0 },
+		offline = { seg = 0, max = 0 },
 	}
 	sessoes[jogador] = s
 
@@ -1542,6 +1593,9 @@ local function aoEntrar(jogador: Player)
 		s.funil = if novo then 0 else -1
 	end
 	registrarFunil(s, 1)
+	if type(salvo) == "table" and type(salvo.diario) == "table" and type(salvo.diario.dia) == "number" and type(salvo.diario.seq) == "number" then
+		s.diario = { dia = salvo.diario.dia, seq = math.clamp(salvo.diario.seq, 0, #DIARIO) }
+	end
 	jogador:SetAttribute("Pioneiro", s.pioneiro)
 	if s.pioneiro then
 		darBadge(jogador, BADGE_PIONEIRO)
@@ -1568,6 +1622,7 @@ local function aoEntrar(jogador: Player)
 			e.dinheiro += ganho
 			if id == s.mapaAtual then
 				s.ganhoOffline = ganho
+				s.offline = { seg = math.max(0, os.time() - e.ultimoTick), max = Economia.offlineMaximo(e) }
 			end
 		end
 		e.ultimoTick = os.time()

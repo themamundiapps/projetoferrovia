@@ -29,6 +29,7 @@ local Interface = require(script:WaitForChild("Interface"))
 local Menu = require(script:WaitForChild("Menu"))
 local Tutorial = require(script:WaitForChild("Tutorial"))
 local Decisao = require(script:WaitForChild("Decisao"))
+local Diario = require(script:WaitForChild("Diario"))
 local Estilo = require(script:WaitForChild("Estilo"))
 local Ficha = require(script:WaitForChild("Ficha"))
 local Som = require(script:WaitForChild("Som"))
@@ -162,6 +163,7 @@ local ui: any = nil
 local menu: any = nil
 local tutorial: any = nil
 local decisao: any = nil
+local diario: any = nil
 local ficha: any = nil
 local placar: any = nil
 local ajustesSalvos: { [string]: boolean } = { nomesEstacoes = true, nomesMapa = true, trens = true, musica = true, efeitos = true }
@@ -244,6 +246,7 @@ local function aplicarNaTela(estado: any)
 	menu:atualizarEstado(estado)
 	tutorial:atualizarEstado(estado)
 	decisao:atualizarEstado(estado)
+	diario:atualizarEstado(estado)
 	ficha:atualizarEstado(estado)
 end
 
@@ -331,7 +334,7 @@ local function agir(tipo: string, args: any)
 			Som.efeito(if eraAtual == "vapor" or eraAtual == "diesel" then "apito" else "sinal")
 		elseif tipo == "construir" or tipo == "melhorarEstacao" or tipo == "completarFrotas" or tipo == "construirTudo" or tipo == "modernizar" then
 			Som.efeito("compra")
-		elseif tipo == "resgatarMissao" or tipo == "tomarEmprestimo" then
+		elseif tipo == "resgatarMissao" or tipo == "tomarEmprestimo" or tipo == "diario" then
 			Som.efeito("premio")
 		end
 		if resposta.mensagem then
@@ -388,6 +391,7 @@ local function montar(eraId: string, mapaNovo: boolean?)
 		menu:destruir()
 		tutorial:destruir()
 		decisao:destruir()
+		diario:destruir()
 		mapa:destruir()
 	end
 
@@ -423,6 +427,7 @@ local function montar(eraId: string, mapaNovo: boolean?)
 	menu = Menu.new(telaUI, era, dadosAtual)
 	tutorial = Tutorial.new(telaUI, era, dadosAtual)
 	decisao = Decisao.new(telaUI, era, dadosAtual)
+	diario = Diario.new(telaUI, era)
 	ficha = Ficha.new(telaUI, era, dadosAtual)
 	-- ranking dos jogadores do servidor (canto de cima à direita); some quando o painel do trecho abre ali
 	placar = Placar.new(telaUI, era, dadosAtual.simbolo)
@@ -515,6 +520,7 @@ local function montar(eraId: string, mapaNovo: boolean?)
 	end))
 	table.insert(conexoesTela, tutorial.aoAgir.Event:Connect(agir))
 	table.insert(conexoesTela, decisao.aoAgir.Event:Connect(agir))
+	table.insert(conexoesTela, diario.aoAgir.Event:Connect(agir))
 	table.insert(conexoesTela, tutorial.aoAcao.Event:Connect(function(acao: string, alvo: string?)
 		if acao == "linha" and alvo then
 			focarLinha(alvo)

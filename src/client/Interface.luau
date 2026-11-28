@@ -632,7 +632,21 @@ function Interface.atualizarEstado(self: Interface, estado: any)
 		self.linhaEra.Visible = false
 	end
 	if estado.ganhoOffline and estado.ganhoOffline > 0.5 then
-		self:avisar(L(`{Emojis.relogio} Enquanto você esteve fora, seus trens renderam {Economia.formatar(estado.ganhoOffline, simbolo)}`, `{Emojis.relogio} While you were away, your trains earned {Economia.formatar(estado.ganhoOffline, simbolo)}`), 6)
+		-- mostra também o limite do cofre offline: quem volta antes de encher não perde renda
+		local off = estado.offline or {}
+		local maxH = math.floor((off.max or 0) / 3600 + 0.5)
+		local valor = Economia.formatar(estado.ganhoOffline, simbolo)
+		if (off.seg or 0) > (off.max or math.huge) and maxH > 0 then
+			self:avisar(L(
+				`{Emojis.relogio} Seus trens renderam {valor} enquanto você esteve fora, mas o cofre offline encheu: ele guarda só {maxH} h. Volte antes para não perder renda!`,
+				`{Emojis.relogio} Your trains earned {valor} while you were away, but the offline vault filled up: it only holds {maxH} h. Come back sooner so you don't lose income!`
+			), 9)
+		else
+			self:avisar(L(
+				`{Emojis.relogio} Enquanto você esteve fora, seus trens renderam {valor} (o cofre offline guarda até {maxH} h)`,
+				`{Emojis.relogio} While you were away, your trains earned {valor} (the offline vault holds up to {maxH} h)`
+			), 7)
+		end
 	end
 	if self.trechoAberto then
 		self:_preencher()
