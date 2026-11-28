@@ -1413,8 +1413,8 @@ function MapaView._efeitoTrem(self: MapaView, t: Trem, p: Vector2, mov: Vector2,
 	end
 	if t.era == "vapor" or t.era == "diesel" then
 		local vapor = t.era == "vapor"
-		local t0 = h * (if vapor then 0.32 else 0.22)
-		local t1 = h * (if vapor then 1.15 else 0.6)
+		local t0 = h * (if vapor then 0.32 else 0.3)
+		local t1 = h * (if vapor then 1.15 else 0.85)
 		local subida = h * (if vapor then 1.7 else 0.9)
 		local fim = origem + atras * h * (if vapor then 1.3 else 0.7) + Vector2.new((math.random() - 0.5) * h * 0.4, -subida)
 		local cinza = if vapor then 225 + math.random(0, 25) else 70 + math.random(0, 25)
@@ -1423,7 +1423,7 @@ function MapaView._efeitoTrem(self: MapaView, t: Trem, p: Vector2, mov: Vector2,
 			Position = UDim2.fromOffset(origem.X, origem.Y),
 			Size = UDim2.fromOffset(t0, t0),
 			BackgroundColor3 = Color3.fromRGB(cinza, cinza, cinza + (if vapor then 0 else 4)),
-			BackgroundTransparency = if vapor then 0.15 else 0.35,
+			BackgroundTransparency = if vapor then 0.15 else 0.2,
 			BorderSizePixel = 0,
 			ZIndex = Z.trem + 3,
 		}, {
