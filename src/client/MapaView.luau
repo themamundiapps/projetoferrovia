@@ -1399,6 +1399,13 @@ function MapaView._efeitoTrem(self: MapaView, t: Trem, p: Vector2, mov: Vector2,
 	end
 	local r = math.rad(rot)
 	local origem = p + Vector2.new(ox * math.cos(r) - oy * math.sin(r), ox * math.sin(r) + oy * math.cos(r))
+	-- só os trens que aparecem na tela: os de fora gastariam o limite de efeitos à toa
+	local naTela = self.conteudo.AbsolutePosition + origem
+	local camera = workspace.CurrentCamera
+	local vista = if camera then camera.ViewportSize else Vector2.new(1920, 1080)
+	if naTela.X < -40 or naTela.Y < -40 or naTela.X > vista.X + 40 or naTela.Y > vista.Y + 40 then
+		return
+	end
 	local atras = -mov
 	local function particula(props: { [string]: any }, alvo: { [string]: any }, duracao: number, estilo: Enum.EasingStyle?)
 		eu.nEfeitos = (eu.nEfeitos or 0) + 1
@@ -1417,7 +1424,8 @@ function MapaView._efeitoTrem(self: MapaView, t: Trem, p: Vector2, mov: Vector2,
 		local t1 = h * (if vapor then 1.15 else 0.85)
 		local subida = h * (if vapor then 1.7 else 0.9)
 		local fim = origem + atras * h * (if vapor then 1.3 else 0.7) + Vector2.new((math.random() - 0.5) * h * 0.4, -subida)
-		local cinza = if vapor then 225 + math.random(0, 25) else 70 + math.random(0, 25)
+		-- cinza claro com contorno suave: branco puro sumia no mapa de papel da era do vapor
+		local cinza = if vapor then 190 + math.random(0, 30) else 70 + math.random(0, 25)
 		local f = particula({
 			AnchorPoint = Vector2.new(0.5, 0.5),
 			Position = UDim2.fromOffset(origem.X, origem.Y),
@@ -1432,6 +1440,10 @@ function MapaView._efeitoTrem(self: MapaView, t: Trem, p: Vector2, mov: Vector2,
 			BackgroundTransparency = 1,
 		}, if vapor then 1.1 else 0.8)
 		novo("UICorner", { CornerRadius = UDim.new(1, 0) }, f)
+		if vapor then
+			local borda = novo("UIStroke", { Color = Color3.fromRGB(110, 100, 90), Thickness = 1, Transparency = 0.45 }, f)
+			TweenService:Create(borda, TweenInfo.new(1.1), { Transparency = 1 }):Play()
+		end
 	elseif t.era == "eletrico" then
 		-- faísca: um ponto claro que pisca e duas fagulhas que saltam
 		local tam = math.max(2, h * 0.28)
