@@ -924,7 +924,6 @@ end
 -- A locomotiva de lado tem a proporção da imagem (256 x 112).
 local PROPORCAO_TREM = 256 / 112
 -- Inclinação máxima do trem de lado nas subidas e descidas do traçado (em graus).
-local INCLINACAO_MAX = 32
 local COR_OURO_FAIXA = Color3.fromRGB(236, 190, 80)
 
 function MapaView._tamanhoTrens(self: MapaView)
@@ -1163,11 +1162,10 @@ function MapaView._moverTrens(self: MapaView)
 			carro.Position = UDim2.fromOffset(p.X, p.Y)
 			if carro:IsA("ImageLabel") then
 				-- de lado: a frente aponta para onde o trem anda; indo para a esquerda a imagem é espelhada
-				-- (rodas sempre para baixo) e a inclinação acompanha o traçado só até INCLINACAO_MAX
+				-- (rodas para baixo) e o vagão fica alinhado com o traçado em qualquer inclinação
 				local mov = dir * sentido
 				local esquerda = mov.X < 0
 				local ang = math.deg(math.atan2(mov.Y, math.abs(mov.X)))
-				ang = math.clamp(ang, -INCLINACAO_MAX, INCLINACAO_MAX)
 				carro.Rotation = if esquerda then -ang else ang
 				local espelho = if esquerda then Vector2.new(256, 0) else Vector2.zero
 				local tamanho = if esquerda then Vector2.new(-256, 112) else Vector2.new(256, 112)
