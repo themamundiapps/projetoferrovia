@@ -918,7 +918,8 @@ end
 -- Tamanho do trem em pixels de tela: a altura acompanha a espessura da linha.
 local function medidasTrem(zoom: number): (number, number, number, number)
 	local altura = espessuraLinha(zoom) + (if zoom < 1 then 2 else 3)
-	return altura, altura * 3.4, altura * 1.45, math.max(1.5, altura * 0.3) -- altura, locomotiva, vagão, folga
+	-- a locomotiva de lado precisa de tamanho para ser reconhecida: nunca menor que 26 px de comprimento
+	return altura, math.max(altura * 5.2, 26), altura * 1.45, math.max(1.5, altura * 0.3) -- altura, locomotiva, vagão, folga
 end
 -- A locomotiva de lado tem a proporção da imagem (256 x 112).
 local PROPORCAO_TREM = 256 / 112
