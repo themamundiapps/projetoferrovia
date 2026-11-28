@@ -709,11 +709,24 @@ local function atualizarMetas(s: Sessao, e: EstadoMapa, dados: any, ctx: Metas.C
 		e.medalhas[m.id] = os.time()
 		table.insert(s.eventos, { tipo = "medalha", id = m.id })
 		ganharXp(s, e, m.xp)
-		-- avisa os outros jogadores do servidor
-		for _, outro in Players:GetPlayers() do
-			if outro ~= s.jogador then
-				remoteConquista:FireClient(outro, s.jogador.DisplayName, m.id)
-			end
+		-- avisa os outros jogadores do servidor: as que chegam juntas viram um aviso só (anunciarConquistas)
+		local an = (s :: any).anuncio or { ids = {}, ate = 0 }
+		table.insert(an.ids, m.id)
+		an.ate = os.clock() + 2
+		;(s :: any).anuncio = an
+	end
+end
+
+-- Manda para os outros jogadores as conquistas acumuladas, num aviso só, 2 s depois da última.
+local function anunciarConquistas(s: Sessao)
+	local an = (s :: any).anuncio
+	if not an or #an.ids == 0 or os.clock() < an.ate then
+		return
+	end
+	(s :: any).anuncio = nil
+	for _, outro in Players:GetPlayers() do
+		if outro ~= s.jogador then
+			remoteConquista:FireClient(outro, s.jogador.DisplayName, an.ids[1], #an.ids)
 		end
 	end
 end
@@ -2051,6 +2064,7 @@ task.spawn(function()
 					encerrarContrato(s, e, resultado == "cumprido")
 				end
 				atualizarMetas(s, e, dados, ctx)
+				anunciarConquistas(s)
 				if s.loja.passes.gerente and s.loja.gerenteLigado and agora >= s.proximoGerente then
 					s.proximoGerente = agora + Loja.GERENTE_INTERVALO
 					rodarGerente(s, Acoes)

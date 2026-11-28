@@ -301,6 +301,45 @@ local function fonteComemoracao(): Font?
 	return tema and tema.fontes and tema.fontes.display or nil
 end
 
+-- Conquistas que chegaram juntas (até 1,5 s uma da outra) viram uma comemoração, um aviso e uma
+-- linha no chat só.
+local medalhasPendentes: { any } = {}
+local medalhasAte = 0
+local function anunciarMedalhas()
+	if #medalhasPendentes == 0 or os.clock() < medalhasAte then
+		return
+	end
+	local lista = medalhasPendentes
+	medalhasPendentes = {}
+	local eu = Players.LocalPlayer.DisplayName
+	Som.efeito("premio")
+	if #lista == 1 then
+		local m = lista[1]
+		ui:enfileirar(L(`{Emojis.medalha} Medalha: {m.nome}! +{m.xp} XP`, `{Emojis.medalha} Medal: {m.nome}! +{m.xp} XP`), 4)
+		Celebracao.mostrar({ emoji = Emojis.medalha, titulo = L("CONQUISTA!", "ACHIEVEMENT!"), sub = m.nome, detalhe = `+{m.xp} XP`, fonte = fonteComemoracao() })
+		chatSistema(L(`{Emojis.medalha} {eu} ganhou a conquista "{m.nome}"!`, `{Emojis.medalha} {eu} earned the achievement "{m.nome}"!`))
+		return
+	end
+	local xp, nomes = 0, {}
+	for i, m in lista do
+		xp += m.xp
+		if i <= 2 then
+			table.insert(nomes, `"{m.nome}"`)
+		end
+	end
+	local resto = #lista - #nomes
+	local listaTxt = table.concat(nomes, ", ")
+	ui:enfileirar(L(`{Emojis.medalha} {#lista} medalhas: {listaTxt}{if resto > 0 then ` e mais {resto}` else ""}! +{xp} XP`, `{Emojis.medalha} {#lista} medals: {listaTxt}{if resto > 0 then ` and {resto} more` else ""}! +{xp} XP`), 5)
+	Celebracao.mostrar({
+		emoji = Emojis.medalha,
+		titulo = L(`{#lista} CONQUISTAS!`, `{#lista} ACHIEVEMENTS!`),
+		sub = table.concat(nomes, " · ") .. (if resto > 0 then L(` e mais {resto}`, ` and {resto} more`) else ""),
+		detalhe = `+{xp} XP`,
+		fonte = fonteComemoracao(),
+	})
+	chatSistema(L(`{Emojis.medalha} {eu} ganhou {#lista} conquistas: {listaTxt}{if resto > 0 then ` e mais {resto}` else ""}!`, `{Emojis.medalha} {eu} earned {#lista} achievements: {listaTxt}{if resto > 0 then ` and {resto} more` else ""}!`))
+end
+
 local function avisarEventos(estado: any)
 	local simbolo = dadosAtual.simbolo
 	for _, ev in estado.eventos or {} do
@@ -310,13 +349,12 @@ local function avisarEventos(estado: any)
 		elseif ev.tipo == "contrato" then
 			ui:enfileirar(L(`{Emojis.relogio} O prazo do contrato acabou. Há ofertas novas na aba Contratos.`, `{Emojis.relogio} The contract deadline ran out. There are new offers in the Contracts tab.`), 5)
 		elseif ev.tipo == "medalha" then
+			-- juntas num aviso só (ver anunciarMedalhas): construir tudo de uma vez soltava várias seguidas
 			local m = Metas.acharMedalha(ev.id)
 			if m then
-				Som.efeito("premio")
-				ui:enfileirar(L(`{Emojis.medalha} Medalha: {m.nome}! +{m.xp} XP`, `{Emojis.medalha} Medal: {m.nome}! +{m.xp} XP`), 4)
-				Celebracao.mostrar({ emoji = Emojis.medalha, titulo = L("CONQUISTA!", "ACHIEVEMENT!"), sub = m.nome, detalhe = `+{m.xp} XP`, fonte = fonteComemoracao() })
-				local eu = Players.LocalPlayer.DisplayName
-				chatSistema(L(`{Emojis.medalha} {eu} ganhou a conquista "{m.nome}"!`, `{Emojis.medalha} {eu} earned the achievement "{m.nome}"!`))
+				table.insert(medalhasPendentes, m)
+				medalhasAte = os.clock() + 1.5
+				task.delay(1.6, anunciarMedalhas)
 			end
 		elseif ev.tipo == "monumento" then
 			local m = Monumentos.achar(dadosAtual.id, ev.id)
@@ -820,7 +858,7 @@ remoteEstado.OnClientEvent:Connect(aplicarEstado)
 -- conquista de outro jogador do servidor
 local remoteConquista = Remotes:WaitForChild("Conquista", 10) :: RemoteEvent?
 if remoteConquista then
-	remoteConquista.OnClientEvent:Connect(function(nome: string, medalhaId: string)
+	remoteConquista.OnClientEvent:Connect(function(nome: string, medalhaId: string, qtd: number?)
 		-- monumento construído por outro jogador: "monumento:<mapa>:<id>"
 		local mapaId, monId = string.match(tostring(medalhaId), "^monumento:([%w_]+):([%w_]+)$")
 		if mapaId and monId and type(nome) == "string" then
@@ -834,8 +872,14 @@ if remoteConquista then
 		end
 		local m = Metas.acharMedalha(medalhaId)
 		if m and ui and type(nome) == "string" then
-			ui:conquistaDeOutro(L(`{Emojis.medalha} <b>{nome}</b> ganhou a conquista <b>{m.nome}</b>`, `{Emojis.medalha} <b>{nome}</b> earned the achievement <b>{m.nome}</b>`))
-			chatSistema(L(`{Emojis.medalha} {nome} ganhou a conquista "{m.nome}"!`, `{Emojis.medalha} {nome} earned the achievement "{m.nome}"!`))
+			local n = if type(qtd) == "number" then math.floor(qtd) else 1
+			if n > 1 then
+				ui:conquistaDeOutro(L(`{Emojis.medalha} <b>{nome}</b> ganhou {n} conquistas`, `{Emojis.medalha} <b>{nome}</b> earned {n} achievements`))
+				chatSistema(L(`{Emojis.medalha} {nome} ganhou {n} conquistas, entre elas "{m.nome}"!`, `{Emojis.medalha} {nome} earned {n} achievements, including "{m.nome}"!`))
+			else
+				ui:conquistaDeOutro(L(`{Emojis.medalha} <b>{nome}</b> ganhou a conquista <b>{m.nome}</b>`, `{Emojis.medalha} <b>{nome}</b> earned the achievement <b>{m.nome}</b>`))
+				chatSistema(L(`{Emojis.medalha} {nome} ganhou a conquista "{m.nome}"!`, `{Emojis.medalha} {nome} earned the achievement "{m.nome}"!`))
+			end
 		end
 	end)
 end
