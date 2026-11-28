@@ -14,7 +14,6 @@ export type Monumento = {
 	fase: number, -- 1, 2 ou 3: ordem de construção
 	nome: { pt: string, en: string },
 	imagem: string,
-	desvio: Vector2, -- onde o ícone fica em relação à cidade, em pixels de tela
 }
 
 -- Minutos de renda que cada fase custa e o preço mínimo.
@@ -26,19 +25,19 @@ local CUSTO_FASE = {
 
 Monumentos.lista = {
 	brasil = {
-		{ id = "br_estacao", cidade = "sao_paulo", fase = 1, nome = { pt = "Grande Estação", en = "Grand Station" }, imagem = "rbxassetid://98634711037859", desvio = Vector2.new(-30, -26) },
-		{ id = "br_viaduto", cidade = "paranapiacaba", fase = 2, nome = { pt = "Viaduto da Serra", en = "Mountain Viaduct" }, imagem = "rbxassetid://140417509409354", desvio = Vector2.new(30, 4) },
-		{ id = "br_bondinho", cidade = "rio", fase = 3, nome = { pt = "Morros do Bondinho", en = "Cable Car Peaks" }, imagem = "rbxassetid://128074753129047", desvio = Vector2.new(4, 34) },
+		{ id = "br_estacao", cidade = "sao_paulo", fase = 1, nome = { pt = "Grande Estação", en = "Grand Station" }, imagem = "rbxassetid://98634711037859" },
+		{ id = "br_viaduto", cidade = "paranapiacaba", fase = 2, nome = { pt = "Viaduto da Serra", en = "Mountain Viaduct" }, imagem = "rbxassetid://140417509409354" },
+		{ id = "br_bondinho", cidade = "rio", fase = 3, nome = { pt = "Morros do Bondinho", en = "Cable Car Peaks" }, imagem = "rbxassetid://128074753129047" },
 	},
 	eua = {
-		{ id = "eua_terminal", cidade = "new_york", fase = 1, nome = { pt = "Grande Terminal", en = "Grand Terminal" }, imagem = "rbxassetid://112795194830855", desvio = Vector2.new(30, 20) },
-		{ id = "eua_ponte", cidade = "san_francisco", fase = 2, nome = { pt = "Grande Ponte Pênsil", en = "Great Suspension Bridge" }, imagem = "rbxassetid://124515429567126", desvio = Vector2.new(-32, 12) },
-		{ id = "eua_arranhaceu", cidade = "chicago", fase = 3, nome = { pt = "Torre do Céu", en = "Sky Tower" }, imagem = "rbxassetid://131525133793460", desvio = Vector2.new(-30, -26) },
+		{ id = "eua_terminal", cidade = "new_york", fase = 1, nome = { pt = "Grande Terminal", en = "Grand Terminal" }, imagem = "rbxassetid://112795194830855" },
+		{ id = "eua_ponte", cidade = "san_francisco", fase = 2, nome = { pt = "Grande Ponte Pênsil", en = "Great Suspension Bridge" }, imagem = "rbxassetid://124515429567126" },
+		{ id = "eua_arranhaceu", cidade = "chicago", fase = 3, nome = { pt = "Torre do Céu", en = "Sky Tower" }, imagem = "rbxassetid://131525133793460" },
 	},
 	europa = {
-		{ id = "eu_galpao", cidade = "london", fase = 1, nome = { pt = "Estação de Ferro e Vidro", en = "Iron and Glass Station" }, imagem = "rbxassetid://135974516184835", desvio = Vector2.new(-32, 14) },
-		{ id = "eu_viaduto", cidade = "torino", fase = 2, nome = { pt = "Viaduto Alpino", en = "Alpine Viaduct" }, imagem = "rbxassetid://87844464860902", desvio = Vector2.new(-30, -24) },
-		{ id = "eu_torre", cidade = "paris", fase = 3, nome = { pt = "Torre de Ferro", en = "Iron Tower" }, imagem = "rbxassetid://79026093135712", desvio = Vector2.new(-30, -28) },
+		{ id = "eu_galpao", cidade = "london", fase = 1, nome = { pt = "Estação de Ferro e Vidro", en = "Iron and Glass Station" }, imagem = "rbxassetid://135974516184835" },
+		{ id = "eu_viaduto", cidade = "torino", fase = 2, nome = { pt = "Viaduto Alpino", en = "Alpine Viaduct" }, imagem = "rbxassetid://87844464860902" },
+		{ id = "eu_torre", cidade = "paris", fase = 3, nome = { pt = "Torre de Ferro", en = "Iron Tower" }, imagem = "rbxassetid://79026093135712" },
 	},
 } :: { [string]: { Monumento } }
 

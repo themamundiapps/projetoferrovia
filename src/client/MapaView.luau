@@ -285,7 +285,7 @@ function MapaView.new(pai: Instance, mapa: any, dados: any, era: any): MapaView
 		ultimoAviso = {},
 	}, MapaView)
 	local selfAny = self :: any
-	selfAny.faixasSeparadas = dados.id == "europa"
+	selfAny.faixasSeparadas = true -- linhas que dividem o corredor lado a lado, sem uma passar por dentro da outra
 	selfAny.dados = dados -- linhas e cores, para pintar os trens
 
 	self:_criarTiles(mapa)
@@ -1909,6 +1909,16 @@ function MapaView.definirMonumentos(self: MapaView, situacoes: { [string]: strin
 	self:_layoutMonumentos()
 end
 
+-- Distância de um ponto ao segmento ab.
+local function distSegmento(p: Vector2, a: Vector2, b: Vector2): number
+	local ab = b - a
+	local l2 = ab:Dot(ab)
+	local t = if l2 > 0 then math.clamp((p - a):Dot(ab) / l2, 0, 1) else 0
+	return (p - (a + ab * t)).Magnitude
+end
+
+-- Cada ícone vai para o lado da cidade mais livre: testa 8 direções em duas distâncias e fica com a
+-- que não cobre nome de cidade, ponto de estação nem trilho (os retângulos ocupados vêm do _layout).
 function MapaView._layoutMonumentos(self: MapaView)
 	local eu = self :: any
 	if not eu.monumentos then
@@ -1916,9 +1926,46 @@ function MapaView._layoutMonumentos(self: MapaView)
 	end
 	local z = self.zoom
 	local tam = tamanhoMonumento(z)
+	local ocupados = if eu.ocupadosZoom == z then eu.ocupados or {} else {}
+	local meio = tam * 0.42
 	for _, item in eu.monumentos do
-		local p = item.pos * z + item.m.desvio * (tam / 48)
-		item.icone.Position = UDim2.fromOffset(p.X, p.Y)
+		local c = item.pos * z
+		-- trilhos perto da cidade, já em pixels do conteúdo
+		local perto = {}
+		local alcance = tam * 3
+		for _, sg in self.segmentos do
+			local a, b = sg.a * z, sg.b * z
+			if distSegmento(c, a, b) < alcance then
+				table.insert(perto, { a, b })
+			end
+		end
+		local melhor, melhorNota = c + Vector2.new(-tam, 0), math.huge
+		for _, raio in { tam * 0.85, tam * 1.35 } do
+			for k = 0, 7 do
+				local ang = math.rad(180 + k * 45) -- começa pela esquerda (o nome fica à direita)
+				local p = c + Vector2.new(math.cos(ang), math.sin(ang)) * raio
+				local nota = raio * 0.05 + k * 0.01
+				local r0x, r0y, r1x, r1y = p.X - meio, p.Y - meio, p.X + meio, p.Y + meio
+				for _, o in ocupados do
+					local w = math.min(r1x, o[3]) - math.max(r0x, o[1])
+					local h = math.min(r1y, o[4]) - math.max(r0y, o[2])
+					if w > 0 and h > 0 then
+						nota += w * h * 0.5
+					end
+				end
+				for _, sg in perto do
+					local d = distSegmento(p, sg[1], sg[2])
+					if d < meio + 6 then
+						nota += (meio + 6 - d) * 25
+					end
+				end
+				if nota < melhorNota then
+					melhor, melhorNota = p, nota
+				end
+			end
+		end
+		item.desvioTela = melhor - c
+		item.icone.Position = UDim2.fromOffset(melhor.X, melhor.Y)
 		item.icone.Size = UDim2.fromOffset(tam, tam)
 	end
 end
@@ -1933,7 +1980,7 @@ function MapaView.monumentoProximo(self: MapaView, ponto: Vector2, raioTela: num
 	local tam = tamanhoMonumento(z)
 	local melhor, melhorDist = nil, (raioTela + tam * 0.4) / z
 	for _, item in eu.monumentos do
-		local centro = item.pos + item.m.desvio * (tam / 48) / z
+		local centro = item.pos + (item.desvioTela or Vector2.zero) / z
 		local d = (centro - ponto).Magnitude
 		if d < melhorDist then
 			melhor, melhorDist = item.m.cidade, d
