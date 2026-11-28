@@ -30,6 +30,7 @@ local Menu = require(script:WaitForChild("Menu"))
 local Tutorial = require(script:WaitForChild("Tutorial"))
 local Decisao = require(script:WaitForChild("Decisao"))
 local Diario = require(script:WaitForChild("Diario"))
+local Celebracao = require(script:WaitForChild("Celebracao"))
 local Estilo = require(script:WaitForChild("Estilo"))
 local Ficha = require(script:WaitForChild("Ficha"))
 local Som = require(script:WaitForChild("Som"))
@@ -289,6 +290,11 @@ TextChatService.OnIncomingMessage = function(mensagem: TextChatMessage)
 end
 
 -- Novidades que o servidor manda uma vez só (contrato, medalha, nível, linha completa): viram avisos em fila.
+local function fonteComemoracao(): Font?
+	local tema = Theme.PorId[eraAtual or "vapor"] or Theme.PorId.vapor
+	return tema and tema.fontes and tema.fontes.display or nil
+end
+
 local function avisarEventos(estado: any)
 	local simbolo = dadosAtual.simbolo
 	for _, ev in estado.eventos or {} do
@@ -302,15 +308,25 @@ local function avisarEventos(estado: any)
 			if m then
 				Som.efeito("premio")
 				ui:enfileirar(L(`{Emojis.medalha} Medalha: {m.nome}! +{m.xp} XP`, `{Emojis.medalha} Medal: {m.nome}! +{m.xp} XP`), 4)
+				Celebracao.mostrar({ emoji = Emojis.medalha, titulo = L("CONQUISTA!", "ACHIEVEMENT!"), sub = m.nome, detalhe = `+{m.xp} XP`, fonte = fonteComemoracao() })
 				local eu = Players.LocalPlayer.DisplayName
 				chatSistema(L(`{Emojis.medalha} {eu} ganhou a conquista "{m.nome}"!`, `{Emojis.medalha} {eu} earned the achievement "{m.nome}"!`))
 			end
 		elseif ev.tipo == "nivel" then
 			Som.efeito("conquista")
 			ui:enfileirar(L(`{Emojis.nivel} Nível {ev.nivel}: {ev.titulo}! Bônus de receita: +{ev.nivel - 1}%`, `{Emojis.nivel} Level {ev.nivel}: {ev.titulo}! Income bonus: +{ev.nivel - 1}%`), 5)
+			Celebracao.mostrar({
+				emoji = Emojis.nivel,
+				titulo = L(`NÍVEL {ev.nivel}!`, `LEVEL {ev.nivel}!`),
+				sub = tostring(ev.titulo or ""),
+				detalhe = L(`Receita +{ev.nivel - 1}%`, `Income +{ev.nivel - 1}%`),
+				grande = true,
+				fonte = fonteComemoracao(),
+			})
 		elseif ev.tipo == "linha" then
 			Som.efeito("conquista")
 			ui:enfileirar(L(`{Emojis.confirmar} Linha completa: {ev.nome}!`, `{Emojis.confirmar} Line complete: {ev.nome}!`), 4)
+			Celebracao.mostrar({ emoji = Emojis.linhas, titulo = L("LINHA COMPLETA!", "LINE COMPLETE!"), sub = tostring(ev.nome or ""), grande = true, fonte = fonteComemoracao() })
 		elseif ev.tipo == "compra" then
 			Som.efeito("premio")
 			ui:enfileirar(`{Emojis.loja} {L("Obrigado pela compra!", "Thanks for your purchase!")} {ev.texto or ""}`, 5)
@@ -337,7 +353,9 @@ local function agir(tipo: string, args: any)
 		elseif tipo == "resgatarMissao" or tipo == "tomarEmprestimo" or tipo == "diario" then
 			Som.efeito("premio")
 		end
-		if resposta.mensagem then
+		if tipo == "diario" then
+			Celebracao.mostrar({ emoji = Emojis.presente, titulo = L("RECOMPENSA!", "REWARD!"), sub = tostring(resposta.mensagem or ""), grande = true, fonte = fonteComemoracao() })
+		elseif resposta.mensagem then
 			ui:avisar(`{Emojis.confirmar} {resposta.mensagem}`, 3)
 		elseif tipo == "acelerar" then
 			ui:avisar(L(`{Emojis.velocidade} Estudo concluído na hora!`, `{Emojis.velocidade} Study finished instantly!`), 2)
