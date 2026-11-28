@@ -26,7 +26,7 @@ local CUSTO_FASE = {
 Monumentos.lista = {
 	brasil = {
 		{ id = "br_estacao", cidade = "sao_paulo", fase = 1, nome = { pt = "Grande Estação", en = "Grand Station" }, imagem = "rbxassetid://98634711037859" },
-		{ id = "br_viaduto", cidade = "paranapiacaba", fase = 2, nome = { pt = "Viaduto da Serra", en = "Mountain Viaduct" }, imagem = "rbxassetid://140417509409354" },
+		{ id = "br_viaduto", cidade = "paranapiacaba", fase = 2, nome = { pt = "Viaduto da Serra", en = "Mountain Viaduct" }, imagem = "rbxassetid://91125783563903" },
 		{ id = "br_bondinho", cidade = "rio", fase = 3, nome = { pt = "Morros do Bondinho", en = "Cable Car Peaks" }, imagem = "rbxassetid://128074753129047" },
 	},
 	eua = {
@@ -36,7 +36,7 @@ Monumentos.lista = {
 	},
 	europa = {
 		{ id = "eu_galpao", cidade = "london", fase = 1, nome = { pt = "Estação de Ferro e Vidro", en = "Iron and Glass Station" }, imagem = "rbxassetid://135974516184835" },
-		{ id = "eu_viaduto", cidade = "torino", fase = 2, nome = { pt = "Viaduto Alpino", en = "Alpine Viaduct" }, imagem = "rbxassetid://87844464860902" },
+		{ id = "eu_viaduto", cidade = "torino", fase = 2, nome = { pt = "Viaduto Alpino", en = "Alpine Viaduct" }, imagem = "rbxassetid://78596740421704" },
 		{ id = "eu_torre", cidade = "paris", fase = 3, nome = { pt = "Torre de Ferro", en = "Iron Tower" }, imagem = "rbxassetid://79026093135712" },
 	},
 } :: { [string]: { Monumento } }
