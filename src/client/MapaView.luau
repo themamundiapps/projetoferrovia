@@ -82,7 +82,22 @@ export type Frete = {
 -- Um trem desenhado (carros: a locomotiva e os vagões, se houver, que seguem a curva da trilha).
 -- aresta: trecho (entre estações) em que a locomotiva está, no sentido em que anda; carga: o que o trem leva nele,
 -- mostrado como emoji em cima do trem.
-type Trem = { carros: { GuiObject }, emoji: TextLabel, trilha: Trilha, fase: number, aresta: string?, carga: { string }?, valor: number? }
+-- vagoes: vagões de carga (escondidos até o trem pegar carga), nVagoes: quantos estão engatados agora;
+-- era: era do desenho (fumaça, faíscas); proximoEfeito: quando solta o próximo efeito.
+type Trem = {
+	carros: { GuiObject },
+	vagoes: { ImageLabel },
+	nVagoes: number,
+	transp: number,
+	era: string,
+	proximoEfeito: number,
+	emoji: TextLabel,
+	trilha: Trilha,
+	fase: number,
+	aresta: string?,
+	carga: { string }?,
+	valor: number?,
+}
 
 type RotuloMapa = {
 	pos: Vector2,
@@ -177,6 +192,13 @@ local VAGOES = 0
 local COR_DOURADA = Color3.fromRGB(214, 168, 52)
 -- Por quanto tempo o selo da produtora some quando a carga embarca num trem.
 local SELO_SUMIDO = 3
+-- Vagões de carga engatados no máximo (cada produtora da volta engata um).
+local MAX_VAGOES = 3
+-- O vagão de carga de lado tem a proporção da imagem (192 x 112).
+local PROPORCAO_VAGAO = 192 / 112
+-- Efeitos dos trens (fumaça, faíscas): só com o mapa perto e no máximo este tanto ao mesmo tempo.
+local ZOOM_EFEITOS = 0.9
+local MAX_EFEITOS = 70
 
 -- Cor e camada de cada tipo de tile.
 local function estiloTile(camada: string, cores: any, detalhe: boolean): (Color3, number)
@@ -903,6 +925,9 @@ function MapaView.definirAjuste(self: MapaView, chave: string, valor: boolean)
 			for _, c in t.carros do
 				c.Visible = valor
 			end
+			for i, v in t.vagoes do
+				v.Visible = valor and i <= t.nVagoes
+			end
 			t.emoji.Visible = false -- volta no próximo quadro, se o trem estiver levando carga
 		end
 	end
@@ -932,6 +957,11 @@ function MapaView._tamanhoTrens(self: MapaView)
 		for k, c in t.carros do
 			c.Size = if k == 1 then UDim2.fromOffset(loco, loco / PROPORCAO_TREM) else UDim2.fromOffset(vagao, altura * 0.85)
 		end
+		-- vagão de carga com a mesma altura da locomotiva
+		local h = loco / PROPORCAO_TREM
+		for _, v in t.vagoes do
+			v.Size = UDim2.fromOffset(h * PROPORCAO_VAGAO, h)
+		end
 	end
 end
 
@@ -960,6 +990,9 @@ function MapaView.definirTrens(self: MapaView, lista: { LinhaTrens })
 	for _, t in self.trens do
 		for _, c in t.carros do
 			c:Destroy()
+		end
+		for _, v in t.vagoes do
+			v:Destroy()
 		end
 		t.emoji:Destroy()
 	end
@@ -1081,9 +1114,44 @@ function MapaView.definirTrens(self: MapaView, lista: { LinhaTrens })
 				Visible = false,
 				ZIndex = Z.rotulo,
 			}, self.conteudo) :: TextLabel
+			-- vagões de carga: criados escondidos, aparecem um a um conforme o trem pega carga
+			local vagoes: { ImageLabel } = {}
+			if sprites and sprites.vagao then
+				for v = 1, MAX_VAGOES do
+					local vag = novo("ImageLabel", {
+						Name = `vagao_{l.id}_{k}_{v}`,
+						AnchorPoint = Vector2.new(0.5, 0.5),
+						BackgroundTransparency = 1,
+						Image = if self.pinturas then sprites.vagaoOuro else sprites.vagao,
+						ImageTransparency = transp,
+						Visible = false,
+						ZIndex = Z.trem,
+					}, self.conteudo) :: ImageLabel
+					novo("ImageLabel", {
+						Name = "Cor",
+						Size = UDim2.fromScale(1, 1),
+						BackgroundTransparency = 1,
+						Image = sprites.vagaoFaixa,
+						ImageColor3 = if self.pinturas then COR_OURO_FAIXA else (corLinha[l.id] or cores.ink),
+						ImageTransparency = transp,
+						ZIndex = Z.trem + 1,
+					}, vag)
+					table.insert(vagoes, vag)
+				end
+			end
 			local espaco = 2 / visiveis
 			local fase = inicioLinha + (k - 1) * espaco + (sorteio(l.id .. "/" .. k) - 0.5) * espaco * 0.5
-			table.insert(self.trens, { carros = carros, emoji = emoji, trilha = trilha, fase = fase })
+			table.insert(self.trens, {
+				carros = carros,
+				vagoes = vagoes,
+				nVagoes = 0,
+				transp = transp,
+				era = self.era.id,
+				proximoEfeito = 0,
+				emoji = emoji,
+				trilha = trilha,
+				fase = fase,
+			})
 		end
 	end
 	self:_tamanhoTrens()
@@ -1133,7 +1201,7 @@ function MapaView._moverTrens(self: MapaView)
 		end
 		u = u * u * (3 - 2 * u)
 		-- o trem ocupa [inicio, inicio + comprimento] da trilha; a locomotiva vai na ponta da frente
-		local comprimento = (loco + VAGOES * (vagao + folga)) / z
+		local comprimento = loco / z
 		local escala = if comprimento > tr.total * 0.8 then tr.total * 0.8 / comprimento else 1
 		comprimento *= escala
 		local inicio = u * (tr.total - comprimento)
@@ -1141,8 +1209,17 @@ function MapaView._moverTrens(self: MapaView)
 		local frente = if voltando then inicio else inicio + comprimento
 		local d = frente
 		local iFrente = 1
-		for k, carro in t.carros do
-			local tam = (if k == 1 then loco else vagao) / z * escala
+		-- a locomotiva (e os carros simples, sem desenho) e depois os vagões de carga engatados; o
+		-- comprimento acima não conta os vagões: a locomotiva não dá um pulo quando um vagão engata
+		local fila: { GuiObject } = table.clone(t.carros)
+		for i = 1, t.nVagoes do
+			table.insert(fila, t.vagoes[i])
+		end
+		local hLoco = loco / PROPORCAO_TREM
+		local pLoco, dirLoco, rotLoco, esqLoco = Vector2.zero, Vector2.new(1, 0), 0, false
+		for k, carro in fila do
+			local ehVagao = k > #t.carros
+			local tam = (if k == 1 then loco elseif ehVagao then hLoco * PROPORCAO_VAGAO else vagao) / z * escala
 			if k > 1 then
 				d -= sentido * (folga / z * escala)
 			end
@@ -1155,20 +1232,21 @@ function MapaView._moverTrens(self: MapaView)
 				local mostrar = t.emoji.Text ~= "" and z >= ZOOM_EMOJI
 				t.emoji.Visible = mostrar
 				if mostrar then
-					t.emoji.Position = UDim2.fromOffset(p.X, p.Y - (loco / PROPORCAO_TREM) * 0.55 - 1)
+					t.emoji.Position = UDim2.fromOffset(p.X, p.Y - hLoco * 0.55 - 1)
 					t.emoji.TextSize = tamanhoEmoji
 				end
 			end
 			carro.Position = UDim2.fromOffset(p.X, p.Y)
 			if carro:IsA("ImageLabel") then
 				-- de lado: a frente aponta para onde o trem anda; indo para a esquerda a imagem é espelhada
-				-- (rodas para baixo) e o vagão fica alinhado com o traçado em qualquer inclinação
+				-- (rodas para baixo) e o carro fica alinhado com o traçado em qualquer inclinação
 				local mov = dir * sentido
 				local esquerda = mov.X < 0
 				local ang = math.deg(math.atan2(mov.Y, math.abs(mov.X)))
 				carro.Rotation = if esquerda then -ang else ang
-				local espelho = if esquerda then Vector2.new(256, 0) else Vector2.zero
-				local tamanho = if esquerda then Vector2.new(-256, 112) else Vector2.new(256, 112)
+				local largura = if ehVagao then 192 else 256
+				local espelho = if esquerda then Vector2.new(largura, 0) else Vector2.zero
+				local tamanho = if esquerda then Vector2.new(-largura, 112) else Vector2.new(largura, 112)
 				if carro.ImageRectSize ~= tamanho then
 					carro.ImageRectOffset = espelho
 					carro.ImageRectSize = tamanho
@@ -1178,10 +1256,17 @@ function MapaView._moverTrens(self: MapaView)
 						camada.ImageRectSize = tamanho
 					end
 				end
+				if k == 1 then
+					pLoco, dirLoco, rotLoco, esqLoco = p, mov, carro.Rotation, esquerda
+				end
 			else
 				carro.Rotation = math.deg(math.atan2(dir.Y, dir.X))
 			end
 			d -= sentido * tam
+		end
+		-- fumaça, escapamento e faíscas saem da locomotiva
+		if z >= ZOOM_EFEITOS and agora >= t.proximoEfeito and t.transp == 0 and t.carros[1]:IsA("ImageLabel") then
+			self:_efeitoTrem(t, pLoco, dirLoco, rotLoco, esqLoco, loco, hLoco, agora)
 		end
 		-- trecho (entre estações) em que a locomotiva está, no sentido em que anda
 		local de = tr.ids[if voltando then tr.depois[iFrente + 1] else tr.antes[iFrente]] or ""
@@ -1248,6 +1333,7 @@ function MapaView._trocarAresta(self: MapaView, t: Trem, aresta: string, de: str
 			t.valor = (t.valor or 0) + coleta.valor
 			self:_esconderSelo(de, agora)
 			self:_mostrarCarga(t)
+			self:_engatarVagoes(t)
 			if t.emoji.Visible then
 				-- o emoji "pula" para cima do trem
 				t.emoji.TextTransparency = 1
@@ -1260,6 +1346,135 @@ function MapaView._trocarAresta(self: MapaView, t: Trem, aresta: string, de: str
 		end
 		t.carga, t.valor = nil, nil
 		self:_mostrarCarga(t)
+		self:_engatarVagoes(t)
+	end
+end
+
+-- Um vagão de carga para cada produtora que já embarcou carga (até MAX_VAGOES); o vagão novo aparece
+-- aos poucos, como se engatasse. Sem carga (entregou), o trem volta a ser só a locomotiva.
+function MapaView._engatarVagoes(self: MapaView, t: Trem)
+	local n = math.min(if t.carga then #t.carga else 0, #t.vagoes)
+	local antes = t.nVagoes
+	t.nVagoes = n
+	for i, v in t.vagoes do
+		local mostrar = self.mostrarTrens and i <= n
+		v.Visible = mostrar
+		if mostrar and i > antes then
+			local camada = v:FindFirstChild("Cor") :: ImageLabel?
+			v.ImageTransparency = 1
+			TweenService:Create(v, TweenInfo.new(0.4), { ImageTransparency = t.transp }):Play()
+			if camada then
+				camada.ImageTransparency = 1
+				TweenService:Create(camada, TweenInfo.new(0.4), { ImageTransparency = t.transp }):Play()
+			end
+		end
+	end
+end
+
+-- Pontos de onde saem os efeitos, na imagem da locomotiva (0 a 1, frente para a direita), e de quanto
+-- em quanto tempo (segundos, mínimo e máximo).
+local EFEITO_ERA = {
+	vapor = { x = 174 / 256, y = 12 / 112, cada = { 0.16, 0.26 } }, -- fumaça da chaminé
+	diesel = { x = 100 / 256, y = 18 / 112, cada = { 0.45, 0.7 } }, -- escapamento no teto
+	eletrico = { x = 128 / 256, y = 10 / 112, cada = { 0.5, 1.6 } }, -- faísca no pantógrafo
+	alta = { x = 0.02, y = 66 / 112, cada = { 0.12, 0.2 } }, -- rastro de velocidade atrás
+}
+
+-- Solta um efeito da locomotiva: p (centro), mov (para onde anda), rot (graus), h (altura na tela).
+function MapaView._efeitoTrem(self: MapaView, t: Trem, p: Vector2, mov: Vector2, rot: number, esquerda: boolean, comp: number, h: number, agora: number)
+	local cfg = EFEITO_ERA[t.era]
+	if not cfg then
+		t.proximoEfeito = math.huge
+		return
+	end
+	t.proximoEfeito = agora + cfg.cada[1] + math.random() * (cfg.cada[2] - cfg.cada[1])
+	local eu = self :: any
+	if (eu.nEfeitos or 0) >= MAX_EFEITOS then
+		return
+	end
+	-- ponto do desenho na tela (espelhado indo para a esquerda, girado com o trem)
+	local ox, oy = (cfg.x - 0.5) * comp, (cfg.y - 0.5) * h
+	if esquerda then
+		ox = -ox
+	end
+	local r = math.rad(rot)
+	local origem = p + Vector2.new(ox * math.cos(r) - oy * math.sin(r), ox * math.sin(r) + oy * math.cos(r))
+	local atras = -mov
+	local function particula(props: { [string]: any }, alvo: { [string]: any }, duracao: number, estilo: Enum.EasingStyle?)
+		eu.nEfeitos = (eu.nEfeitos or 0) + 1
+		local f = novo("Frame", props, self.conteudo) :: Frame
+		local tw = TweenService:Create(f, TweenInfo.new(duracao, estilo or Enum.EasingStyle.Quad, Enum.EasingDirection.Out), alvo)
+		tw.Completed:Once(function()
+			eu.nEfeitos -= 1
+			f:Destroy()
+		end)
+		tw:Play()
+		return f
+	end
+	if t.era == "vapor" or t.era == "diesel" then
+		local vapor = t.era == "vapor"
+		local t0 = h * (if vapor then 0.32 else 0.22)
+		local t1 = h * (if vapor then 1.15 else 0.6)
+		local subida = h * (if vapor then 1.7 else 0.9)
+		local fim = origem + atras * h * (if vapor then 1.3 else 0.7) + Vector2.new((math.random() - 0.5) * h * 0.4, -subida)
+		local cinza = if vapor then 225 + math.random(0, 25) else 70 + math.random(0, 25)
+		local f = particula({
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.fromOffset(origem.X, origem.Y),
+			Size = UDim2.fromOffset(t0, t0),
+			BackgroundColor3 = Color3.fromRGB(cinza, cinza, cinza + (if vapor then 0 else 4)),
+			BackgroundTransparency = if vapor then 0.15 else 0.35,
+			BorderSizePixel = 0,
+			ZIndex = Z.trem + 3,
+		}, {
+			Position = UDim2.fromOffset(fim.X, fim.Y),
+			Size = UDim2.fromOffset(t1, t1),
+			BackgroundTransparency = 1,
+		}, if vapor then 1.1 else 0.8)
+		novo("UICorner", { CornerRadius = UDim.new(1, 0) }, f)
+	elseif t.era == "eletrico" then
+		-- faísca: um ponto claro que pisca e duas fagulhas que saltam
+		local tam = math.max(2, h * 0.28)
+		local f = particula({
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.fromOffset(origem.X, origem.Y),
+			Size = UDim2.fromOffset(tam, tam),
+			BackgroundColor3 = Color3.fromRGB(255, 250, 200),
+			BorderSizePixel = 0,
+			ZIndex = Z.trem + 3,
+		}, { Size = UDim2.fromOffset(tam * 2.2, tam * 2.2), BackgroundTransparency = 1 }, 0.18)
+		novo("UICorner", { CornerRadius = UDim.new(1, 0) }, f)
+		novo("UIStroke", { Color = Color3.fromRGB(140, 210, 255), Thickness = 1 }, f)
+		for _ = 1, 2 do
+			local alvo = origem + Vector2.new((math.random() - 0.5) * h * 1.6, -math.random() * h * 0.9)
+			local g = particula({
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				Position = UDim2.fromOffset(origem.X, origem.Y),
+				Size = UDim2.fromOffset(math.max(1.5, h * 0.12), math.max(1.5, h * 0.12)),
+				BackgroundColor3 = Color3.fromRGB(255, 220, 120),
+				BorderSizePixel = 0,
+				ZIndex = Z.trem + 3,
+			}, { Position = UDim2.fromOffset(alvo.X, alvo.Y), BackgroundTransparency = 1 }, 0.3)
+			novo("UICorner", { CornerRadius = UDim.new(1, 0) }, g)
+		end
+	else
+		-- alta velocidade: um risco claro que fica para trás e some
+		local largura = h * (1.2 + math.random() * 0.8)
+		local desvio = (math.random() - 0.5) * h * 0.6
+		local lateral = Vector2.new(-mov.Y, mov.X) * desvio
+		local inicio = origem + lateral + atras * largura * 0.5
+		local fim = inicio + atras * h * 2.2
+		local ang = math.deg(math.atan2(mov.Y, mov.X))
+		particula({
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.fromOffset(inicio.X, inicio.Y),
+			Size = UDim2.fromOffset(largura, math.max(1, h * 0.08)),
+			Rotation = ang,
+			BackgroundColor3 = Color3.fromRGB(255, 255, 255),
+			BackgroundTransparency = 0.3,
+			BorderSizePixel = 0,
+			ZIndex = Z.trem,
+		}, { Position = UDim2.fromOffset(fim.X, fim.Y), BackgroundTransparency = 1 }, 0.4, Enum.EasingStyle.Linear)
 	end
 end
 
