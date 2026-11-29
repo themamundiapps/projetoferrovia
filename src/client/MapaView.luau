@@ -2031,6 +2031,8 @@ function MapaView._layoutMonumentos(self: MapaView)
 	end
 	eu.monZoom = z
 	eu.monChave = self.assinaturaTrens
+	-- os ícones já posicionados também ocupam lugar: dois monumentos de cidades vizinhas não se cobrem
+	local jaPostos: { { number } } = {}
 	for _, item in eu.monumentos do
 		local c = item.pos * z
 		-- trilhos perto da cidade, já em pixels do conteúdo
@@ -2058,6 +2060,13 @@ function MapaView._layoutMonumentos(self: MapaView)
 						nota += w * h * 0.5
 					end
 				end
+				for _, o in jaPostos do
+					local w = math.min(r1x, o[3]) - math.max(r0x, o[1])
+					local h = math.min(r1y, o[4]) - math.max(r0y, o[2])
+					if w > 0 and h > 0 then
+						nota += w * h * 4
+					end
+				end
 				for _, sg in perto do
 					local d = distSegmento(p, sg[1], sg[2])
 					if d < meio + 6 then
@@ -2071,6 +2080,7 @@ function MapaView._layoutMonumentos(self: MapaView)
 			end
 		end
 		item.desvioTela = melhor - c
+		table.insert(jaPostos, { melhor.X - meio, melhor.Y - meio, melhor.X + meio, melhor.Y + meio })
 		item.icone.Position = UDim2.fromOffset(melhor.X, melhor.Y)
 		item.icone.Size = UDim2.fromOffset(tam, tam)
 	end
