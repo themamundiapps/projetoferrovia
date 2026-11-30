@@ -52,6 +52,10 @@ local MINIMO_TOPO, MINIMO_GAVETA = 0.82, 0.95 -- MINIMO_GAVETA: só Estilo.abaLa
 -- Recorte da câmera / cantos do celular (área segura), em pontos da tela virtual, de cada lado.
 -- A interface vai até a borda física da tela; só o que é clicável ou texto desvia disso.
 Estilo.INSET_ESQ, Estilo.INSET_DIR = 0, 0
+-- avisa quem posicionou algo com a escala ou os recortes (o menu inicial): o tamanho da área segura
+-- pode chegar errado no primeiro quadro e ser corrigido logo depois
+local eventoEscala = Instance.new("BindableEvent")
+Estilo.escalaMudou = eventoEscala.Event
 function Estilo.definirEscala(s: number, insetEsq: number?, insetDir: number?)
 	Estilo.escala = s
 	Estilo.INSET_ESQ, Estilo.INSET_DIR = insetEsq or 0, insetDir or 0
@@ -67,6 +71,7 @@ function Estilo.definirEscala(s: number, insetEsq: number?, insetDir: number?)
 			compensados[u] = nil
 		end
 	end
+	eventoEscala:Fire()
 end
 
 local function novo(classe: string, props: { [string]: any }, pai: Instance?): any

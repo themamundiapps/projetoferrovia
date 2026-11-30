@@ -332,6 +332,21 @@ function Inicio.montar(self: Inicio, estado: any, era: any, dados: any)
 		AutomaticSize = Enum.AutomaticSize.Y,
 	}, conteudo)
 	est:lista(ranking, 4)
+	-- os recortes da tela (INSET_*) podem mudar depois de o menu montar (a área segura às vezes chega
+	-- com o tamanho errado no começo): reposiciona o que encosta nas laterais
+	local function reposicionar()
+		ranking.Position = UDim2.new(1, -24 - Estilo.INSET_DIR, 0, 24)
+		versao.Position = UDim2.new(1, -18 - Estilo.INSET_DIR, 1, -14)
+		local coluna = conteudo:FindFirstChild("Coluna") :: Frame?
+		if coluna then
+			coluna.Position = UDim2.new(0, 56 + Estilo.INSET_ESQ, 0.5, 0)
+		end
+	end
+	local conexaoEscala = Estilo.escalaMudou:Connect(reposicionar)
+	conteudo.Destroying:Connect(function()
+		conexaoEscala:Disconnect()
+	end)
+	reposicionar()
 	local tituloRanking = est:texto("rotulo", `{Emojis.nivel} {Idioma.maiusculas(L("Ranking global", "Global leaderboard"))}`, ranking, 0)
 	tituloRanking.TextSize = 14
 	local avisoRanking = est:texto("fraco", L("Carregando…", "Loading…"), ranking, 1)
