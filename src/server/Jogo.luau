@@ -566,6 +566,27 @@ local function verificarFunil(s: Sessao)
 	end
 end
 
+-- Nível e linhas da conta: soma dos três mapas (o placar do servidor e o ranking global não mudam
+-- conforme o mapa aberto). A era é a mais avançada entre as companhias.
+local ORDEM_ERA: { [string]: number } = {}
+for i, era in Economia.ERAS do
+	ORDEM_ERA[era.id] = i
+end
+local function totaisConta(s: Sessao): (number, number, string)
+	local nivel, linhas, era = 0, 0, "vapor"
+	for id, e in s.mapas do
+		if MAPAS[id] and mapaIniciado(e) then
+			nivel += (Economia.nivel(e))
+			linhas += Economia.linhasCompletas(e, MAPAS[id])
+			local eid = e.era or "vapor"
+			if (ORDEM_ERA[eid] or 0) > (ORDEM_ERA[era] or 0) then
+				era = eid
+			end
+		end
+	end
+	return nivel, linhas, era
+end
+
 local function atualizarPlacar(s: Sessao, renda: number?)
 	verificarFunil(s)
 	local jogador = s.jogador
@@ -585,14 +606,17 @@ local function atualizarPlacar(s: Sessao, renda: number?)
 	if not e then
 		return
 	end
+	local nivelTotal, linhasTotal = totaisConta(s)
 	local nivel = pasta:FindFirstChild("Nível") :: IntValue?
 	if nivel then
-		nivel.Value = (Economia.nivel(e))
+		nivel.Value = nivelTotal
 	end
 	-- para o ranking visual do cliente (Placar). Ranking justo: nível e linhas completas, que vêm de
-	-- jogar; dinheiro não entra (dá para comprar na loja).
-	jogador:SetAttribute("Nivel", (Economia.nivel(e)))
-	jogador:SetAttribute("Linhas", Economia.linhasCompletas(e, MAPAS[s.mapaAtual]))
+	-- jogar; dinheiro não entra (dá para comprar na loja). Soma dos três mapas.
+	jogador:SetAttribute("Nivel", nivelTotal)
+	jogador:SetAttribute("Linhas", linhasTotal)
+	-- nível do mapa aberto: com a era, dá o título na etiqueta do chat
+	jogador:SetAttribute("NivelMapa", (Economia.nivel(e)))
 	jogador:SetAttribute("Companhia", e.nomeCompanhia or "")
 	-- era do mapa aberto: com o nível, dá o título do jogador na etiqueta do chat ([Barão] Nome)
 	jogador:SetAttribute("Era", e.era or "vapor")
@@ -1907,16 +1931,10 @@ do
 	end
 end
 
--- A pontuação do jogador é a da sua melhor companhia (o mapa onde ele foi mais longe).
+-- A pontuação do jogador soma as companhias dos três mapas (nível e linhas completas).
 local function pontosRanking(s: Sessao): (number, string)
-	local melhor, era = 0, "vapor"
-	for id, e in s.mapas do
-		local pts = (Economia.nivel(e)) * 1000 + Economia.linhasCompletas(e, MAPAS[id])
-		if pts > melhor then
-			melhor, era = pts, e.era or "vapor"
-		end
-	end
-	return melhor, era
+	local nivel, linhas, era = totaisConta(s)
+	return nivel * 1000 + math.min(linhas, 999), era
 end
 
 local function atualizarRanking()

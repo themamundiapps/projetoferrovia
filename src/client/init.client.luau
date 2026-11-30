@@ -282,7 +282,7 @@ TextChatService.OnIncomingMessage = function(mensagem: TextChatMessage)
 	local fonte = mensagem.TextSource
 	if fonte then
 		local jogador = Players:GetPlayerByUserId(fonte.UserId)
-		local nivel = jogador and jogador:GetAttribute("Nivel")
+		local nivel = jogador and (jogador:GetAttribute("NivelMapa") or jogador:GetAttribute("Nivel"))
 		if jogador and type(nivel) == "number" then
 			local titulo = Economia.tituloNivel(nivel, jogador:GetAttribute("Era") :: string?, Idioma.atual)
 			local pioneiro = if jogador:GetAttribute("Pioneiro") == true
