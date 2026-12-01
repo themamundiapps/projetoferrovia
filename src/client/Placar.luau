@@ -83,6 +83,14 @@ function Placar.new(tela: ScreenGui, era: any, simbolo: string?): Placar
 	-- abaixo dos painéis do menu (que abrem por cima dele)
 	raiz.ZIndex = 26
 	self.raiz = raiz
+	-- a margem e a altura da barra de cima podem mudar depois (área segura medida de novo, janela
+	-- redimensionada): o placar acompanha, em vez de ficar onde nasceu
+	local conexaoEscala = Estilo.escalaMudou:Connect(function()
+		raiz.Position = UDim2.new(1, -Estilo.MARGEM_LATERAL, 0, Estilo.TOPO_TELA + 12)
+	end)
+	raiz.Destroying:Connect(function()
+		conexaoEscala:Disconnect()
+	end)
 	local corpo = novo("Frame", {
 		Name = "Corpo",
 		Size = UDim2.new(1, 0, 0, 0),
