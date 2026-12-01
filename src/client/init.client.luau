@@ -171,6 +171,7 @@ local menu: any = nil
 local tutorial: any = nil
 -- menu inicial aberto: o mapa fica de fundo, sem etiquetas de preço, mãozinha nem pulsos do tutorial
 local noMenu = true
+local passoVisto: string? = nil -- último passo do tutorial já mostrado no mapa
 local decisao: any = nil
 local diario: any = nil
 local ficha: any = nil
@@ -349,6 +350,32 @@ local function aplicarNaTela(estado: any)
 			pulsar = passo.alvo
 		end
 		mapa:pulsarEstacao(pulsar)
+		-- segundo trilho noutra linha (na Europa a primeira linha tem um trecho só): se ele está fora
+		-- da tela, a câmera mostra o trilho já feito e o próximo juntos
+		local idPasso = if passo then passo.id else nil
+		if idPasso ~= passoVisto and not noMenu then
+			passoVisto = idPasso
+			if idPasso == "segunda" then
+				local _, _, t = Economia.acharTrecho(dadosAtual, primeiroTrechoLivre(estado, passo.alvo) or "")
+				if t then
+					local a, b = dadosAtual.estacoes[t.de].pos, dadosAtual.estacoes[t.para].pos
+					local tela = mapa.raiz.AbsoluteSize
+					local meio = (a + b) / 2 * mapa.zoom + mapa.pan
+					if meio.X < 40 or meio.Y < 40 or meio.X > tela.X - 40 or meio.Y > tela.Y - 40 then
+						local mn, mx = a:Min(b), a:Max(b)
+						for _, linha in dadosAtual.linhas do
+							for _, f in linha.trechos do
+								if estado.trechos[f.id] then
+									local p1, p2 = dadosAtual.estacoes[f.de].pos, dadosAtual.estacoes[f.para].pos
+									mn, mx = mn:Min(p1):Min(p2), mx:Max(p1):Max(p2)
+								end
+							end
+						end
+						mapa:focar(mn, mx, 90)
+					end
+				end
+			end
+		end
 		menu:destacarContratos(passo ~= nil and passo.id == "contrato")
 	end
 	do
