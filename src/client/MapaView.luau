@@ -1604,6 +1604,32 @@ function MapaView.definirMetas(self: MapaView, lista: { Meta }, dinheiro: number
 	self:_layoutMetas()
 end
 
+-- Cidade em destaque: a bolinha cresce e diminui (hora de melhorar a estação). nil = nenhuma.
+function MapaView.pulsarEstacao(self: MapaView, id: string?)
+	local eu = self :: any
+	if eu.estacaoPulsando == id then
+		return
+	end
+	if eu.pulsoEstacao then
+		eu.pulsoEstacao.tween:Cancel()
+		eu.pulsoEstacao.escala:Destroy()
+		eu.pulsoEstacao = nil
+	end
+	eu.estacaoPulsando = id
+	if not id then
+		return
+	end
+	for _, e in self.estacoes do
+		if e.id == id then
+			local escala = novo("UIScale", { Name = "Pulso" }, e.ponto) :: UIScale
+			local tween = TweenService:Create(escala, TweenInfo.new(0.55, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { Scale = 1.9 })
+			tween:Play()
+			eu.pulsoEstacao = { escala = escala, tween = tween }
+			return
+		end
+	end
+end
+
 function MapaView._layoutMetas(self: MapaView)
 	local z = self.zoom
 	for _, item in self.metas do
