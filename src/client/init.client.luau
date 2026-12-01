@@ -125,18 +125,23 @@ areaSegura.ResetOnSpawn = false
 areaSegura.Enabled = true
 areaSegura.Parent = playerGui
 local function atualizarEscala()
-	local t, a = telaUI.AbsoluteSize, areaSegura.AbsoluteSize
+	-- a tela do mapa (sem UIScale, de borda a borda) é a referência: o AbsoluteSize da FerroviaUI,
+	-- que tem UIScale, às vezes vem diferente da tela real e inventava um recorte enorme à direita
+	local t, a = tela.AbsoluteSize, areaSegura.AbsoluteSize
 	if t.X <= 0 or t.Y <= 0 or a.X <= 0 or a.Y <= 0 then
 		return
 	end
 	-- a escala sai da área segura (o que dá para usar de fato)
 	local s = math.clamp(math.min(a.X / 1000, a.Y / 560), 0.6, 1)
-	local esq = math.max(0, areaSegura.AbsolutePosition.X - telaUI.AbsolutePosition.X) / s
-	local dir = math.max(0, (telaUI.AbsolutePosition.X + t.X) - (areaSegura.AbsolutePosition.X + a.X)) / s
+	-- recorte de câmera/cantos de celular é pequeno: mais que isso é medida errada
+	local MAX_RECORTE = 90
+	local esq = math.clamp((areaSegura.AbsolutePosition.X - tela.AbsolutePosition.X) / s, 0, MAX_RECORTE)
+	local dir = math.clamp(((tela.AbsolutePosition.X + t.X) - (areaSegura.AbsolutePosition.X + a.X)) / s, 0, MAX_RECORTE)
 	Estilo.definirEscala(s, esq, dir) -- antes do UIScale: quem recalcula ao mudar o tamanho já lê a escala nova
 	escalaUI.Scale = s
 end
 telaUI:GetPropertyChangedSignal("AbsoluteSize"):Connect(atualizarEscala)
+tela:GetPropertyChangedSignal("AbsoluteSize"):Connect(atualizarEscala)
 areaSegura:GetPropertyChangedSignal("AbsoluteSize"):Connect(atualizarEscala)
 atualizarEscala()
 

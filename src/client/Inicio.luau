@@ -336,6 +336,10 @@ function Inicio.montar(self: Inicio, estado: any, era: any, dados: any)
 	-- com o tamanho errado no começo): reposiciona o que encosta nas laterais
 	local function reposicionar()
 		ranking.Position = UDim2.new(1, -24 - Estilo.INSET_DIR, 0, 24)
+		-- janela estreita: se o ranking não cabe ao lado da coluna, ele some (em vez de cobrir os mapas)
+		local larguraVirtual = conteudo.AbsoluteSize.X / math.max(self.escala.Scale, 0.01)
+		local precisa = 56 + Estilo.INSET_ESQ + LARGURA_COLUNA + 24 + 290 + 24 + Estilo.INSET_DIR
+		ranking.Visible = conteudo.AbsoluteSize.X <= 0 or larguraVirtual >= precisa
 		versao.Position = UDim2.new(1, -18 - Estilo.INSET_DIR, 1, -14)
 		local coluna = conteudo:FindFirstChild("Coluna") :: Frame?
 		if coluna then
@@ -343,8 +347,10 @@ function Inicio.montar(self: Inicio, estado: any, era: any, dados: any)
 		end
 	end
 	local conexaoEscala = Estilo.escalaMudou:Connect(reposicionar)
+	local conexaoTamanho = conteudo:GetPropertyChangedSignal("AbsoluteSize"):Connect(reposicionar)
 	conteudo.Destroying:Connect(function()
 		conexaoEscala:Disconnect()
+		conexaoTamanho:Disconnect()
 	end)
 	reposicionar()
 	local tituloRanking = est:texto("rotulo", `{Emojis.nivel} {Idioma.maiusculas(L("Ranking global", "Global leaderboard"))}`, ranking, 0)
