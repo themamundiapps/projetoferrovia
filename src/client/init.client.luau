@@ -169,6 +169,8 @@ local mapa: any = nil
 local ui: any = nil
 local menu: any = nil
 local tutorial: any = nil
+-- menu inicial aberto: o mapa fica de fundo, sem etiquetas de preço, mãozinha nem pulsos do tutorial
+local noMenu = true
 local decisao: any = nil
 local diario: any = nil
 local ficha: any = nil
@@ -337,12 +339,12 @@ end
 
 local function aplicarNaTela(estado: any)
 	mapa:definirSituacao(situacoes(estado))
-	mapa:definirMetas(metasDoMapa(estado), estado.dinheiro)
+	mapa:definirMetas(if noMenu then {} else metasDoMapa(estado), estado.dinheiro)
 	-- hora de melhorar a estação (passo do tutorial): só a cidade dele cresce e diminui (a maior com
 	-- trilho, o Rio no Brasil), para o jogador entender onde tocar
 	do
 		local pulsar: string? = nil
-		local passo = if not estado.tutorial then Metas.passoTutorial(estado, dadosAtual) else nil
+		local passo = if not estado.tutorial and not noMenu then Metas.passoTutorial(estado, dadosAtual) else nil
 		if passo and passo.id == "estacao" then
 			pulsar = passo.alvo
 		end
@@ -907,6 +909,10 @@ inicio.aoJogar.Event:Connect(function(mapaId: string)
 		end
 	end
 	inicio:fechar()
+	noMenu = false
+	if ultimoEstado and mapa then
+		aplicarNaTela(ultimoEstado)
+	end
 	Som.definirMenu(false)
 	pararPasseio()
 	telaUI.Enabled = true
@@ -936,6 +942,10 @@ abrirMenuInicial = function()
 		inicio:montar(ultimoEstado, Theme.PorId[ultimoEstado.era] or Theme.PorId.vapor, dadosAtual)
 	end
 	inicio:abrir()
+	noMenu = true
+	if ultimoEstado and mapa then
+		aplicarNaTela(ultimoEstado)
+	end
 	Som.definirMenu(true)
 	telaUI.Enabled = false
 	iniciarPasseio()
