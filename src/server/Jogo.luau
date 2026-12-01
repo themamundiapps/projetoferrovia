@@ -1702,6 +1702,24 @@ local function aoEntrar(jogador: Player)
 	for id, dados in MAPAS do
 		local estadoSalvo = if type(salvo) == "table" and type(salvo.mapas) == "table" then salvo.mapas[id] else nil
 		local e = sanear(estadoSalvo)
+		-- trechos e frotas de linhas que saíram do mapa (a Mauá saiu do Brasil em 01/12) não ficam no save
+		local existe: { [string]: boolean } = {}
+		for _, linha in dados.linhas do
+			existe[linha.id] = true
+			for _, t in linha.trechos do
+				existe[t.id] = true
+			end
+		end
+		for k in e.trechos do
+			if not existe[k] then
+				e.trechos[k] = nil
+			end
+		end
+		for k in e.trens do
+			if not existe[k] then
+				e.trens[k] = nil
+			end
+		end
 		s.mapas[id] = e
 		aplicarLoja(s) -- antes da renda offline: Lucro em Dobro e Renda Offline Longa contam
 		Economia.ajustarFrota(e, dados)

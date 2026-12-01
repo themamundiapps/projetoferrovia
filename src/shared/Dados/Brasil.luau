@@ -6,6 +6,11 @@ return {
 	id = "brasil",
 	moeda = "BRL",
 	simbolo = "R$",
+	metasEra = {
+		diesel = 9,
+		eletrico = 13,
+		alta = 16,
+	},
 	terrenos = {
 		planalto = { nome = "Planalto", nomes = { pt = "Planalto", en = "Plateau" }, custo = 1 },
 		baixada = { nome = "Baixada litorânea", nomes = { pt = "Baixada litorânea", en = "Coastal lowland" }, custo = 1.1 },
@@ -16,8 +21,6 @@ return {
 		floresta = { nome = "Floresta", nomes = { pt = "Floresta", en = "Forest" }, custo = 1.8 },
 	},
 	estacoes = {
-		porto_maua = { nome = "Porto Mauá", nomeEn = nil, pos = Vector2.new(1549.9, 1398.8), lon = -43.18, lat = -22.69, porte = 1, produz = nil, porto = false, paisagem = "litoral", estado = "Rio de Janeiro", estadoEn = "Rio de Janeiro", regiao = "se", historia = { pt = "Ponto de partida da primeira ferrovia do Brasil, em 1854: os passageiros vinham de barco do Rio e seguiam de trem rumo a Petrópolis.", en = "Starting point of Brazil's first railway, in 1854: passengers came by boat from Rio and went on by train towards Petrópolis." } },
-		fragoso = { nome = "Fragoso", nomeEn = nil, pos = Vector2.new(1552.3, 1394.3), lon = -43.13, lat = -22.6, porte = 1, produz = nil, porto = false, paisagem = "serra", estado = "Rio de Janeiro", estadoEn = "Rio de Janeiro", regiao = "se", historia = { pt = "Fim da linha da E.F. Mauá em 1854, ao pé da serra de Petrópolis.", en = "End of the Mauá line in 1854, at the foot of the Petrópolis mountains." } },
 		rio = { nome = "Rio de Janeiro", nomeEn = nil, pos = Vector2.new(1549.5, 1409.5), lon = -43.19, lat = -22.9, porte = 5, produz = nil, porto = true, paisagem = nil, estado = "Rio de Janeiro", estadoEn = "Rio de Janeiro", regiao = "se", historia = { pt = "Capital do Império e depois da República. Da Estação da Corte partiu, em 1858, o primeiro trem da Dom Pedro II.", en = "Capital of the Empire and later of the Republic. In 1858 the first Dom Pedro II train left from the Court Station." } },
 		japeri = { nome = "Japeri", nomeEn = nil, pos = Vector2.new(1527.9, 1396.3), lon = -43.65, lat = -22.64, porte = 1, produz = nil, porto = false, paisagem = "serra", estado = "Rio de Janeiro", estadoEn = "Rio de Janeiro", regiao = "se", historia = { pt = "Antiga Belém, onde os trens da Dom Pedro II começavam a subir a Serra do Mar.", en = "Formerly called Belém, where the Dom Pedro II trains began the climb up the Serra do Mar." } },
 		barra_pirai = { nome = "Barra do Piraí", nomeEn = nil, pos = Vector2.new(1519.5, 1387.7), lon = -43.83, lat = -22.47, porte = 2, produz = "cafe", porto = false, paisagem = "cafe", estado = "Rio de Janeiro", estadoEn = "Rio de Janeiro", regiao = "se", historia = { pt = "Entroncamento do Vale do Paraíba: daqui a Dom Pedro II se dividia rumo a São Paulo e a Minas, carregada de café.", en = "The junction of the Paraíba Valley: here the Dom Pedro II split towards São Paulo and Minas, loaded with coffee." } },
@@ -110,23 +113,17 @@ return {
 	},
 	linhas = {
 		{
-			id = "maua", nome = "E.F. Mauá", nomeEn = nil, ano = 1854, cor = 6, ordem = 1, degrau = 0, projeto = nil, opcional = true, nota = { pt = "A primeira ferrovia do Brasil, aberta em 1854 por Irineu Evangelista de Sousa, o futuro Visconde de Mauá. A locomotiva se chamava Baroneza.", en = "Brazil's first railway, opened in 1854 by Irineu Evangelista de Sousa, the future Viscount of Mauá. Its locomotive was named Baroneza." },
+			id = "dpedro2", nome = "E.F. Dom Pedro II", nomeEn = nil, ano = 1858, cor = 2, ordem = 1, degrau = 0, projeto = nil, nota = { pt = "A ferrovia do governo imperial levou os trilhos do Rio ao café do Vale do Paraíba e a Minas. Na República, virou a Central do Brasil.", en = "The imperial government's railway carried the rails from Rio to the coffee of the Paraíba Valley and on to Minas. Under the Republic it became the Central do Brasil." },
 			trechos = {
-				{ id = "maua_1", de = "porto_maua", para = "fragoso", ano = 1854, km = 14, terreno = "baixada", custo = 92, degrau = 0 },
+				{ id = "dpedro2_1", de = "rio", para = "japeri", ano = 1858, km = 69, terreno = "baixada", custo = 455, degrau = 0 },
+				{ id = "dpedro2_2", de = "japeri", para = "barra_pirai", ano = 1864, km = 33, terreno = "serra_leve", custo = 317, degrau = 0 },
+				{ id = "dpedro2_3", de = "barra_pirai", para = "juiz_de_fora", ano = 1875, km = 116, terreno = "vale", custo = 835, degrau = 0 },
+				{ id = "dpedro2_4", de = "juiz_de_fora", para = "barbacena", ano = 1880, km = 93, terreno = "serra_leve", custo = 893, degrau = 0 },
+				{ id = "dpedro2_5", de = "barbacena", para = "bh", ano = 1895, km = 182, terreno = "planalto", custo = 1092, degrau = 0 },
 			},
 		},
 		{
-			id = "dpedro2", nome = "E.F. Dom Pedro II", nomeEn = nil, ano = 1858, cor = 2, ordem = 2, degrau = 1, projeto = nil, nota = { pt = "A ferrovia do governo imperial levou os trilhos do Rio ao café do Vale do Paraíba e a Minas. Na República, virou a Central do Brasil.", en = "The imperial government's railway carried the rails from Rio to the coffee of the Paraíba Valley and on to Minas. Under the Republic it became the Central do Brasil." },
-			trechos = {
-				{ id = "dpedro2_1", de = "rio", para = "japeri", ano = 1858, km = 69, terreno = "baixada", custo = 1093, degrau = 1 },
-				{ id = "dpedro2_2", de = "japeri", para = "barra_pirai", ano = 1864, km = 33, terreno = "serra_leve", custo = 760, degrau = 1 },
-				{ id = "dpedro2_3", de = "barra_pirai", para = "juiz_de_fora", ano = 1875, km = 116, terreno = "vale", custo = 2004, degrau = 1 },
-				{ id = "dpedro2_4", de = "juiz_de_fora", para = "barbacena", ano = 1880, km = 93, terreno = "serra_leve", custo = 2143, degrau = 1 },
-				{ id = "dpedro2_5", de = "barbacena", para = "bh", ano = 1895, km = 182, terreno = "planalto", custo = 2621, degrau = 1 },
-			},
-		},
-		{
-			id = "recife_sf", nome = "Recife–São Francisco", nomeEn = nil, ano = 1858, cor = 4, ordem = 3, degrau = 1, projeto = nil, nota = { pt = "Construída por ingleses, foi a segunda ferrovia do Brasil. O plano era chegar ao rio São Francisco, mas os trilhos pararam bem antes.", en = "Built by the British, it was Brazil's second railway. The plan was to reach the São Francisco river, but the rails stopped well short of it." },
+			id = "recife_sf", nome = "Recife–São Francisco", nomeEn = nil, ano = 1858, cor = 4, ordem = 2, degrau = 1, projeto = nil, nota = { pt = "Construída por ingleses, foi a segunda ferrovia do Brasil. O plano era chegar ao rio São Francisco, mas os trilhos pararam bem antes.", en = "Built by the British, it was Brazil's second railway. The plan was to reach the São Francisco river, but the rails stopped well short of it." },
 			trechos = {
 				{ id = "recife_sf_1", de = "recife", para = "cabo", ano = 1858, km = 37, terreno = "baixada", custo = 586, degrau = 1 },
 				{ id = "recife_sf_2", de = "cabo", para = "palmares", ano = 1862, km = 95, terreno = "vale", custo = 1642, degrau = 1 },
@@ -134,7 +131,7 @@ return {
 			},
 		},
 		{
-			id = "bahia_sf", nome = "Bahia–São Francisco", nomeEn = nil, ano = 1863, cor = 7, ordem = 4, degrau = 1, projeto = nil, nota = { pt = "Saiu de Salvador rumo ao rio São Francisco e só chegou lá, em Juazeiro, 33 anos depois do primeiro trecho.", en = "It left Salvador for the São Francisco river and only got there, at Juazeiro, 33 years after its first section opened." },
+			id = "bahia_sf", nome = "Bahia–São Francisco", nomeEn = nil, ano = 1863, cor = 7, ordem = 3, degrau = 1, projeto = nil, nota = { pt = "Saiu de Salvador rumo ao rio São Francisco e só chegou lá, em Juazeiro, 33 anos depois do primeiro trecho.", en = "It left Salvador for the São Francisco river and only got there, at Juazeiro, 33 years after its first section opened." },
 			trechos = {
 				{ id = "bahia_sf_1", de = "salvador", para = "alagoinhas", ano = 1863, km = 116, terreno = "baixada", custo = 1837, degrau = 1 },
 				{ id = "bahia_sf_2", de = "alagoinhas", para = "senhor_bonfim", ano = 1887, km = 336, terreno = "planalto", custo = 4838, degrau = 1 },
@@ -142,7 +139,7 @@ return {
 			},
 		},
 		{
-			id = "spr", nome = "Santos–Jundiaí", nomeEn = nil, ano = 1867, cor = 1, ordem = 5, degrau = 2, projeto = nil, nota = { pt = "A São Paulo Railway, dos ingleses, venceu a Serra do Mar com planos inclinados puxados por cabos. Por ela descia quase todo o café paulista.", en = "The British-owned São Paulo Railway conquered the Serra do Mar with cable-hauled inclines. Nearly all of São Paulo's coffee came down this line." },
+			id = "spr", nome = "Santos–Jundiaí", nomeEn = nil, ano = 1867, cor = 1, ordem = 4, degrau = 2, projeto = nil, nota = { pt = "A São Paulo Railway, dos ingleses, venceu a Serra do Mar com planos inclinados puxados por cabos. Por ela descia quase todo o café paulista.", en = "The British-owned São Paulo Railway conquered the Serra do Mar with cable-hauled inclines. Nearly all of São Paulo's coffee came down this line." },
 			trechos = {
 				{ id = "spr_1", de = "santos", para = "paranapiacaba", ano = 1867, km = 25, terreno = "serra", custo = 2074, degrau = 2,
 					alternativas = {
@@ -154,7 +151,7 @@ return {
 			},
 		},
 		{
-			id = "paulista", nome = "Cia. Paulista", nomeEn = nil, ano = 1872, cor = 3, ordem = 6, degrau = 2, projeto = nil, nota = { pt = "Fundada por fazendeiros de café em 1868, levou os trilhos de Jundiaí para dentro do oeste paulista.", en = "Founded by coffee planters in 1868, it carried the rails from Jundiaí into the west of São Paulo state." },
+			id = "paulista", nome = "Cia. Paulista", nomeEn = nil, ano = 1872, cor = 3, ordem = 5, degrau = 2, projeto = nil, nota = { pt = "Fundada por fazendeiros de café em 1868, levou os trilhos de Jundiaí para dentro do oeste paulista.", en = "Founded by coffee planters in 1868, it carried the rails from Jundiaí into the west of São Paulo state." },
 			trechos = {
 				{ id = "paulista_1", de = "jundiai", para = "campinas", ano = 1872, km = 45, terreno = "planalto", custo = 1555, degrau = 2 },
 				{ id = "paulista_2", de = "campinas", para = "rio_claro", ano = 1876, km = 95, terreno = "planalto", custo = 3283, degrau = 2 },
@@ -164,7 +161,7 @@ return {
 			},
 		},
 		{
-			id = "sorocabana", nome = "E.F. Sorocabana", nomeEn = nil, ano = 1875, cor = 8, ordem = 7, degrau = 2, projeto = nil, nota = { pt = "Nasceu com o algodão de Sorocaba e cresceu com o café do oeste paulista, até chegar à divisa do Paraná.", en = "Born from the cotton trade of Sorocaba, it grew with the coffee of western São Paulo until it reached the Paraná border." },
+			id = "sorocabana", nome = "E.F. Sorocabana", nomeEn = nil, ano = 1875, cor = 8, ordem = 6, degrau = 2, projeto = nil, nota = { pt = "Nasceu com o algodão de Sorocaba e cresceu com o café do oeste paulista, até chegar à divisa do Paraná.", en = "Born from the cotton trade of Sorocaba, it grew with the coffee of western São Paulo until it reached the Paraná border." },
 			trechos = {
 				{ id = "sorocabana_1", de = "sao_paulo", para = "sorocaba", ano = 1875, km = 105, terreno = "planalto", custo = 3629, degrau = 2 },
 				{ id = "sorocabana_2", de = "sorocaba", para = "itapetininga", ano = 1895, km = 76, terreno = "planalto", custo = 2627, degrau = 2 },
@@ -172,7 +169,7 @@ return {
 			},
 		},
 		{
-			id = "poa_uruguaiana", nome = "Porto Alegre–Uruguaiana", nomeEn = nil, ano = 1883, cor = 1, ordem = 8, degrau = 3, projeto = nil, nota = { pt = "Ligou a capital gaúcha à fronteira com a Argentina, passando por Santa Maria, que virou o grande entroncamento do estado.", en = "It linked the capital of Rio Grande do Sul to the Argentine border through Santa Maria, which became the state's great railway junction." },
+			id = "poa_uruguaiana", nome = "Porto Alegre–Uruguaiana", nomeEn = nil, ano = 1883, cor = 1, ordem = 7, degrau = 3, projeto = nil, nota = { pt = "Ligou a capital gaúcha à fronteira com a Argentina, passando por Santa Maria, que virou o grande entroncamento do estado.", en = "It linked the capital of Rio Grande do Sul to the Argentine border through Santa Maria, which became the state's great railway junction." },
 			trechos = {
 				{ id = "poa_uruguaiana_1", de = "porto_alegre", para = "cachoeira_sul", ano = 1883, km = 200, terreno = "vale", custo = 19907, degrau = 3 },
 				{ id = "poa_uruguaiana_2", de = "cachoeira_sul", para = "santa_maria", ano = 1885, km = 122, terreno = "vale", custo = 12143, degrau = 3 },
@@ -181,7 +178,7 @@ return {
 			},
 		},
 		{
-			id = "parana", nome = "E.F. do Paraná", nomeEn = nil, ano = 1885, cor = 6, ordem = 9, degrau = 3, projeto = nil, nota = { pt = "A subida da Serra do Mar entre Paranaguá e Curitiba, com túneis e viadutos sobre o abismo, é uma das obras mais ousadas da engenharia brasileira do século XIX.", en = "The climb up the Serra do Mar between Paranaguá and Curitiba, with tunnels and viaducts over the abyss, is one of the boldest works of 19th-century Brazilian engineering." },
+			id = "parana", nome = "E.F. do Paraná", nomeEn = nil, ano = 1885, cor = 6, ordem = 8, degrau = 3, projeto = nil, nota = { pt = "A subida da Serra do Mar entre Paranaguá e Curitiba, com túneis e viadutos sobre o abismo, é uma das obras mais ousadas da engenharia brasileira do século XIX.", en = "The climb up the Serra do Mar between Paranaguá and Curitiba, with tunnels and viaducts over the abyss, is one of the boldest works of 19th-century Brazilian engineering." },
 			trechos = {
 				{ id = "parana_1", de = "paranagua", para = "morretes", ano = 1885, km = 41, terreno = "baixada", custo = 3741, degrau = 3 },
 				{ id = "parana_2", de = "morretes", para = "curitiba", ano = 1885, km = 56, terreno = "serra", custo = 11148, degrau = 3 },
@@ -189,7 +186,7 @@ return {
 			},
 		},
 		{
-			id = "vitoria_minas", nome = "Vitória–Minas", nomeEn = nil, ano = 1904, cor = 5, ordem = 10, degrau = 3, projeto = nil, nota = { pt = "Aberta em 1904 para ligar Vitória ao vale do rio Doce, passou a levar o minério de Itabira e virou parte da Vale.", en = "Opened in 1904 to link Vitória to the Doce river valley, it went on to carry the iron ore of Itabira and became part of Vale." },
+			id = "vitoria_minas", nome = "Vitória–Minas", nomeEn = nil, ano = 1904, cor = 5, ordem = 9, degrau = 3, projeto = nil, nota = { pt = "Aberta em 1904 para ligar Vitória ao vale do rio Doce, passou a levar o minério de Itabira e virou parte da Vale.", en = "Opened in 1904 to link Vitória to the Doce river valley, it went on to carry the iron ore of Itabira and became part of Vale." },
 			trechos = {
 				{ id = "vitoria_minas_1", de = "vitoria", para = "colatina", ano = 1906, km = 115, terreno = "baixada", custo = 10492, degrau = 3 },
 				{ id = "vitoria_minas_2", de = "colatina", para = "valadares", ano = 1910, km = 198, terreno = "vale", custo = 19707, degrau = 3 },
@@ -197,7 +194,7 @@ return {
 			},
 		},
 		{
-			id = "sp_rg", nome = "São Paulo–Rio Grande", nomeEn = nil, ano = 1910, cor = 2, ordem = 11, degrau = 4, projeto = nil, nota = { pt = "Ligou São Paulo ao Rio Grande do Sul pelo interior do Paraná e de Santa Catarina. A disputa pelas terras ao longo dela foi uma das causas da Guerra do Contestado (1912–1916).", en = "It linked São Paulo to Rio Grande do Sul through inland Paraná and Santa Catarina. The dispute over the land along it was one of the causes of the Contestado War (1912–1916)." },
+			id = "sp_rg", nome = "São Paulo–Rio Grande", nomeEn = nil, ano = 1910, cor = 2, ordem = 10, degrau = 4, projeto = nil, nota = { pt = "Ligou São Paulo ao Rio Grande do Sul pelo interior do Paraná e de Santa Catarina. A disputa pelas terras ao longo dela foi uma das causas da Guerra do Contestado (1912–1916).", en = "It linked São Paulo to Rio Grande do Sul through inland Paraná and Santa Catarina. The dispute over the land along it was one of the causes of the Contestado War (1912–1916)." },
 			trechos = {
 				{ id = "sp_rg_1", de = "itarare", para = "ponta_grossa", ano = 1909, km = 171, terreno = "planalto", custo = 34040, degrau = 4 },
 				{ id = "sp_rg_2", de = "ponta_grossa", para = "uniao_vitoria", ano = 1905, km = 197, terreno = "planalto", custo = 39216, degrau = 4 },
@@ -207,14 +204,14 @@ return {
 			},
 		},
 		{
-			id = "madeira_mamore", nome = "Madeira–Mamoré", nomeEn = nil, ano = 1912, cor = 5, ordem = 12, degrau = 4, projeto = nil, nota = { pt = "A \"Ferrovia do Diabo\": milhares de trabalhadores morreram de doenças na obra. Foi feita para levar a borracha da Bolívia, contornando as cachoeiras do rio Madeira.", en = "The \"Devil's Railway\": thousands of workers died of disease building it. It was made to carry Bolivian rubber around the rapids of the Madeira river." },
+			id = "madeira_mamore", nome = "Madeira–Mamoré", nomeEn = nil, ano = 1912, cor = 5, ordem = 11, degrau = 4, projeto = nil, nota = { pt = "A \"Ferrovia do Diabo\": milhares de trabalhadores morreram de doenças na obra. Foi feita para levar a borracha da Bolívia, contornando as cachoeiras do rio Madeira.", en = "The \"Devil's Railway\": thousands of workers died of disease building it. It was made to carry Bolivian rubber around the rapids of the Madeira river." },
 			trechos = {
 				{ id = "madeira_mamore_1", de = "porto_velho", para = "abuna", ano = 1911, km = 236, terreno = "floresta", custo = 84563, degrau = 4 },
 				{ id = "madeira_mamore_2", de = "abuna", para = "guajara_mirim", ano = 1912, km = 150, terreno = "floresta", custo = 53748, degrau = 4 },
 			},
 		},
 		{
-			id = "noroeste", nome = "Noroeste do Brasil", nomeEn = nil, ano = 1914, cor = 3, ordem = 13, degrau = 4, projeto = nil, nota = { pt = "Levou os trilhos de Bauru ao rio Paraguai e abriu o sul de Mato Grosso. O último trecho, até Corumbá, só ficou pronto em 1952.", en = "It carried the rails from Bauru to the Paraguay river and opened up southern Mato Grosso. The last section, to Corumbá, was only finished in 1952." },
+			id = "noroeste", nome = "Noroeste do Brasil", nomeEn = nil, ano = 1914, cor = 3, ordem = 12, degrau = 4, projeto = nil, nota = { pt = "Levou os trilhos de Bauru ao rio Paraguai e abriu o sul de Mato Grosso. O último trecho, até Corumbá, só ficou pronto em 1952.", en = "It carried the rails from Bauru to the Paraguay river and opened up southern Mato Grosso. The last section, to Corumbá, was only finished in 1952." },
 			trechos = {
 				{ id = "noroeste_1", de = "bauru", para = "aracatuba", ano = 1908, km = 235, terreno = "planalto", custo = 46780, degrau = 4 },
 				{ id = "noroeste_2", de = "aracatuba", para = "tres_lagoas", ano = 1912, km = 175, terreno = "planalto", custo = 34836, degrau = 4 },
@@ -224,7 +221,7 @@ return {
 			},
 		},
 		{
-			id = "ef118", nome = "EF-118 Vitória–Rio", nomeEn = nil, ano = 2026, cor = 7, ordem = 14, degrau = 5, projeto = "ef118", nota = nil,
+			id = "ef118", nome = "EF-118 Vitória–Rio", nomeEn = nil, ano = 2026, cor = 7, ordem = 13, degrau = 5, projeto = "ef118", nota = nil,
 			trechos = {
 				{ id = "ef118_1", de = "vitoria", para = "anchieta", ano = 2026, km = 78, terreno = "baixada", custo = 40992, degrau = 5 },
 				{ id = "ef118_2", de = "anchieta", para = "porto_acu", ano = 2026, km = 149, terreno = "baixada", custo = 78304, degrau = 5, via = { Vector2.new(1659.1, 1311.0), Vector2.new(1649.7, 1323.6), Vector2.new(1642.7, 1336.1) } },
@@ -233,7 +230,7 @@ return {
 			},
 		},
 		{
-			id = "transnordestina", nome = "Transnordestina", nomeEn = nil, ano = 2006, cor = 4, ordem = 15, degrau = 6, projeto = "transnordestina", nota = nil,
+			id = "transnordestina", nome = "Transnordestina", nomeEn = nil, ano = 2006, cor = 4, ordem = 14, degrau = 6, projeto = "transnordestina", nota = nil,
 			trechos = {
 				{ id = "transnordestina_1", de = "eliseu_martins", para = "salgueiro", ano = 2006, km = 626, terreno = "planalto", custo = 717783, degrau = 6 },
 				{ id = "transnordestina_2", de = "salgueiro", para = "quixada", ano = 2006, km = 431, terreno = "planalto", custo = 494192, degrau = 6 },
@@ -241,14 +238,14 @@ return {
 			},
 		},
 		{
-			id = "ramal_suape", nome = "Ramal Salgueiro–Suape", nomeEn = nil, ano = 2006, cor = 6, ordem = 16, degrau = 6, projeto = "ramal_suape", nota = nil,
+			id = "ramal_suape", nome = "Ramal Salgueiro–Suape", nomeEn = nil, ano = 2006, cor = 6, ordem = 15, degrau = 6, projeto = "ramal_suape", nota = nil,
 			trechos = {
 				{ id = "ramal_suape_1", de = "salgueiro", para = "arcoverde", ano = 2006, km = 289, terreno = "planalto", custo = 331373, degrau = 6 },
 				{ id = "ramal_suape_2", de = "arcoverde", para = "suape", ano = 2006, km = 292, terreno = "serra_leve", custo = 535700, degrau = 6, via = { Vector2.new(1905.1, 707.4), Vector2.new(1926.2, 705.0) } },
 			},
 		},
 		{
-			id = "ferrograo", nome = "Ferrogrão (EF-170)", nomeEn = nil, ano = 2017, cor = 3, ordem = 17, degrau = 6, projeto = "ferrograo", nota = nil,
+			id = "ferrograo", nome = "Ferrogrão (EF-170)", nomeEn = nil, ano = 2017, cor = 3, ordem = 16, degrau = 6, projeto = "ferrograo", nota = nil,
 			trechos = {
 				{ id = "ferrograo_1", de = "sinop", para = "matupa", ano = 2017, km = 246, terreno = "planalto", custo = 282068, degrau = 6 },
 				{ id = "ferrograo_2", de = "matupa", para = "novo_progresso", ano = 2017, km = 439, terreno = "vale", custo = 604038, degrau = 6 },
@@ -256,7 +253,7 @@ return {
 			},
 		},
 		{
-			id = "fico", nome = "Transcontinental (FICO)", nomeEn = nil, ano = 2008, cor = 5, ordem = 18, degrau = 7, projeto = "fico", nota = nil,
+			id = "fico", nome = "Transcontinental (FICO)", nomeEn = nil, ano = 2008, cor = 5, ordem = 17, degrau = 7, projeto = "fico", nota = nil,
 			trechos = {
 				{ id = "fico_1", de = "campinorte", para = "agua_boa", ano = 2008, km = 407, terreno = "planalto", custo = 1120016, degrau = 7 },
 				{ id = "fico_2", de = "agua_boa", para = "lucas_rv", ano = 2008, km = 531, terreno = "planalto", custo = 1461250, degrau = 7 },
@@ -265,7 +262,7 @@ return {
 			},
 		},
 		{
-			id = "tav", nome = "Trem-bala Rio–SP–Campinas", nomeEn = nil, ano = 2007, cor = 8, ordem = 19, degrau = 8, projeto = "tav", nota = nil,
+			id = "tav", nome = "Trem-bala Rio–SP–Campinas", nomeEn = nil, ano = 2007, cor = 8, ordem = 18, degrau = 8, projeto = "tav", nota = nil,
 			trechos = {
 				{ id = "tav_1", de = "campinas", para = "sao_paulo", ano = 2007, km = 102, terreno = "planalto", custo = 673661, degrau = 8 },
 				{ id = "tav_2", de = "sao_paulo", para = "sao_jose_campos", ano = 2007, km = 107, terreno = "vale", custo = 848020, degrau = 8 },
@@ -274,7 +271,7 @@ return {
 			},
 		},
 		{
-			id = "litoranea_sul", nome = "Litorânea do Sul", nomeEn = nil, ano = 1950, cor = 8, ordem = 20, degrau = 5, projeto = "litoranea_sul", nota = nil,
+			id = "litoranea_sul", nome = "Litorânea do Sul", nomeEn = nil, ano = 1950, cor = 8, ordem = 19, degrau = 5, projeto = "litoranea_sul", nota = nil,
 			trechos = {
 				{ id = "litoranea_sul_1", de = "santos", para = "paranagua", ano = 1950, km = 387, terreno = "baixada", custo = 203381, degrau = 5, via = { Vector2.new(1380.3, 1473.4), Vector2.new(1331.6, 1490.9), Vector2.new(1314.7, 1512.0), Vector2.new(1295.0, 1536.9) } },
 				{ id = "litoranea_sul_2", de = "paranagua", para = "joinville", ano = 1950, km = 116, terreno = "serra_leve", custo = 88672, degrau = 5 },
@@ -282,7 +279,7 @@ return {
 			},
 		},
 		{
-			id = "planalto", nome = "Ferrovia do Planalto", nomeEn = nil, ano = 1975, cor = 1, ordem = 21, degrau = 5, projeto = "planalto", nota = nil,
+			id = "planalto", nome = "Ferrovia do Planalto", nomeEn = nil, ano = 1975, cor = 1, ordem = 20, degrau = 5, projeto = "planalto", nota = nil,
 			trechos = {
 				{ id = "planalto_1", de = "bh", para = "paracatu", ano = 1975, km = 539, terreno = "planalto", custo = 257511, degrau = 5 },
 				{ id = "planalto_2", de = "paracatu", para = "brasilia", ano = 1975, km = 239, terreno = "planalto", custo = 114184, degrau = 5 },
@@ -290,7 +287,7 @@ return {
 			},
 		},
 		{
-			id = "litoranea_ne", nome = "Litorânea do Nordeste", nomeEn = nil, ano = 1985, cor = 3, ordem = 22, degrau = 6, projeto = "litoranea_ne", nota = nil,
+			id = "litoranea_ne", nome = "Litorânea do Nordeste", nomeEn = nil, ano = 1985, cor = 3, ordem = 21, degrau = 6, projeto = "litoranea_ne", nota = nil,
 			trechos = {
 				{ id = "litoranea_ne_1", de = "salvador", para = "aracaju", ano = 1985, km = 356, terreno = "baixada", custo = 449016, degrau = 6, via = { Vector2.new(1776.3, 887.5) } },
 				{ id = "litoranea_ne_2", de = "aracaju", para = "maceio", ano = 1985, km = 252, terreno = "baixada", custo = 317842, degrau = 6 },
@@ -300,7 +297,7 @@ return {
 			},
 		},
 		{
-			id = "amazonia", nome = "Ferrovia da Amazônia", nomeEn = nil, ano = 1990, cor = 5, ordem = 23, degrau = 6, projeto = "amazonia", nota = nil,
+			id = "amazonia", nome = "Ferrovia da Amazônia", nomeEn = nil, ano = 1990, cor = 5, ordem = 22, degrau = 6, projeto = "amazonia", nota = nil,
 			trechos = {
 				{ id = "amazonia_1", de = "belem", para = "altamira", ano = 1990, km = 673, terreno = "floresta", custo = 1389013, degrau = 6, via = { Vector2.new(1291.3, 428.6), Vector2.new(1230.4, 461.4) } },
 				{ id = "amazonia_2", de = "altamira", para = "santarem", ano = 1990, km = 363, terreno = "floresta", custo = 749200, degrau = 6 },
@@ -308,7 +305,7 @@ return {
 			},
 		},
 		{
-			id = "tav_sul", nome = "Trem-bala do Sul", nomeEn = nil, ano = 2025, cor = 6, ordem = 24, degrau = 8, projeto = "tav_sul", nota = nil,
+			id = "tav_sul", nome = "Trem-bala do Sul", nomeEn = nil, ano = 2025, cor = 6, ordem = 23, degrau = 8, projeto = "tav_sul", nota = nil,
 			trechos = {
 				{ id = "tav_sul_1", de = "sao_paulo", para = "curitiba", ano = 2025, km = 425, terreno = "serra", custo = 6736609, degrau = 8 },
 				{ id = "tav_sul_2", de = "curitiba", para = "florianopolis", ano = 2025, km = 319, terreno = "serra_leve", custo = 3370946, degrau = 8, via = { Vector2.new(1279.6, 1616.2), Vector2.new(1288.9, 1642.5) } },

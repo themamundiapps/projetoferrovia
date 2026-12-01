@@ -39,32 +39,6 @@
   },
   "estacoes": [
     {
-      "id": "porto_maua",
-      "nome": "Porto Mauá",
-      "lon": -43.18,
-      "lat": -22.69,
-      "porte": 1,
-      "paisagem": "litoral",
-      "uf": "RJ",
-      "historia": {
-        "pt": "Ponto de partida da primeira ferrovia do Brasil, em 1854: os passageiros vinham de barco do Rio e seguiam de trem rumo a Petrópolis.",
-        "en": "Starting point of Brazil's first railway, in 1854: passengers came by boat from Rio and went on by train towards Petrópolis."
-      }
-    },
-    {
-      "id": "fragoso",
-      "nome": "Fragoso",
-      "lon": -43.13,
-      "lat": -22.6,
-      "porte": 1,
-      "paisagem": "serra",
-      "uf": "RJ",
-      "historia": {
-        "pt": "Fim da linha da E.F. Mauá em 1854, ao pé da serra de Petrópolis.",
-        "en": "End of the Mauá line in 1854, at the foot of the Petrópolis mountains."
-      }
-    },
-    {
       "id": "rio",
       "nome": "Rio de Janeiro",
       "lon": -43.19,
@@ -1137,26 +1111,6 @@
   ],
   "linhas": [
     {
-      "id": "maua",
-      "opcional": true,
-      "nome": "E.F. Mauá",
-      "ano": 1854,
-      "cor": 6,
-      "trechos": [
-        {
-          "de": "porto_maua",
-          "para": "fragoso",
-          "ano": 1854,
-          "terreno": "baixada"
-        }
-      ],
-      "degrau": 0,
-      "nota": {
-        "pt": "A primeira ferrovia do Brasil, aberta em 1854 por Irineu Evangelista de Sousa, o futuro Visconde de Mauá. A locomotiva se chamava Baroneza.",
-        "en": "Brazil's first railway, opened in 1854 by Irineu Evangelista de Sousa, the future Viscount of Mauá. Its locomotive was named Baroneza."
-      }
-    },
-    {
       "id": "dpedro2",
       "nome": "E.F. Dom Pedro II",
       "ano": 1858,
@@ -1193,7 +1147,7 @@
           "terreno": "planalto"
         }
       ],
-      "degrau": 1,
+      "degrau": 0,
       "nota": {
         "pt": "A ferrovia do governo imperial levou os trilhos do Rio ao café do Vale do Paraíba e a Minas. Na República, virou a Central do Brasil.",
         "en": "The imperial government's railway carried the rails from Rio to the coffee of the Paraíba Valley and on to Minas. Under the Republic it became the Central do Brasil."
@@ -2588,7 +2542,6 @@
     }
   ],
   "foco": [
-    "maua",
     "dpedro2",
     "spr",
     "paulista",
@@ -2701,5 +2654,10 @@
       "pt": "Norte",
       "en": "North"
     }
+  },
+  "metasEra": {
+    "diesel": 9,
+    "eletrico": 13,
+    "alta": 16
   }
 }
