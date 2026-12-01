@@ -351,6 +351,7 @@ local function aplicarNaTela(estado: any)
 			pulsar = passo.alvo
 		end
 		mapa:pulsarEstacao(pulsar)
+		ficha.destaqueMelhoria = pulsar -- e o botão de melhorar na ficha dessa cidade pulsa
 		-- segundo trilho noutra linha (na Europa a primeira linha tem um trecho só): se ele está fora
 		-- da tela, a câmera mostra o trilho já feito e o próximo juntos
 		local idPasso = if passo then passo.id else nil
