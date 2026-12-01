@@ -364,6 +364,7 @@ local function aplicarNaTela(estado: any)
 			end
 		end
 		mapa:pulsarEstacao(pulsar)
+		menu:destacarContratos(passo ~= nil and passo.id == "contrato")
 	end
 	do
 		local b = Economia.balanco(estado, dadosAtual)

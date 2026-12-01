@@ -19,7 +19,7 @@ Tutorial.__index = Tutorial
 export type Tutorial = typeof(setmetatable({} :: any, Tutorial))
 
 -- passos guiados pelas etiquetas do mapa (sem caixa de texto)
-Tutorial.NO_MAPA = { primeiro = true, segunda = true, trem = true, estacao = true }
+Tutorial.NO_MAPA = { primeiro = true, segunda = true, trem = true, estacao = true, contrato = true }
 
 -- Espaço reservado dos dois lados para o caixa da companhia e os painéis.
 local MARGEM_LATERAL = 360
