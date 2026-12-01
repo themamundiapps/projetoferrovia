@@ -1576,7 +1576,7 @@ function MapaView.definirMetas(self: MapaView, lista: { Meta }, dinheiro: number
 		end
 		item.meta = m
 		item.texto.Text = m.texto
-		local largura = math.max(70, (utf8.len(m.texto) or #m.texto) * 9 + 22)
+		local largura = math.max(if (utf8.len(m.texto) or #m.texto) <= 3 then 48 else 70, (utf8.len(m.texto) or #m.texto) * 9 + 22)
 		item.botao.Size = UDim2.fromOffset(largura, 28)
 		local frac = if m.custo > 0 then math.clamp(dinheiro / m.custo, 0, 1) else 1
 		item.encher.Size = UDim2.fromScale(frac, 1)

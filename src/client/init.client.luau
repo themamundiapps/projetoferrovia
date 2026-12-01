@@ -245,6 +245,39 @@ local function metasDoMapa(estado: any): { any }
 			end
 		end
 	end
+	-- linhas lotadas (passageiro ficando na plataforma): caixinha "🚂+" em cima da linha; um toque compra
+	-- um trem (se o dinheiro der) ou abre a ficha. As três mais lotadas, para não encher o mapa.
+	if Economia.nivel(estado) < NIVEL_METAS or not estado.tutorial then
+		local rede = Economia.rede(estado, dadosAtual)
+		local lotadas = {}
+		for _, linha in dadosAtual.linhas do
+			local falta = Economia.trensFaltando(estado, dadosAtual, linha, rede)
+			if falta > 0 and Economia.trechosConstruidos(estado, linha) > 0 then
+				table.insert(lotadas, { linha = linha, falta = falta })
+			end
+		end
+		table.sort(lotadas, function(a, b)
+			return a.falta > b.falta
+		end)
+		for k = 1, math.min(3, #lotadas) do
+			local linha = lotadas[k].linha
+			-- no meio da parte construída da linha
+			local feitos = {}
+			for _, t in linha.trechos do
+				if estado.trechos[t.id] then
+					table.insert(feitos, t)
+				end
+			end
+			local t = feitos[math.max(1, math.ceil(#feitos / 2))]
+			table.insert(metas, {
+				id = "trem:" .. linha.id,
+				pos = meio(t),
+				custo = Economia.custoTrem(estado, linha),
+				texto = "🚂+",
+				mao = passo ~= nil and passo.id == "trem" and k == 1,
+			})
+		end
+	end
 	return metas
 end
 
