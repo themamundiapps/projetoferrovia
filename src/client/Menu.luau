@@ -24,6 +24,14 @@ local Estilo = require(script.Parent:WaitForChild("Estilo"))
 
 local novo = Estilo.novo
 
+-- Pulso de destaque (cresce e volta, sem parar): um UIScale "Pulso" no objeto.
+local function pulsar(obj: GuiObject)
+	local escala = Instance.new("UIScale")
+	escala.Name = "Pulso"
+	escala.Parent = obj
+	game:GetService("TweenService"):Create(escala, TweenInfo.new(0.5, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { Scale = 1.15 }):Play()
+end
+
 local Menu = {}
 Menu.__index = Menu
 
@@ -225,6 +233,25 @@ function Menu.posicionarAbaixoDe(self: Menu, y: number)
 	-- o Jornal abre como uma página larga; as outras abas, na largura normal
 	local largura = if self.aba == "jornal" then 560 else 330
 	self.painel.Size = UDim2.new(0, largura, 1, -(y + 10 + 2 * b) - (alturaBarra + 14 + 3 * b) - 10)
+end
+
+-- Passo do contrato no tutorial: o botão de Contratos pulsa na barra e, com a aba aberta, o primeiro
+-- "Aceitar contrato" também. Sem caixa de texto.
+function Menu.destacarContratos(self: Menu, ligado: boolean)
+	if self.destaqueContratos == ligado then
+		return
+	end
+	self.destaqueContratos = ligado
+	local botao = self.botoesAba and self.botoesAba.metas
+	if botao then
+		local velho = botao:FindFirstChild("Pulso")
+		if velho then
+			velho:Destroy()
+		end
+		if ligado then
+			pulsar(botao)
+		end
+	end
 end
 
 function Menu.abrirAba(self: Menu, aba: string?, lado: string?)
@@ -871,6 +898,9 @@ function Menu._abaMetas(self: Menu)
 			b.Name = "BtnAceitar"
 			b.ZIndex = 33
 			b.Size = UDim2.new(1, 0, 0, 38)
+			if i == 1 and self.destaqueContratos then
+				pulsar(b)
+			end
 			b.Activated:Connect(function()
 				self.aoAgir:Fire("aceitarContrato", { id = o.id })
 			end)

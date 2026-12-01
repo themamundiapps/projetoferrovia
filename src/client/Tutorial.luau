@@ -18,6 +18,9 @@ Tutorial.__index = Tutorial
 
 export type Tutorial = typeof(setmetatable({} :: any, Tutorial))
 
+-- passos guiados pelas etiquetas do mapa (sem caixa de texto)
+Tutorial.NO_MAPA = { primeiro = true, segunda = true, trem = true, estacao = true, contrato = true, fim = true }
+
 -- Espaço reservado dos dois lados para o caixa da companhia e os painéis.
 local MARGEM_LATERAL = 360
 
@@ -94,9 +97,18 @@ function Tutorial.atualizarEstado(self: Tutorial, estado: any)
 	local passo = Metas.passoTutorial(estado, self.dados)
 	local anterior = self.passo
 	self.passo = passo
-	self.caixa.Visible = passo ~= nil
+	-- os dois primeiros passos são mostrados no próprio mapa (etiqueta com a mãozinha no primeiro
+	-- trilho; o trecho seguinte pisca): a caixa de texto fica para os outros, com frases curtas
+	self.caixa.Visible = passo ~= nil and not Tutorial.NO_MAPA[passo.id]
 	if not passo or (anterior and anterior.id == passo.id and anterior.alvo == passo.alvo) then
 		return
+	end
+	-- último passo: conclui sozinho (o servidor dá o prêmio e o cliente comemora na tela)
+	if passo.id == "fim" and not self.concluindo then
+		self.concluindo = true
+		task.delay(1, function()
+			self.aoAgir:Fire("tutorial", {})
+		end)
 	end
 	self.lblPasso.Text = L(`{Emojis.dica} PRIMEIROS PASSOS · {passo.indice} DE {passo.total}`, `{Emojis.dica} FIRST STEPS · {passo.indice} OF {passo.total}`)
 	self.lblTexto.Text = passo.texto

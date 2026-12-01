@@ -50,7 +50,8 @@ def tr(de, para, ano, terreno, via=None):
 # (id, nome, ano, cor, degrau, trechos, nota, projeto)
 LINHAS = [
     ("b_o", "Baltimore and Ohio", 1830, 2, 0, [
-        tr("baltimore", "harpers_ferry", 1834, "vale"),
+        tr("baltimore", "frederick", 1831, "vale"),
+        tr("frederick", "harpers_ferry", 1834, "vale"),
         tr("harpers_ferry", "cumberland", 1842, "apalaches"),
         tr("cumberland", "wheeling", 1853, "apalaches"),
     ], T("A primeira ferrovia comercial do país: Baltimore queria um caminho para o oeste e começou a cavar em 1828.",

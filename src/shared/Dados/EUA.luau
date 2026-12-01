@@ -43,6 +43,7 @@ return {
 		altoona = { nome = "Altoona", nomeEn = nil, pos = Vector2.new(1628.7, 495.0), lon = -78.4, lat = 40.52, porte = 1, produz = "carvao", porto = false, paisagem = "eua_apalaches", estado = "Pensilvânia", estadoEn = "Pensilvânia", regiao = "ne", historia = { pt = "Nasceu em 1849 como oficina da Pennsylvania Railroad, ao pé da Curva da Ferradura.", en = "Founded in 1849 as the Pennsylvania Railroad's shops, at the foot of the Horseshoe Curve." } },
 		pittsburgh = { nome = "Pittsburgh", nomeEn = nil, pos = Vector2.new(1576.7, 507.9), lon = -80, lat = 40.44, porte = 4, produz = "aco", porto = false, paisagem = nil, estado = "Pensilvânia", estadoEn = "Pensilvânia", regiao = "ne", historia = { pt = "A capital do aço, onde três rios se encontram.", en = "The steel capital, where three rivers meet." } },
 		baltimore = { nome = "Baltimore", nomeEn = nil, pos = Vector2.new(1698.6, 537.3), lon = -76.61, lat = 39.29, porte = 4, produz = nil, porto = true, paisagem = nil, estado = "Maryland", estadoEn = "Maryland", regiao = "s", historia = { pt = "Daqui partiu em 1830 a Baltimore and Ohio, a primeira ferrovia comercial do país.", en = "The Baltimore and Ohio, the country's first commercial railroad, set out from here in 1830." } },
+		frederick = { nome = "Frederick", nomeEn = nil, pos = Vector2.new(1670.9, 537.5), lon = -77.41, lat = 39.41, porte = 2, produz = nil, porto = false, paisagem = "eua_apalaches", estado = "Maryland", estadoEn = "Maryland", regiao = "s", historia = { pt = "Cidade de fazendas no oeste de Maryland. Em 1831 a B&O chegou aqui, a primeira parada longe de Baltimore.", en = "A farm town in western Maryland. In 1831 the B&O reached it, the first stop far from Baltimore." } },
 		harpers_ferry = { nome = "Harpers Ferry", nomeEn = nil, pos = Vector2.new(1660.7, 543.6), lon = -77.74, lat = 39.32, porte = 1, produz = nil, porto = false, paisagem = "eua_apalaches", estado = "Virgínia Ocidental", estadoEn = "Virgínia Ocidental", regiao = "s", historia = { pt = "Onde o Shenandoah encontra o Potomac; a B&O chegou em 1834.", en = "Where the Shenandoah meets the Potomac; the B&O arrived in 1834." } },
 		cumberland = { nome = "Cumberland", nomeEn = nil, pos = Vector2.new(1623.9, 535.5), lon = -78.76, lat = 39.65, porte = 1, produz = "carvao", porto = false, paisagem = "eua_apalaches", estado = "Maryland", estadoEn = "Maryland", regiao = "s", historia = { pt = "Porta das montanhas e do carvão de Maryland; ponto final da B&O por anos.", en = "Gateway to the mountains and Maryland coal; the B&O's railhead for years." } },
 		wheeling = { nome = "Wheeling", nomeEn = nil, pos = Vector2.new(1555.7, 528.6), lon = -80.72, lat = 40.06, porte = 2, produz = nil, porto = false, paisagem = "eua_apalaches", estado = "Virgínia Ocidental", estadoEn = "Virgínia Ocidental", regiao = "s", historia = { pt = "No rio Ohio: em 1853 a B&O finalmente chegou aqui, cruzando os Apalaches.", en = "On the Ohio River: in 1853 the B&O finally reached it, crossing the Appalachians." } },
@@ -146,9 +147,10 @@ return {
 		{
 			id = "b_o", nome = "Baltimore and Ohio", nomeEn = nil, ano = 1830, cor = 2, ordem = 1, degrau = 0, projeto = nil, nota = { pt = "A primeira ferrovia comercial do país: Baltimore queria um caminho para o oeste e começou a cavar em 1828.", en = "The country's first commercial railroad: Baltimore wanted a road west and broke ground in 1828." },
 			trechos = {
-				{ id = "b_o_1", de = "baltimore", para = "harpers_ferry", ano = 1834, km = 122, terreno = "vale", custo = 878, degrau = 0 },
-				{ id = "b_o_2", de = "harpers_ferry", para = "cumberland", ano = 1842, km = 119, terreno = "apalaches", custo = 1214, degrau = 0 },
-				{ id = "b_o_3", de = "cumberland", para = "wheeling", ano = 1853, km = 217, terreno = "apalaches", custo = 2213, degrau = 0 },
+				{ id = "b_o_1", de = "baltimore", para = "frederick", ano = 1831, km = 88, terreno = "vale", custo = 634, degrau = 0 },
+				{ id = "b_o_2", de = "frederick", para = "harpers_ferry", ano = 1834, km = 38, terreno = "vale", custo = 274, degrau = 0 },
+				{ id = "b_o_3", de = "harpers_ferry", para = "cumberland", ano = 1842, km = 119, terreno = "apalaches", custo = 1214, degrau = 0 },
+				{ id = "b_o_4", de = "cumberland", para = "wheeling", ano = 1853, km = 217, terreno = "apalaches", custo = 2213, degrau = 0 },
 			},
 		},
 		{

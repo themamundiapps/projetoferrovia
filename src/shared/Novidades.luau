@@ -7,6 +7,14 @@ export type Novidade = { data: string, titulo: Texto, texto: Texto }
 
 local Novidades: { Novidade } = {
 	{
+		data = "2026-12-01",
+		titulo = { pt = "Versão 0.1.3: um começo novo", en = "Version 0.1.3: a fresh start" },
+		texto = {
+			pt = "O tutorial agora acontece no próprio mapa: etiquetas de preço, uma mãozinha e uma comemoração com R$ 500 no fim. Todo trilho que você já pode pagar pisca no mapa. Jogadores novos começam nos Estados Unidos, a Baltimore and Ohio ganhou a parada de Frederick e, no Brasil, a primeira linha agora é a Dom Pedro II.",
+			en = "The tutorial now happens right on the map: price tags, a pointing hand and a celebration with $500 at the end. Every track you can already afford blinks on the map. New players start in the United States, the Baltimore and Ohio gets a Frederick stop and, in Brazil, the first line is now the Dom Pedro II.",
+		},
+	},
+	{
 		data = "2026-11-28",
 		titulo = { pt = "Versão 0.1.2: monumentos e trens de carga", en = "Version 0.1.2: monuments and freight trains" },
 		texto = {

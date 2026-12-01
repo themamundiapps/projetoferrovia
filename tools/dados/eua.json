@@ -252,6 +252,19 @@
       "porto": true
     },
     {
+      "id": "frederick",
+      "nome": "Frederick",
+      "lon": -77.41,
+      "lat": 39.41,
+      "porte": 2,
+      "uf": "MD",
+      "historia": {
+        "pt": "Cidade de fazendas no oeste de Maryland. Em 1831 a B&O chegou aqui, a primeira parada longe de Baltimore.",
+        "en": "A farm town in western Maryland. In 1831 the B&O reached it, the first stop far from Baltimore."
+      },
+      "paisagem": "eua_apalaches"
+    },
+    {
       "id": "harpers_ferry",
       "nome": "Harpers Ferry",
       "lon": -77.74,
@@ -1472,6 +1485,12 @@
       "trechos": [
         {
           "de": "baltimore",
+          "para": "frederick",
+          "ano": 1831,
+          "terreno": "vale"
+        },
+        {
+          "de": "frederick",
           "para": "harpers_ferry",
           "ano": 1834,
           "terreno": "vale"

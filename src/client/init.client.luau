@@ -24,7 +24,7 @@ local DADOS: { [string]: any } = {
 	eua = require(Shared:WaitForChild("Dados"):WaitForChild("EUA")),
 	europa = require(Shared:WaitForChild("Dados"):WaitForChild("Europa")),
 }
-local dadosAtual: any = DADOS.brasil
+local dadosAtual: any = DADOS.eua
 local MapaView = require(script:WaitForChild("MapaView"))
 local Interface = require(script:WaitForChild("Interface"))
 local Menu = require(script:WaitForChild("Menu"))
@@ -169,7 +169,9 @@ local mapa: any = nil
 local ui: any = nil
 local menu: any = nil
 local tutorial: any = nil
-local aberturaNovato = false -- o mapa abriu bem de perto no primeiro trilho do jogador novo
+-- menu inicial aberto: o mapa fica de fundo, sem etiquetas de preço, mãozinha nem pulsos do tutorial
+local noMenu = true
+local passoVisto: string? = nil -- último passo do tutorial já mostrado no mapa
 local decisao: any = nil
 local diario: any = nil
 local ficha: any = nil
@@ -187,6 +189,99 @@ local function situacoes(estado: any): { [string]: string }
 		end
 	end
 	return s
+end
+
+-- Metas do começo de jogo, desenhadas no mapa como etiquetas de preço que enchem com o dinheiro:
+-- os trechos mais baratos que dá para construir, um trem para a linha mais lotada e a melhoria de
+-- estação mais barata. Nos passos do tutorial, a mãozinha aponta a etiqueta certa.
+local NIVEL_METAS = 10
+local function primeiroTrechoLivre(estado: any, linhaId: string?): string?
+	for i, linha in dadosAtual.linhas do
+		if linha.id == linhaId then
+			for j, t in linha.trechos do
+				if Economia.situacaoTrecho(estado, dadosAtual, i, j) == "disponivel" then
+					return t.id
+				end
+			end
+		end
+	end
+	return nil
+end
+local function metasDoMapa(estado: any): { any }
+	local metas = {}
+	if estado.tutorial and (Economia.nivel(estado)) >= NIVEL_METAS then
+		return metas
+	end
+	local simbolo = dadosAtual.simbolo
+	local passo = if not estado.tutorial then Metas.passoTutorial(estado, dadosAtual) else nil
+	local alvoTrecho = if passo and (passo.id == "primeiro" or passo.id == "segunda") then primeiroTrechoLivre(estado, passo.alvo) else nil
+	local function meio(t: any): Vector2
+		return (dadosAtual.estacoes[t.de].pos + dadosAtual.estacoes[t.para].pos) / 2
+	end
+	-- trechos disponíveis, dos mais baratos
+	local livres = {}
+	for i, linha in dadosAtual.linhas do
+		for j, t in linha.trechos do
+			if Economia.situacaoTrecho(estado, dadosAtual, i, j) == "disponivel" then
+				table.insert(livres, { t = t, custo = Economia.opcaoTrecho(t, nil).custo })
+			end
+		end
+	end
+	table.sort(livres, function(a, b)
+		return a.custo < b.custo
+	end)
+	local function addTrecho(t: any, custo: number)
+		table.insert(metas, {
+			id = "t:" .. t.id,
+			pos = meio(t),
+			custo = custo,
+			texto = Economia.formatar(custo, simbolo),
+			mao = t.id == alvoTrecho,
+		})
+	end
+	-- só o primeiro trilho ganha etiqueta (com a mãozinha); depois, os trechos que forem liberando
+	-- piscam no mapa (MapaView) para chamar a atenção
+	if passo and passo.id == "primeiro" and alvoTrecho then
+		for _, l in livres do
+			if l.t.id == alvoTrecho then
+				addTrecho(l.t, l.custo)
+			end
+		end
+	end
+	-- linhas lotadas (passageiro ficando na plataforma): caixinha "🚂+" em cima da linha; um toque compra
+	-- um trem (se o dinheiro der) ou abre a ficha. As três mais lotadas, para não encher o mapa.
+	if Economia.nivel(estado) < NIVEL_METAS or not estado.tutorial then
+		local rede = Economia.rede(estado, dadosAtual)
+		local lotadas = {}
+		for _, linha in dadosAtual.linhas do
+			local falta = Economia.trensFaltando(estado, dadosAtual, linha, rede)
+			if falta > 0 and Economia.trechosConstruidos(estado, linha) > 0 then
+				table.insert(lotadas, { linha = linha, falta = falta })
+			end
+		end
+		table.sort(lotadas, function(a, b)
+			return a.falta > b.falta
+		end)
+		for k = 1, math.min(3, #lotadas) do
+			local linha = lotadas[k].linha
+			-- no meio da parte construída da linha
+			local feitos = {}
+			for _, t in linha.trechos do
+				if estado.trechos[t.id] then
+					table.insert(feitos, t)
+				end
+			end
+			local t = feitos[math.max(1, math.ceil(#feitos / 2))]
+			table.insert(metas, {
+				id = "trem:" .. linha.id,
+				pos = meio(t),
+				custo = Economia.custoTrem(estado, linha),
+				texto = "🚂+",
+				mao = passo ~= nil and passo.id == "trem" and k == 1,
+			})
+		end
+	end
+	return metas
 end
 
 -- Trens de cada linha para o mapa animar: a trilha são os trechos construídos, em ordem.
@@ -244,17 +339,55 @@ local function freteDoMapa(estado: any): any
 end
 
 local function aplicarNaTela(estado: any)
-	-- jogador novo acabou de construir o primeiro trecho (de perto): depois da comemoração, a câmera
-	-- abre devagar e mostra o resto do mapa, "olha o que vem pela frente"
-	if aberturaNovato and next(estado.trechos or {}) ~= nil then
-		aberturaNovato = false
-		task.delay(2.8, function()
-			if mapa then
-				mapa:animarPara(minimo, maximo, 80, 3.5)
-			end
-		end)
-	end
+	(mapa :: any).semDicas = noMenu
 	mapa:definirSituacao(situacoes(estado))
+	mapa:definirMetas(if noMenu then {} else metasDoMapa(estado), estado.dinheiro)
+	-- hora de melhorar a estação (passo do tutorial): só a cidade dele cresce e diminui (a maior com
+	-- trilho, o Rio no Brasil), para o jogador entender onde tocar
+	do
+		local pulsar: string? = nil
+		local passo = if not estado.tutorial and not noMenu then Metas.passoTutorial(estado, dadosAtual) else nil
+		if passo and passo.id == "estacao" then
+			pulsar = passo.alvo
+		end
+		mapa:pulsarEstacao(pulsar)
+		ficha.destaqueMelhoria = pulsar -- e o botão de melhorar na ficha dessa cidade pulsa
+		-- segundo trilho noutra linha (na Europa a primeira linha tem um trecho só): se ele está fora
+		-- da tela, a câmera mostra o trilho já feito e o próximo juntos
+		local idPasso = if passo then passo.id else nil
+		if idPasso ~= passoVisto and not noMenu then
+			passoVisto = idPasso
+			if idPasso == "segunda" then
+				local _, _, t = Economia.acharTrecho(dadosAtual, primeiroTrechoLivre(estado, passo.alvo) or "")
+				if t then
+					local a, b = dadosAtual.estacoes[t.de].pos, dadosAtual.estacoes[t.para].pos
+					local tela = mapa.raiz.AbsoluteSize
+					local meio = (a + b) / 2 * mapa.zoom + mapa.pan
+					if meio.X < 40 or meio.Y < 40 or meio.X > tela.X - 40 or meio.Y > tela.Y - 40 then
+						local mn, mx = a:Min(b), a:Max(b)
+						for _, linha in dadosAtual.linhas do
+							for _, f in linha.trechos do
+								if estado.trechos[f.id] then
+									local p1, p2 = dadosAtual.estacoes[f.de].pos, dadosAtual.estacoes[f.para].pos
+									mn, mx = mn:Min(p1):Min(p2), mx:Max(p1):Max(p2)
+								end
+							end
+						end
+						mapa:focar(mn, mx, 90)
+					end
+				end
+			end
+		end
+		menu:destacarContratos(passo ~= nil and passo.id == "contrato")
+	end
+	do
+		local b = Economia.balanco(estado, dadosAtual)
+		local rendas = {}
+		for id, l in b.linhas do
+			rendas[id] = l.receita
+		end
+		mapa:definirRendas(rendas, (Economia.nivel(estado)) < 15)
+	end
 	mapa:definirCargas(Economia.conectadasAoPorto(estado, dadosAtual))
 	mapa:definirNiveis(estado.estacoes or {})
 	mapa.pinturas = (estado.loja or {}).pinturas == true -- passe Pinturas Especiais: locomotivas douradas
@@ -432,6 +565,17 @@ local function agir(tipo: string, args: any)
 		end
 		if tipo == "diario" then
 			Celebracao.mostrar({ emoji = Emojis.presente, titulo = L("RECOMPENSA!", "REWARD!"), sub = tostring(resposta.mensagem or ""), grande = true, fonte = fonteComemoracao() })
+		elseif tipo == "tutorial" and not (args and args.pular) then
+			-- fim do tutorial: comemoração grande com o prêmio
+			Som.efeito("premio")
+			Celebracao.mostrar({
+				emoji = Emojis.presente,
+				titulo = L("TUTORIAL COMPLETO!", "TUTORIAL COMPLETE!"),
+				sub = `+ {Economia.formatar(Metas.PREMIO_TUTORIAL, dadosAtual.simbolo)}`,
+				detalhe = L("Agora é com você. Boa viagem!", "Now it's up to you. Have a good trip!"),
+				grande = true,
+				fonte = fonteComemoracao(),
+			})
 		elseif resposta.mensagem then
 			ui:avisar(`{Emojis.confirmar} {resposta.mensagem}`, 3)
 		elseif tipo == "acelerar" then
@@ -630,6 +774,43 @@ local function montar(eraId: string, mapaNovo: boolean?)
 		end
 	end))
 
+	-- etiqueta de meta: se o dinheiro dá, faz na hora; se não, abre a ficha para ver o que é
+	table.insert(conexoesTela, mapa.aoMeta.Event:Connect(function(id: string)
+		local estado = ultimoEstado
+		if not estado then
+			return
+		end
+		local tipo, alvo = string.match(id, "^(%a+):(.+)$")
+		if tipo == "t" and alvo then
+			local _, _, t = Economia.acharTrecho(dadosAtual, alvo)
+			if t and estado.dinheiro >= Economia.opcaoTrecho(t, nil).custo then
+				agir("construir", { trecho = alvo })
+			else
+				ficha:fechar()
+				mapa:selecionar(alvo)
+				ui:abrir(alvo)
+			end
+		elseif tipo == "trem" and alvo then
+			local linha = nil
+			for _, l in dadosAtual.linhas do
+				if l.id == alvo then
+					linha = l
+				end
+			end
+			if linha and estado.dinheiro >= Economia.custoTrem(estado, linha) then
+				agir("trem", { linha = alvo })
+			elseif linha then
+				focarLinha(alvo)
+			end
+		elseif tipo == "est" and alvo then
+			local custo = Economia.custoMelhoria(estado, dadosAtual, alvo)
+			if custo and estado.dinheiro >= custo then
+				agir("melhorarEstacao", { estacao = alvo })
+			else
+				abrirCidade(alvo)
+			end
+		end
+	end))
 	table.insert(conexoesTela, mapa.aoTocar.Event:Connect(function(pontoMapa: Vector2)
 		-- estação tem prioridade sobre trecho quando o toque cai em cima dela; o ícone de um
 		-- monumento abre a ficha da cidade dele, onde dá para construir
@@ -757,6 +938,10 @@ inicio.aoJogar.Event:Connect(function(mapaId: string)
 		end
 	end
 	inicio:fechar()
+	noMenu = false
+	if ultimoEstado and mapa then
+		aplicarNaTela(ultimoEstado)
+	end
 	Som.definirMenu(false)
 	pararPasseio()
 	telaUI.Enabled = true
@@ -768,17 +953,14 @@ inicio.aoJogar.Event:Connect(function(mapaId: string)
 	-- com o botão Construir em destaque (no funil, um terço saía antes do primeiro trecho)
 	task.delay(0.9, function()
 		local passo = tutorial and tutorial.passo
-		if passo and passo.id == "primeiro" and passo.alvo then
-			tutorial.aoAcao:Fire("linha", passo.alvo)
-			-- bem de perto: o primeiro trilho ocupa a tela (a ficha fica à direita, então ele vai um
-			-- pouco para a esquerda); depois de construir, a câmera abre devagar até a região
-			local alvo = mapa.selecionado
+		if passo and passo.id == "primeiro" and passo.alvo and ultimoEstado then
+			-- bem de perto: o primeiro trilho ocupa a tela, com a etiqueta de preço e a mãozinha em
+			-- cima; depois de construir, a câmera abre devagar até a região
+			local alvo = primeiroTrechoLivre(ultimoEstado, passo.alvo)
 			local _, _, t = Economia.acharTrecho(dadosAtual, alvo or "")
 			if t then
 				local a, b = dadosAtual.estacoes[t.de].pos, dadosAtual.estacoes[t.para].pos
-				mapa:focar(a:Min(b), a:Max(b), 40)
-				mapa:definirCamera(mapa.zoom, mapa.pan - Vector2.new(140, 0))
-				aberturaNovato = true
+				mapa:focar(a:Min(b), a:Max(b), 60)
 			end
 		end
 	end)
@@ -789,6 +971,10 @@ abrirMenuInicial = function()
 		inicio:montar(ultimoEstado, Theme.PorId[ultimoEstado.era] or Theme.PorId.vapor, dadosAtual)
 	end
 	inicio:abrir()
+	noMenu = true
+	if ultimoEstado and mapa then
+		aplicarNaTela(ultimoEstado)
+	end
 	Som.definirMenu(true)
 	telaUI.Enabled = false
 	iniciarPasseio()

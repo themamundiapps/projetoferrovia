@@ -373,6 +373,31 @@ function Ficha._montar(self: Ficha, id: string, linhas: { any })
 	local botao = est:botao("principal", "", sEstacao, 6)
 	botao.Name = "BtnMelhorar"
 	botao.Size = UDim2.new(1, 0, 0, 46)
+	-- passo "melhore a estação" do tutorial: contorno pulsando e mãozinha, como no Construir
+	local contornoDestaque = novo("UIStroke", {
+		Name = "Destaque",
+		Color = c.accent,
+		Thickness = 0,
+		ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+		Enabled = false,
+	}, botao)
+	local maoDestaque = novo("TextLabel", {
+		Name = "Mao",
+		AnchorPoint = Vector2.new(0.5, 0),
+		Position = UDim2.new(0.82, 0, 1, -10),
+		Size = UDim2.fromOffset(40, 40),
+		BackgroundTransparency = 1,
+		Text = "👆",
+		TextSize = 34,
+		ZIndex = 40,
+		Visible = false,
+	}, botao)
+	do
+		local TweenService = game:GetService("TweenService")
+		local infoPulso = TweenInfo.new(0.6, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true)
+		TweenService:Create(contornoDestaque, infoPulso, { Thickness = 5 }):Play()
+		TweenService:Create(maoDestaque, infoPulso, { Position = UDim2.new(0.82, 0, 1, 2) }):Play()
+	end
 	botao.Activated:Connect(function()
 		self.aoAgir:Fire("melhorarEstacao", { estacao = id })
 	end)
@@ -616,6 +641,9 @@ function Ficha._montar(self: Ficha, id: string, linhas: { any })
 			lMotivo.Text = if podePagar then "" else T("ficha_faltam", Economia.formatar(custo - estado.dinheiro, simbolo))
 		end
 		lMotivo.Visible = lMotivo.Text ~= ""
+		local destacar = (self :: any).destaqueMelhoria == id and naRede and custo ~= nil
+		contornoDestaque.Enabled = destacar
+		maoDestaque.Visible = destacar
 
 		if lPorto then
 			-- cidades produtoras ligadas por trilho a este porto

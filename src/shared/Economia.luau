@@ -448,7 +448,7 @@ function Economia.faltaParaLiberar(estado: EstadoMapa, dados: any, indiceLinha: 
 		return falta
 	end
 	for _, outra in dados.linhas do
-		-- linha opcional (a Mauá no Brasil, curtinha) não segura as outras: fica como bônus
+		-- linha opcional (bônus) não segura a liberação das outras
 		if not outra.projeto and not outra.opcional and outra.degrau == linha.degrau - 1 and not Economia.linhaCompleta(estado, outra) then
 			table.insert(falta, outra.nome)
 		end
