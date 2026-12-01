@@ -438,6 +438,35 @@ function Interface.new(tela: ScreenGui, era: any, dados: any)
 	end
 	self.btnConstruir = botao(5, corpo)
 	self.btnConstruir.Name = "BtnConstruir"
+	-- destaque do primeiro trecho do jogador novo: contorno pulsando e uma mãozinha apontando
+	do
+		local TweenService = game:GetService("TweenService")
+		local contornoDestaque = novo("UIStroke", {
+			Name = "Destaque",
+			Color = c.accent,
+			Thickness = 0,
+			ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+			Enabled = false,
+		}, self.btnConstruir)
+		local mao = novo("TextLabel", {
+			Name = "Mao",
+			AnchorPoint = Vector2.new(0.5, 0),
+			Position = UDim2.new(0.82, 0, 1, -10),
+			Size = UDim2.fromOffset(40, 40),
+			BackgroundTransparency = 1,
+			Text = "👆",
+			TextSize = 34,
+			ZIndex = 40,
+			Visible = false,
+		}, self.btnConstruir)
+		local infoPulso = TweenInfo.new(0.6, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true)
+		TweenService:Create(contornoDestaque, infoPulso, { Thickness = 5 }):Play()
+		TweenService:Create(mao, infoPulso, { Position = UDim2.new(0.82, 0, 1, 2) }):Play()
+		self.destaqueConstruir = function(ligado: boolean)
+			contornoDestaque.Enabled = ligado
+			mao.Visible = ligado
+		end
+	end
 	self.lblMotivo = texto(6, f.body, 14, c.inkMuted)
 
 	self.divTrens = novo("Frame", { LayoutOrder = 7, Size = UDim2.new(1, 0, 0, 1), BackgroundColor3 = c.rule, BorderSizePixel = 0, ZIndex = 31 }, corpo)
@@ -724,6 +753,8 @@ function Interface._preencherEstacao(self: Interface)
 		self.btnConstruir.BackgroundTransparency = if podePagar then 0 else 0.6
 	end
 	self.lblMotivo.Visible = self.lblMotivo.Text ~= ""
+	self.destaqueConstruir(false)
+	self.lblDetalhes.Visible = true
 end
 
 function Interface.abrir(self: Interface, trechoId: string)
@@ -778,6 +809,12 @@ function Interface._preencher(self: Interface)
 	-- duas linhas curtas: o trecho (km e terreno) e o que ele dá (receita, manutenção, passageiros)
 	local receita = Economia.formatar(Economia.rendaTrecho(dados, trecho, escolhida) * era, simbolo, true)
 	local manut = Economia.formatar(Economia.manutencaoTrecho(trecho, escolhida), simbolo, true)
+	-- jogador novo (nenhum trecho ainda, no tutorial): ficha enxuta, só o essencial e o botão
+	local novato = not estado.tutorial and next(estado.trechos or {}) == nil
+	self.lblDetalhes.Visible = not novato
+	if novato then
+		self.lblNota.Visible = false
+	end
 	self.lblDetalhes.Text = table.concat({
 		`{Emojis.distancia} {opcao.km} km   {Emojis.terreno_montanha} {nomeTerreno}{if terreno.custo ~= 1 then ` ×{string.format("%.1f", terreno.custo)}` else ""}`,
 		L(`{Emojis.renda} <b>+{receita}/s</b>   {Emojis.manutencao} −{manut}/s   {Emojis.passageiros} {Economia.numero(passageiros)}/h`, `{Emojis.renda} <b>+{receita}/s</b>   {Emojis.manutencao} −{manut}/s   {Emojis.passageiros} {Economia.numero(passageiros)}/h`),
@@ -859,13 +896,14 @@ function Interface._preencher(self: Interface)
 		end
 	else
 		local podePagar = estado.dinheiro >= custo
-		self.btnConstruir.Text = L(`{Emojis.assinar} Assinar concessão · {Economia.formatar(custo, simbolo)}`, `{Emojis.assinar} Sign concession · {Economia.formatar(custo, simbolo)}`)
+		self.btnConstruir.Text = L(`{Emojis.assinar} Construir · {Economia.formatar(custo, simbolo)}`, `{Emojis.assinar} Build · {Economia.formatar(custo, simbolo)}`)
 		self.btnConstruir.Active = podePagar
 		self.btnConstruir.AutoButtonColor = podePagar
 		self.btnConstruir.BackgroundTransparency = if podePagar then 0 else 0.6
 		self.lblMotivo.Text = if podePagar then "" else L(`Faltam {Economia.formatar(custo - estado.dinheiro, simbolo)}.`, `{Economia.formatar(custo - estado.dinheiro, simbolo)} short.`)
 	end
 	self.lblMotivo.Visible = self.lblMotivo.Text ~= ""
+	self.destaqueConstruir(novato and situacao ~= "construido" and situacao ~= "projeto" and situacao ~= "bloqueado")
 
 	-- trens da linha: a frota tem que levar os passageiros; trem a mais só custa manutenção
 	local construidos = Economia.trechosConstruidos(estado, linha)

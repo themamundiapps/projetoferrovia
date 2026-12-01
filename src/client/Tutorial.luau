@@ -98,6 +98,17 @@ function Tutorial.atualizarEstado(self: Tutorial, estado: any)
 	if not passo or (anterior and anterior.id == passo.id and anterior.alvo == passo.alvo) then
 		return
 	end
+	-- primeiro passo do jogador novo: vai direto ao trecho e abre a ficha, sem esperar um clique
+	-- (no funil, um terço saía antes de construir o primeiro trecho)
+	if passo.id == "primeiro" and not self.autoFocou then
+		self.autoFocou = true
+		local alvo = passo.alvo
+		task.delay(1.2, function()
+			if self.passo and self.passo.id == "primeiro" then
+				self.aoAcao:Fire("linha", alvo)
+			end
+		end)
+	end
 	self.lblPasso.Text = L(`{Emojis.dica} PRIMEIROS PASSOS · {passo.indice} DE {passo.total}`, `{Emojis.dica} FIRST STEPS · {passo.indice} OF {passo.total}`)
 	self.lblTexto.Text = passo.texto
 	self.btnAcao.Text = passo.botao or L("Mostrar no mapa", "Show on map")

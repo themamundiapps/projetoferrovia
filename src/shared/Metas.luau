@@ -744,7 +744,7 @@ function Metas.passoTutorial(estado: any, dados: any): PassoTutorial?
 	if Economia.trechosConstruidos(estado, primeira) == 0 then
 		return {
 			id = "primeiro", indice = 1, total = total, acao = "linha", alvo = primeira.id, botao = L("Mostrar no mapa", "Show on map"),
-			texto = L(`Bem-vindo à sua companhia! Toque no trilho da {primeira.nome} e assine a concessão: é o seu primeiro trecho.`, `Welcome to your company! Tap the {primeira.nome} track and sign the concession: it is your first section.`),
+			texto = L(`Construa sua primeira ferrovia: toque em Construir na {primeira.nome}!`, `Build your first railway: tap Build on the {primeira.nome}!`),
 		}
 	end
 	if segunda and Economia.trechosConstruidos(estado, segunda) == 0 then
