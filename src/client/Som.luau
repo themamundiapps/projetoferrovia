@@ -71,7 +71,7 @@ local function sumir(s: Sound)
 end
 
 -- Playlist que toca agora: a do mapa (a mesma em todas as eras) ou, sem ela, a da era.
-local mapaAtual = "brasil"
+local mapaAtual = "eua"
 local noMenu = true -- o jogo abre no menu inicial, que tem a trilha dele
 local function listaAtual(): { string }?
 	local musicas = (Assets :: any).MusicasMapa

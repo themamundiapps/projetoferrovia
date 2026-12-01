@@ -33,9 +33,10 @@ type EstadoMapa = Economia.EstadoMapa
 -- Cada mapa é uma companhia separada no mesmo save (dinheiro, trechos, era, XP...). Só o mapa aberto
 -- rende; ao trocar, o mapa que fica não acumula o tempo em que o jogador estava no outro.
 local MAPAS: { [string]: any } = { brasil = DadosBrasil, eua = DadosEUA, europa = DadosEuropa }
-local MAPA_PADRAO = "brasil"
+-- jogador novo começa nos EUA (a maior parte do público fala inglês)
+local MAPA_PADRAO = "eua"
 -- v2 (25/11/2026): reset geral antes do lançamento (o save antigo é da v1).
-local VERSAO_SAVE = 2
+local VERSAO_SAVE = 3
 -- Título "Pioneer": quem entrar no jogo até o fim de 31/12/2026 (horário de Brasília) ganha para sempre.
 -- O título vai para o save; a badge do Roblox é entregue se BADGE_PIONEIRO tiver o id (0 = ainda não criada).
 local FIM_PIONEIRO = 1798772400 -- 2027-01-01 00:00 em Brasília (03:00 UTC)
@@ -1702,6 +1703,14 @@ local function aoEntrar(jogador: Player)
 
 	for id, dados in MAPAS do
 		local estadoSalvo = if type(salvo) == "table" and type(salvo.mapas) == "table" then salvo.mapas[id] else nil
+		-- save v2 → v3: a Baltimore and Ohio ganhou a parada de Frederick (01/12). O antigo trecho
+		-- Baltimore–Harpers Ferry vira os dois novos, e os seguintes andam uma posição.
+		if id == "eua" and type(estadoSalvo) == "table" and type(estadoSalvo.trechos) == "table"
+			and (type(salvo.versao) ~= "number" or salvo.versao < 3) then
+			local t = estadoSalvo.trechos
+			local v1, v2, v3 = t.b_o_1, t.b_o_2, t.b_o_3
+			t.b_o_1, t.b_o_2, t.b_o_3, t.b_o_4 = v1, v1, v2, v3
+		end
 		local e = sanear(estadoSalvo)
 		-- trechos e frotas de linhas que saíram do mapa (a Mauá saiu do Brasil em 01/12) não ficam no save
 		local existe: { [string]: boolean } = {}

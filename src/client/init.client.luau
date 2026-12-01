@@ -24,7 +24,7 @@ local DADOS: { [string]: any } = {
 	eua = require(Shared:WaitForChild("Dados"):WaitForChild("EUA")),
 	europa = require(Shared:WaitForChild("Dados"):WaitForChild("Europa")),
 }
-local dadosAtual: any = DADOS.brasil
+local dadosAtual: any = DADOS.eua
 local MapaView = require(script:WaitForChild("MapaView"))
 local Interface = require(script:WaitForChild("Interface"))
 local Menu = require(script:WaitForChild("Menu"))

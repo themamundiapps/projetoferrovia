@@ -209,15 +209,15 @@ function Inicio.montar(self: Inicio, estado: any, era: any, dados: any)
 	local nLinhasBrasil, nLinhasEUA, nLinhasEuropa = #DadosBrasil.linhas, #DadosEUA.linhas, #DadosEuropa.linhas
 	local mapas = {
 		{
-			id = "brasil",
-			nome = L("Brasil", "Brazil"),
-			info = L(`{nLinhasBrasil} linhas · 1854 até hoje`, `{nLinhasBrasil} lines · 1854 to today`),
-			pronto = true,
-		},
-		{
 			id = "eua",
 			nome = L("Estados Unidos", "United States"),
 			info = L(`{nLinhasEUA} linhas · 1830 até hoje`, `{nLinhasEUA} lines · 1830 to today`),
+			pronto = true,
+		},
+		{
+			id = "brasil",
+			nome = L("Brasil", "Brazil"),
+			info = L(`{nLinhasBrasil} linhas · 1854 até hoje`, `{nLinhasBrasil} lines · 1854 to today`),
 			pronto = true,
 		},
 		{
@@ -267,8 +267,8 @@ function Inicio.montar(self: Inicio, estado: any, era: any, dados: any)
 			cadeado.TextTransparency = 0.2
 		elseif m.pronto then
 			-- cada mapa é uma companhia separada: "Continuar" só no mapa aberto agora
-			local continuar = temCompanhia and m.id == (dados.id or "brasil")
-			local b = est:botao(if continuar or m.id == (dados.id or "brasil") then "principal" else "discreto", if continuar then L("Continuar", "Continue") else L("Jogar", "Play"), cartao, 4)
+			local continuar = temCompanhia and m.id == (dados.id or "eua")
+			local b = est:botao(if continuar or m.id == (dados.id or "eua") then "principal" else "discreto", if continuar then L("Continuar", "Continue") else L("Jogar", "Play"), cartao, 4)
 			b.Size = UDim2.new(1, 0, 0, 40)
 			b.Name = "Jogar"
 			b.Activated:Connect(function()
