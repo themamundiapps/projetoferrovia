@@ -1774,6 +1774,40 @@ function MapaView.focar(self: MapaView, min: Vector2, max: Vector2, margem: numb
 	self:definirCamera(zoom, tela / 2 - centro * zoom)
 end
 
+-- Igual ao focar, mas a câmera vai até lá devagar (zoom em progressão geométrica, centro em linha
+-- reta). Usado na abertura do mapa do jogador novo: do primeiro trilho, bem de perto, até a região.
+function MapaView.animarPara(self: MapaView, min: Vector2, max: Vector2, margem: number?, duracao: number?)
+	local m = margem or 60
+	local tela = self.raiz.AbsoluteSize
+	local tam = max - min
+	local zAlvo = math.clamp(math.min((tela.X - m * 2) / math.max(tam.X, 1), (tela.Y - m * 2) / math.max(tam.Y, 1)), self.zoomMin, self.zoomMax)
+	local cAlvo = (min + max) / 2
+	local z0 = self.zoom
+	local c0 = (tela / 2 - self.pan) / z0
+	local dur = duracao or 3
+	local marca = os.clock()
+	local eu = self :: any
+	eu._animacao = marca
+	self.foco = { min = min, max = max, margem = m }
+	task.spawn(function()
+		local t0 = os.clock()
+		while true do
+			if eu._animacao ~= marca or self.raiz.Parent == nil then
+				return -- outra animação (ou o mapa foi destruído)
+			end
+			local u = math.clamp((os.clock() - t0) / dur, 0, 1)
+			local k = u * u * (3 - 2 * u)
+			local z = z0 * (zAlvo / z0) ^ k
+			local c = c0:Lerp(cAlvo, k)
+			self:definirCamera(z, tela / 2 - c * z)
+			if u >= 1 then
+				return
+			end
+			task.wait(1 / 24)
+		end
+	end)
+end
+
 -- Blocos de detalhe só existem de verdade quando estão na tela (com uma folga): fora dela,
 -- somem e soltam a imagem, para o celular não guardar o Brasil inteiro em alta resolução.
 function MapaView._recortar(self: MapaView)

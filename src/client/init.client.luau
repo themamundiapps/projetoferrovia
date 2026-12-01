@@ -169,6 +169,7 @@ local mapa: any = nil
 local ui: any = nil
 local menu: any = nil
 local tutorial: any = nil
+local aberturaNovato = false -- o mapa abriu bem de perto no primeiro trilho do jogador novo
 local decisao: any = nil
 local diario: any = nil
 local ficha: any = nil
@@ -243,6 +244,16 @@ local function freteDoMapa(estado: any): any
 end
 
 local function aplicarNaTela(estado: any)
+	-- jogador novo acabou de construir o primeiro trecho (de perto): depois da comemoração, a câmera
+	-- abre devagar e mostra o resto do mapa, "olha o que vem pela frente"
+	if aberturaNovato and next(estado.trechos or {}) ~= nil then
+		aberturaNovato = false
+		task.delay(2.8, function()
+			if mapa then
+				mapa:animarPara(minimo, maximo, 80, 3.5)
+			end
+		end)
+	end
 	mapa:definirSituacao(situacoes(estado))
 	mapa:definirCargas(Economia.conectadasAoPorto(estado, dadosAtual))
 	mapa:definirNiveis(estado.estacoes or {})
@@ -759,6 +770,16 @@ inicio.aoJogar.Event:Connect(function(mapaId: string)
 		local passo = tutorial and tutorial.passo
 		if passo and passo.id == "primeiro" and passo.alvo then
 			tutorial.aoAcao:Fire("linha", passo.alvo)
+			-- bem de perto: o primeiro trilho ocupa a tela (a ficha fica à direita, então ele vai um
+			-- pouco para a esquerda); depois de construir, a câmera abre devagar até a região
+			local alvo = mapa.selecionado
+			local _, _, t = Economia.acharTrecho(dadosAtual, alvo or "")
+			if t then
+				local a, b = dadosAtual.estacoes[t.de].pos, dadosAtual.estacoes[t.para].pos
+				mapa:focar(a:Min(b), a:Max(b), 40)
+				mapa:definirCamera(mapa.zoom, mapa.pan - Vector2.new(140, 0))
+				aberturaNovato = true
+			end
 		end
 	end)
 end)
