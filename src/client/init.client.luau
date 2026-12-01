@@ -169,8 +169,6 @@ local mapa: any = nil
 local ui: any = nil
 local menu: any = nil
 local tutorial: any = nil
-local aberturaNovato = false -- o mapa abriu bem de perto no primeiro trilho do jogador novo
-local linhasAntes: number? = nil -- linhas completas no último estado (para notar uma linha nova completa)
 local decisao: any = nil
 local diario: any = nil
 local ficha: any = nil
@@ -238,73 +236,14 @@ local function metasDoMapa(estado: any): { any }
 			mao = t.id == alvoTrecho,
 		})
 	end
+	-- só o primeiro trilho ganha etiqueta (com a mãozinha); depois, os trechos que forem liberando
+	-- piscam no mapa (MapaView) para chamar a atenção
 	if passo and passo.id == "primeiro" and alvoTrecho then
-		-- primeiro minuto: uma etiqueta só, a do primeiro trilho
 		for _, l in livres do
 			if l.t.id == alvoTrecho then
 				addTrecho(l.t, l.custo)
 			end
 		end
-		return metas
-	end
-	local postos = 0
-	for _, l in livres do
-		if postos < 3 or l.t.id == alvoTrecho then
-			addTrecho(l.t, l.custo)
-			postos += 1
-		end
-	end
-	-- trem para a linha que mais precisa (passageiros ficando na plataforma)
-	local rede = Economia.rede(estado, dadosAtual)
-	local pior, faltaPior = nil, 0
-	for _, linha in dadosAtual.linhas do
-		local falta = Economia.trensFaltando(estado, dadosAtual, linha, rede)
-		if falta > faltaPior and Economia.trechosConstruidos(estado, linha) > 0 then
-			pior, faltaPior = linha, falta
-		end
-	end
-	if pior then
-		local ultimo = nil
-		for _, t in pior.trechos do
-			if estado.trechos[t.id] then
-				ultimo = t
-			end
-		end
-		if ultimo then
-			local custo = Economia.custoTrem(estado, pior)
-			table.insert(metas, {
-				id = "trem:" .. pior.id,
-				pos = meio(ultimo),
-				custo = custo,
-				texto = `+🚂 {Economia.formatar(custo, simbolo)}`,
-				mao = passo ~= nil and passo.id == "trem",
-			})
-		end
-	end
-	-- melhoria de estação mais barata (cidades com trilho)
-	local comTrilho: { [string]: boolean } = {}
-	for _, linha in dadosAtual.linhas do
-		for _, t in linha.trechos do
-			if estado.trechos[t.id] then
-				comTrilho[t.de], comTrilho[t.para] = true, true
-			end
-		end
-	end
-	local melhorEst, custoEst = nil, math.huge
-	for id in comTrilho do
-		local c = Economia.custoMelhoria(estado, dadosAtual, id)
-		if c and c < custoEst then
-			melhorEst, custoEst = id, c
-		end
-	end
-	if melhorEst and (Economia.nivel(estado)) >= 2 then
-		table.insert(metas, {
-			id = "est:" .. melhorEst,
-			pos = dadosAtual.estacoes[melhorEst].pos + Vector2.new(0, -6),
-			custo = custoEst,
-			texto = `⬆ {Economia.formatar(custoEst, simbolo)}`,
-			mao = passo ~= nil and passo.id == "estacao",
-		})
 	end
 	return metas
 end
@@ -364,41 +303,6 @@ local function freteDoMapa(estado: any): any
 end
 
 local function aplicarNaTela(estado: any)
-	-- jogador novo acabou de construir o primeiro trecho (de perto): depois da comemoração, a câmera
-	-- abre devagar e mostra o resto do mapa, "olha o que vem pela frente"
-	if aberturaNovato and next(estado.trechos or {}) ~= nil then
-		aberturaNovato = false
-		task.delay(2.8, function()
-			if mapa then
-				mapa:animarPara(minimo, maximo, 80, 3.5)
-			end
-		end)
-	end
-	-- linha completa no começo do jogo: depois da comemoração, a câmera abre e mostra o que liberou
-	local completas = Economia.linhasCompletas(estado, dadosAtual)
-	if linhasAntes and completas > linhasAntes and not aberturaNovato and (Economia.nivel(estado)) < NIVEL_METAS then
-		local mn = Vector2.new(math.huge, math.huge)
-		local mx = Vector2.new(-math.huge, -math.huge)
-		for i, linha in dadosAtual.linhas do
-			for j, t in linha.trechos do
-				local sit = Economia.situacaoTrecho(estado, dadosAtual, i, j)
-				if sit == "construido" or sit == "disponivel" then
-					for _, id in { t.de, t.para } do
-						local p = dadosAtual.estacoes[id].pos
-						mn, mx = mn:Min(p), mx:Max(p)
-					end
-				end
-			end
-		end
-		if mn.X < math.huge then
-			task.delay(2.8, function()
-				if mapa then
-					mapa:animarPara(mn, mx, 90, 3)
-				end
-			end)
-		end
-	end
-	linhasAntes = completas
 	mapa:definirSituacao(situacoes(estado))
 	mapa:definirMetas(metasDoMapa(estado), estado.dinheiro)
 	do
@@ -966,8 +870,7 @@ inicio.aoJogar.Event:Connect(function(mapaId: string)
 			local _, _, t = Economia.acharTrecho(dadosAtual, alvo or "")
 			if t then
 				local a, b = dadosAtual.estacoes[t.de].pos, dadosAtual.estacoes[t.para].pos
-				mapa:focar(a:Min(b), a:Max(b), 90)
-				aberturaNovato = true
+				mapa:focar(a:Min(b), a:Max(b), 60)
 			end
 		end
 	end)
@@ -990,7 +893,6 @@ local trocandoEra = false
 -- O servidor mudou o mapa aberto (o jogador escolheu outro país no menu inicial): troca os dados, os
 -- anos das eras e a música, e remonta tudo do zero.
 local function trocarMapa(id: string)
-	linhasAntes = nil -- outro mapa: a contagem de linhas completas recomeça
 	local dados = DADOS[id]
 	if not dados then
 		return

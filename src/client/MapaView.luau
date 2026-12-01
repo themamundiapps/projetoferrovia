@@ -866,11 +866,55 @@ function MapaView._estilizar(self: MapaView, s: Segmento)
 	end
 end
 
+-- Trecho que acabou de ser liberado pisca (acende e apaga) para chamar a atenção, até o jogador tocar
+-- nele, construir, ou passar PISCAR_SEGUNDOS. Não pisca nada na primeira situação (entrada no jogo).
+local PISCAR_SEGUNDOS = 60
+function MapaView._piscar(self: MapaView)
+	local eu = self :: any
+	if eu.conexaoPiscar then
+		return
+	end
+	eu.conexaoPiscar = RunService.Heartbeat:Connect(function()
+		local agora = os.clock()
+		local algum = false
+		for _, s in self.segmentos do
+			local t0 = eu.piscando[s.id]
+			if t0 then
+				if s.estado ~= "disponivel" or agora - t0 > PISCAR_SEGUNDOS or self.selecionado == s.id then
+					eu.piscando[s.id] = nil
+					self:_estilizar(s)
+				else
+					algum = true
+					-- 0 → 1 → 0 a cada 1,2 s: brilha forte e volta ao normal
+					local k = (1 - math.cos((agora - t0) * math.pi * 2 / 1.2)) / 2
+					s.linha.BackgroundTransparency = 0.55 * (1 - k)
+					s.casing.BackgroundColor3 = self.era.cores.accent
+					s.casing.BackgroundTransparency = 0.7 * (1 - k)
+				end
+			end
+		end
+		if not algum and next(eu.piscando) == nil then
+			eu.conexaoPiscar:Disconnect()
+			eu.conexaoPiscar = nil
+		end
+	end)
+	table.insert(self.conexoes, eu.conexaoPiscar)
+end
+
 function MapaView.definirSituacao(self: MapaView, situacoes: { [string]: string })
 	local real: { [string]: boolean } = {} -- estações com algum trilho que não é só projeto
+	local eu = self :: any
+	eu.piscando = eu.piscando or {}
+	local primeiraVez = not eu.situacaoVista
+	eu.situacaoVista = true
+	local novos = false
 	for _, s in self.segmentos do
 		local nova = situacoes[s.id]
 		if nova then
+			if nova == "disponivel" and s.estado ~= "disponivel" and not primeiraVez and not eu.piscando[s.id] then
+				eu.piscando[s.id] = os.clock()
+				novos = true
+			end
 			s.estado = nova :: any
 		end
 		if s.estado ~= "projeto" then
@@ -894,6 +938,9 @@ function MapaView.definirSituacao(self: MapaView, situacoes: { [string]: string 
 				e.placa.ImageTransparency = if apagada then 0.45 else 0
 			end
 		end
+	end
+	if novos then
+		self:_piscar()
 	end
 end
 

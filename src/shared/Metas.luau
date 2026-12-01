@@ -777,7 +777,7 @@ function Metas.passoTutorial(estado: any, dados: any): PassoTutorial?
 			if Economia.trensFaltando(estado, dados, linha) > 0 then
 				return {
 					id = "trem", indice = 3, total = total, acao = "linha", alvo = linha.id, botao = L("Mostrar no mapa", "Show on map"),
-					texto = L(`A {linha.nome} está lotada: tem passageiro ficando na plataforma. Toque num trecho dela e compre um trem.`, `The {linha.nome} is crowded: passengers are being left on the platform. Tap one of its sections and buy a train.`),
+					texto = L(`A {linha.nome} lotou! Toque nela e compre um trem.`, `The {linha.nome} is full! Tap it and buy a train.`),
 				}
 			end
 		end
@@ -802,7 +802,7 @@ function Metas.passoTutorial(estado: any, dados: any): PassoTutorial?
 		end
 		return {
 			id = "estacao", indice = 4, total = total, acao = "estacao", alvo = maior, botao = L("Mostrar no mapa", "Show on map"),
-			texto = L("Toque numa cidade (a bolinha no mapa) para abrir a ficha dela e melhore a estação: mais passageiros e mais renda.", "Tap a city (the dot on the map) to open its card and upgrade the station: more passengers and more income."),
+			texto = L("Toque numa cidade e melhore a estação.", "Tap a city and upgrade its station."),
 		}
 	end
 	if not estado.contrato and ((estado.contadores or {}).contratos or 0) == 0 then
