@@ -534,6 +534,17 @@ local function agir(tipo: string, args: any)
 		end
 		if tipo == "diario" then
 			Celebracao.mostrar({ emoji = Emojis.presente, titulo = L("RECOMPENSA!", "REWARD!"), sub = tostring(resposta.mensagem or ""), grande = true, fonte = fonteComemoracao() })
+		elseif tipo == "tutorial" and not (args and args.pular) then
+			-- fim do tutorial: comemoração grande com o prêmio
+			Som.efeito("premio")
+			Celebracao.mostrar({
+				emoji = Emojis.presente,
+				titulo = L("TUTORIAL COMPLETO!", "TUTORIAL COMPLETE!"),
+				sub = `+ {Economia.formatar(Metas.PREMIO_TUTORIAL, dadosAtual.simbolo)}`,
+				detalhe = L("Agora é com você. Boa viagem!", "Now it's up to you. Have a good trip!"),
+				grande = true,
+				fonte = fonteComemoracao(),
+			})
 		elseif resposta.mensagem then
 			ui:avisar(`{Emojis.confirmar} {resposta.mensagem}`, 3)
 		elseif tipo == "acelerar" then
