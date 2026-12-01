@@ -717,7 +717,8 @@ local function atualizarMetas(s: Sessao, e: EstadoMapa, dados: any, ctx: Metas.C
 		end
 	end
 	e.decisoes.efeitos = efeitos
-	if not e.decisoes.pendente and trechos >= Decisoes.TRECHOS_MINIMOS then
+	-- só depois do tutorial: a janela de decisão não disputa a atenção com os primeiros passos
+	if not e.decisoes.pendente and e.tutorial and trechos >= Decisoes.TRECHOS_MINIMOS then
 		if s.proximaDecisao == 0 then
 			s.proximaDecisao = agora + Decisoes.PRIMEIRA
 		elseif agora >= s.proximaDecisao then

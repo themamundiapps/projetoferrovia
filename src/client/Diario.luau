@@ -126,14 +126,30 @@ function Diario.new(tela: ScreenGui, era: any): Diario
 	return self
 end
 
+-- Depois de terminar o tutorial nesta sessão, o prêmio diário espera um pouco para não disputar a
+-- atenção com a comemoração e com as primeiras escolhas livres do jogador.
+local ESPERA_DEPOIS_TUTORIAL = 180
+
 function Diario._mostrar(self: Diario)
 	local d = self.estado and self.estado.diario
-	local pode = d ~= nil and d.pendente == true and self.estado.tutorial == true
+	local esperando = self.esperarAte ~= nil and os.clock() < self.esperarAte
+	local pode = d ~= nil and d.pendente == true and self.estado.tutorial == true and not esperando
 	self.caixa.Visible = pode and not self.fechado
 	self.btnPendente.Visible = pode and self.fechado
 end
 
 function Diario.atualizarEstado(self: Diario, estado: any)
+	if estado.tutorial ~= true then
+		self.viuTutorial = true
+	elseif self.viuTutorial and not self.esperarAte then
+		-- acabou de terminar o tutorial: o prêmio diário aparece daqui a alguns minutos
+		self.esperarAte = os.clock() + ESPERA_DEPOIS_TUTORIAL
+		task.delay(ESPERA_DEPOIS_TUTORIAL + 0.5, function()
+			if self.caixa.Parent then
+				self:_mostrar()
+			end
+		end)
+	end
 	self.estado = estado
 	local d = estado.diario
 	if not d then
