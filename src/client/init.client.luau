@@ -339,6 +339,7 @@ local function freteDoMapa(estado: any): any
 end
 
 local function aplicarNaTela(estado: any)
+	(mapa :: any).semDicas = noMenu
 	mapa:definirSituacao(situacoes(estado))
 	mapa:definirMetas(if noMenu then {} else metasDoMapa(estado), estado.dinheiro)
 	-- hora de melhorar a estação (passo do tutorial): só a cidade dele cresce e diminui (a maior com

@@ -577,6 +577,7 @@ function MapaView._criarLinhas(self: MapaView, dados: any)
 					tracos = tracos,
 					emenda = emenda,
 					linhaId = linha.id,
+					custo = trecho.custo or 0,
 					ordem = linha.ordem or 0,
 					faixa = 0,
 					normal = if (b - a).Magnitude > 1e-3 then Vector2.new(-(b - a).Unit.Y, (b - a).Unit.X) else Vector2.zero,
@@ -866,36 +867,29 @@ function MapaView._estilizar(self: MapaView, s: Segmento)
 	end
 end
 
--- Trecho que acabou de ser liberado pisca (acende e apaga) para chamar a atenção, até o jogador tocar
--- nele, construir, ou passar PISCAR_SEGUNDOS. Não pisca nada na primeira situação (entrada no jogo).
-local PISCAR_SEGUNDOS = 60
+-- Todo trecho liberado que o jogador já pode pagar pisca (acende e apaga, todos no mesmo ritmo)
+-- até ser construído; o que está selecionado fica parado. Desligado no menu inicial (semDicas).
 function MapaView._piscar(self: MapaView)
 	local eu = self :: any
 	if eu.conexaoPiscar then
 		return
 	end
+	eu.piscando = eu.piscando or {}
 	eu.conexaoPiscar = RunService.Heartbeat:Connect(function()
 		local agora = os.clock()
-		local algum = false
+		local k = (1 - math.cos(agora * math.pi * 2 / 1.2)) / 2 -- 0 → 1 → 0 a cada 1,2 s
+		local dinheiro = eu.dinheiroAtual or 0
 		for _, s in self.segmentos do
-			local t0 = eu.piscando[s.id]
-			if t0 then
-				if s.estado ~= "disponivel" or agora - t0 > PISCAR_SEGUNDOS or self.selecionado == s.id then
-					eu.piscando[s.id] = nil
-					self:_estilizar(s)
-				else
-					algum = true
-					-- 0 → 1 → 0 a cada 1,2 s: brilha forte e volta ao normal
-					local k = (1 - math.cos((agora - t0) * math.pi * 2 / 1.2)) / 2
-					s.linha.BackgroundTransparency = 0.55 * (1 - k)
-					s.casing.BackgroundColor3 = self.era.cores.accent
-					s.casing.BackgroundTransparency = 0.7 * (1 - k)
-				end
+			local pisca = not eu.semDicas and s.estado == "disponivel" and s.custo <= dinheiro and self.selecionado ~= s.id
+			if pisca then
+				eu.piscando[s.id] = true
+				s.linha.BackgroundTransparency = 0.55 * (1 - k)
+				s.casing.BackgroundColor3 = self.era.cores.accent
+				s.casing.BackgroundTransparency = 0.7 * (1 - k)
+			elseif eu.piscando[s.id] then
+				eu.piscando[s.id] = nil
+				self:_estilizar(s)
 			end
-		end
-		if not algum and next(eu.piscando) == nil then
-			eu.conexaoPiscar:Disconnect()
-			eu.conexaoPiscar = nil
 		end
 	end)
 	table.insert(self.conexoes, eu.conexaoPiscar)
@@ -905,22 +899,17 @@ function MapaView.definirSituacao(self: MapaView, situacoes: { [string]: string 
 	local real: { [string]: boolean } = {} -- estações com algum trilho que não é só projeto
 	local eu = self :: any
 	eu.piscando = eu.piscando or {}
-	local primeiraVez = not eu.situacaoVista
-	eu.situacaoVista = true
-	local novos = false
 	for _, s in self.segmentos do
 		local nova = situacoes[s.id]
 		if nova then
-			if nova == "disponivel" and s.estado ~= "disponivel" and not primeiraVez and not eu.piscando[s.id] then
-				eu.piscando[s.id] = os.clock()
-				novos = true
-			end
 			s.estado = nova :: any
 		end
 		if s.estado ~= "projeto" then
 			real[s.de], real[s.para] = true, true
 		end
-		self:_estilizar(s)
+		if not eu.piscando[s.id] then
+			self:_estilizar(s)
+		end
 	end
 	-- cidades que só existem em projetos ficam esmaecidas, como um rascunho
 	for _, e in self.estacoes do
@@ -939,9 +928,7 @@ function MapaView.definirSituacao(self: MapaView, situacoes: { [string]: string 
 			end
 		end
 	end
-	if novos then
-		self:_piscar()
-	end
+	self:_piscar()
 end
 
 -- Propriedade de transparência do selo (ícone ou emoji).
@@ -1519,6 +1506,7 @@ end
 -- Etiquetas de meta no mapa: preço que enche conforme o dinheiro entra; cheia, fica verde e pulsa.
 -- Tocar numa etiqueta dispara aoMeta(id). Reaproveita as etiquetas que continuam (as animações seguem).
 function MapaView.definirMetas(self: MapaView, lista: { Meta }, dinheiro: number)
+	(self :: any).dinheiroAtual = dinheiro
 	local cores = self.era.cores
 	local fontes = self.era.fontes
 	local vivas: { [string]: boolean } = {}
