@@ -338,30 +338,13 @@ end
 local function aplicarNaTela(estado: any)
 	mapa:definirSituacao(situacoes(estado))
 	mapa:definirMetas(metasDoMapa(estado), estado.dinheiro)
-	-- hora de melhorar uma estação: a cidade cresce e diminui (no passo do tutorial, a cidade dele;
-	-- até o nível 10, a melhoria mais barata quando o dinheiro já dá)
+	-- hora de melhorar a estação (passo do tutorial): só a cidade dele cresce e diminui (a maior com
+	-- trilho, o Rio no Brasil), para o jogador entender onde tocar
 	do
 		local pulsar: string? = nil
 		local passo = if not estado.tutorial then Metas.passoTutorial(estado, dadosAtual) else nil
 		if passo and passo.id == "estacao" then
 			pulsar = passo.alvo
-		elseif (Economia.nivel(estado)) < NIVEL_METAS then
-			local melhor, custoMelhor = nil, math.huge
-			for _, linha in dadosAtual.linhas do
-				for _, t in linha.trechos do
-					if estado.trechos[t.id] then
-						for _, id in { t.de, t.para } do
-							local c = Economia.custoMelhoria(estado, dadosAtual, id)
-							if c and c < custoMelhor then
-								melhor, custoMelhor = id, c
-							end
-						end
-					end
-				end
-			end
-			if melhor and estado.dinheiro >= custoMelhor and (Economia.nivel(estado)) >= 2 then
-				pulsar = melhor
-			end
 		end
 		mapa:pulsarEstacao(pulsar)
 		menu:destacarContratos(passo ~= nil and passo.id == "contrato")
