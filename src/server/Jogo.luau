@@ -830,6 +830,14 @@ end
 
 -- Ao entrar: quais passes o jogador tem (se a consulta falhar, fica o que estava no save).
 local function consultarPasses(s: Sessao)
+	-- só no Studio: com o atributo SemPasses no ServerStorage, joga como quem não comprou nada desde o
+	-- primeiro segundo (para testar a experiência de um jogador novo; o Gerente Automático age na hora)
+	if RunService:IsStudio() and ServerStorage:GetAttribute("SemPasses") == true then
+		for _, p in Loja.PASSES do
+			s.loja.passes[p.id] = false
+		end
+		return
+	end
 	for _, p in Loja.PASSES do
 		if p.passId ~= 0 then
 			local ok, tem = pcall(function()
