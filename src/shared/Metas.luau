@@ -740,7 +740,20 @@ function Metas.passoTutorial(estado: any, dados: any): PassoTutorial?
 		return nil
 	end
 	local total = 5
-	local primeira, segunda = dados.linhas[1], dados.linhas[2]
+	-- as duas primeiras linhas que valem para o tutorial (uma linha opcional, curta demais para
+	-- ser o primeiro trilho do jogador, fica de fora)
+	local primeira, segunda = nil, nil
+	for _, linha in dados.linhas do
+		if not linha.opcional and not linha.projeto then
+			if not primeira then
+				primeira = linha
+			elseif not segunda then
+				segunda = linha
+				break
+			end
+		end
+	end
+	primeira = primeira or dados.linhas[1]
 	if Economia.trechosConstruidos(estado, primeira) == 0 then
 		return {
 			id = "primeiro", indice = 1, total = total, acao = "linha", alvo = primeira.id, botao = L("Mostrar no mapa", "Show on map"),

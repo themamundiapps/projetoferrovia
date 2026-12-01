@@ -1138,6 +1138,7 @@
   "linhas": [
     {
       "id": "maua",
+      "opcional": true,
       "nome": "E.F. Mauá",
       "ano": 1854,
       "cor": 6,

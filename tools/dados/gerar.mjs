@@ -121,7 +121,7 @@ for (const [id, cfg] of Object.entries(MAPAS)) {
     const degrau = l.degrau;
     const fator = CUSTO_POR_KM * Math.pow(CRESCIMENTO_LINHA, degrau);
     L.push("\t\t{");
-    L.push(`\t\t\tid = ${lua(l.id)}, nome = ${lua(l.nome)}, nomeEn = ${lua(l.nomeEn)}, ano = ${lua(l.ano)}, cor = ${lua(l.cor)}, ordem = ${ordem + 1}, degrau = ${degrau}, projeto = ${lua(l.projeto)}, nota = ${lua(l.nota)},`);
+    L.push(`\t\t\tid = ${lua(l.id)}, nome = ${lua(l.nome)}, nomeEn = ${lua(l.nomeEn)}, ano = ${lua(l.ano)}, cor = ${lua(l.cor)}, ordem = ${ordem + 1}, degrau = ${degrau}, projeto = ${lua(l.projeto)}${l.opcional ? ", opcional = true" : ""}, nota = ${lua(l.nota)},`);
     L.push("\t\t\ttrechos = {");
     l.trechos.forEach((t, i) => {
       const k = km(t.de, t.para, t.via);

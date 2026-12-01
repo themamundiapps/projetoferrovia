@@ -110,7 +110,7 @@ return {
 	},
 	linhas = {
 		{
-			id = "maua", nome = "E.F. Mauá", nomeEn = nil, ano = 1854, cor = 6, ordem = 1, degrau = 0, projeto = nil, nota = { pt = "A primeira ferrovia do Brasil, aberta em 1854 por Irineu Evangelista de Sousa, o futuro Visconde de Mauá. A locomotiva se chamava Baroneza.", en = "Brazil's first railway, opened in 1854 by Irineu Evangelista de Sousa, the future Viscount of Mauá. Its locomotive was named Baroneza." },
+			id = "maua", nome = "E.F. Mauá", nomeEn = nil, ano = 1854, cor = 6, ordem = 1, degrau = 0, projeto = nil, opcional = true, nota = { pt = "A primeira ferrovia do Brasil, aberta em 1854 por Irineu Evangelista de Sousa, o futuro Visconde de Mauá. A locomotiva se chamava Baroneza.", en = "Brazil's first railway, opened in 1854 by Irineu Evangelista de Sousa, the future Viscount of Mauá. Its locomotive was named Baroneza." },
 			trechos = {
 				{ id = "maua_1", de = "porto_maua", para = "fragoso", ano = 1854, km = 14, terreno = "baixada", custo = 92, degrau = 0 },
 			},
