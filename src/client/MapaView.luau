@@ -287,7 +287,7 @@ function MapaView.new(pai: Instance, mapa: any, dados: any, era: any): MapaView
 		ultimoAviso = {},
 	}, MapaView)
 	local selfAny = self :: any
-	selfAny.faixasSeparadas = true -- linhas que dividem o corredor lado a lado, sem uma passar por dentro da outra
+	selfAny.faixasSeparadas = dados.id == "europa" -- linhas lado a lado só na Europa; no Brasil e nos EUA as cores ficam coladas (ver 341cb9c)
 	selfAny.dados = dados -- linhas e cores, para pintar os trens
 
 	self:_criarTiles(mapa)
