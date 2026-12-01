@@ -760,10 +760,16 @@ function Metas.passoTutorial(estado: any, dados: any): PassoTutorial?
 			texto = L(`Construa sua primeira ferrovia: toque em Construir na {primeira.nome}!`, `Build your first railway: tap Build on the {primeira.nome}!`),
 		}
 	end
-	if segunda and Economia.trechosConstruidos(estado, segunda) == 0 then
+	-- segundo passo: mais um trecho, de preferência continuando a mesma linha (fica perto, na tela)
+	local construidos = 0
+	for _ in estado.trechos do
+		construidos += 1
+	end
+	if construidos < 2 then
+		local alvo = if Economia.trechosConstruidos(estado, primeira) < #primeira.trechos then primeira else (segunda or primeira)
 		return {
-			id = "segunda", indice = 2, total = total, acao = "linha", alvo = segunda.id, botao = L("Mostrar no mapa", "Show on map"),
-			texto = L(`A primeira linha já rende. Agora comece a {segunda.nome}: cidades grandes dão muito mais passageiros.`, `Your first line is already earning. Now start the {segunda.nome}: big cities bring many more passengers.`),
+			id = "segunda", indice = 2, total = total, acao = "linha", alvo = alvo.id, botao = L("Mostrar no mapa", "Show on map"),
+			texto = L(`Estenda a {alvo.nome}!`, `Extend the {alvo.nome}!`),
 		}
 	end
 	if (estado.contadores or {}).trens == nil then
@@ -802,12 +808,12 @@ function Metas.passoTutorial(estado: any, dados: any): PassoTutorial?
 	if not estado.contrato and ((estado.contadores or {}).contratos or 0) == 0 then
 		return {
 			id = "contrato", indice = 5, total = total, acao = "aba", alvo = "metas", botao = L("Abrir Contratos", "Open Contracts"),
-			texto = L("Agora aceite um contrato: cumprir contratos e missões dá prêmios e faz a companhia subir de nível.", "Now accept a contract: completing contracts and missions gives rewards and levels up your company."),
+			texto = L("Aceite um contrato: ele dá prêmios.", "Accept a contract: it gives rewards."),
 		}
 	end
 	return {
 		id = "fim", indice = total, total = total, acao = "concluir", botao = L(`Concluir · + {Economia.formatar(Metas.PREMIO_TUTORIAL, dados.simbolo)}`, `Finish · + {Economia.formatar(Metas.PREMIO_TUTORIAL, dados.simbolo)}`),
-		texto = L("Pronto! Complete linhas para liberar as próximas, estude projetos no Gabinete e fique de olho no lucro de cada linha. Boa viagem!", "Done! Complete lines to unlock the next ones, study projects in the Cabinet and keep an eye on each line's profit. Have a good trip!"),
+		texto = L("Pronto! Complete linhas para liberar as próximas. Boa viagem!", "Done! Complete lines to unlock the next ones. Have a good trip!"),
 	}
 end
 

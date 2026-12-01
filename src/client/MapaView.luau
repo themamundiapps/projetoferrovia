@@ -71,7 +71,10 @@ type Estacao = {
 -- ids: estação de cada ponto (para saber por onde o trem passou)
 export type LinhaTrens = { id: string, pontos: { Vector2 }, ids: { string }?, n: number, situacao: string } -- "normal" | "lotado" | "vazio"
 -- antes/depois: índice da estação mais perto antes/depois de cada ponto (os desvios do traçado não são estações)
-type Trilha = { pontos: { Vector2 }, ids: { string }, acumulado: { number }, total: number, duracao: number, segs: { [number]: any }, antes: { number }, depois: { number } }
+type Trilha = { pontos: { Vector2 }, ids: { string }, acumulado: { number }, total: number, duracao: number, segs: { [number]: any }, antes: { number }, depois: { number }, linha: string?, nVis: number? }
+-- Meta no mapa: etiqueta com preço que enche com o dinheiro (próximo trecho, trem, melhoria de estação).
+-- pos em pixels do mapa; mao: mãozinha apontando (passo do tutorial).
+export type Meta = { id: string, pos: Vector2, custo: number, texto: string, mao: boolean? }
 -- Frete para o mapa animar: cada trem, voltando para a cidade onde a linha começa, pega a carga das
 -- produtoras por onde passa e entrega lá. coletas: carga de cada produtora e quanto rende num aviso;
 -- emojis: emoji de cada carga; formatar: dinheiro no formato do jogo.
@@ -145,6 +148,10 @@ export type MapaView = typeof(setmetatable(
 		conexoes: { RBXScriptConnection },
 		aoMudarCamera: BindableEvent,
 		aoTocar: BindableEvent,
+		aoMeta: BindableEvent,
+		metas: { [string]: any },
+		rendaLinha: { [string]: number },
+		moedas: boolean,
 		selecionado: string?,
 		foco: { min: Vector2, max: Vector2, margem: number }?,
 		interagiu: boolean,
@@ -280,6 +287,10 @@ function MapaView.new(pai: Instance, mapa: any, dados: any, era: any): MapaView
 		conexoes = {},
 		aoMudarCamera = Instance.new("BindableEvent"),
 		aoTocar = Instance.new("BindableEvent"),
+		aoMeta = Instance.new("BindableEvent"), -- (id da meta) tocou numa etiqueta de meta
+		metas = {},
+		rendaLinha = {},
+		moedas = false,
 		selecionado = nil,
 		foco = nil,
 		interagiu = false,
@@ -1076,6 +1087,7 @@ function MapaView.definirTrens(self: MapaView, lista: { LinhaTrens })
 			-- segundos de uma ponta à outra; cada linha um pouco mais rápida ou mais lenta (±12%), para
 			-- as linhas do mapa não ficarem no mesmo compasso
 			duracao = math.clamp(5 * (paradas - 1), 7, 30) * (0.88 + 0.24 * sorteio(l.id .. "/vel")),
+			linha = l.id,
 		}
 		-- ponto de partida próprio da linha e uma folga diferente para cada trem: sem isso todos os
 		-- trens do mapa chegavam nas estações no mesmo instante
@@ -1083,6 +1095,7 @@ function MapaView.definirTrens(self: MapaView, lista: { LinhaTrens })
 		-- trem lotado: locomotiva vermelha; trem rodando vazio (frota demais): o trem todo apagado
 		local transp = if l.situacao == "vazio" then 0.55 else 0
 		local visiveis = math.min(l.n, MAX_TRENS_VISIVEIS)
+		trilha.nVis = visiveis
 		for k = 1, visiveis do
 			local carros: { GuiObject } = {}
 			for c = 1, 1 + VAGOES do
@@ -1436,6 +1449,119 @@ function MapaView._trocarAresta(self: MapaView, t: Trem, aresta: string, de: str
 		t.carga, t.valor = nil, nil
 		self:_mostrarCarga(t)
 		self:_engatarVagoes(t)
+		return
+	end
+	-- começo de jogo: o trem que chega numa ponta da linha "traz" o dinheiro da viagem (o que a linha
+	-- rende no tempo de uma viagem, dividido pelos trens): o jogador vê que trem chegando é dinheiro
+	local ids = t.trilha.ids
+	if self.moedas and (de == ids[1] or de == ids[#ids]) then
+		local renda = self.rendaLinha[t.trilha.linha or ""] or 0
+		local valor = renda * t.trilha.duracao / math.max(t.trilha.nVis or 1, 1)
+		if valor > 0 then
+			self:_avisoMapa(de, `+{self.frete.formatar(valor)}`, self.era.cores.positive, 18, agora)
+		end
+	end
+end
+
+-- Quanto cada linha rende por segundo (para o dinheiro que sobe quando o trem chega) e se mostra.
+function MapaView.definirRendas(self: MapaView, rendas: { [string]: number }, ligado: boolean)
+	self.rendaLinha = rendas
+	self.moedas = ligado
+end
+
+-- Etiquetas de meta no mapa: preço que enche conforme o dinheiro entra; cheia, fica verde e pulsa.
+-- Tocar numa etiqueta dispara aoMeta(id). Reaproveita as etiquetas que continuam (as animações seguem).
+function MapaView.definirMetas(self: MapaView, lista: { Meta }, dinheiro: number)
+	local cores = self.era.cores
+	local fontes = self.era.fontes
+	local vivas: { [string]: boolean } = {}
+	for _, m in lista do
+		vivas[m.id] = true
+		local item = self.metas[m.id]
+		if not item then
+			local botao = novo("TextButton", {
+				Name = "meta_" .. m.id,
+				AnchorPoint = Vector2.new(0.5, 1),
+				BackgroundColor3 = cores.panel,
+				AutoButtonColor = false,
+				Text = "",
+				ZIndex = Z.rotulo + 3,
+			}, self.conteudo) :: TextButton
+			novo("UICorner", { CornerRadius = UDim.new(0, 8) }, botao)
+			local borda = novo("UIStroke", { Color = cores.ink, Thickness = 2, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, botao) :: UIStroke
+			local encher = novo("Frame", {
+				Name = "Encher",
+				Size = UDim2.fromScale(0, 1),
+				BackgroundColor3 = cores.accent,
+				BackgroundTransparency = 0.45,
+				BorderSizePixel = 0,
+				ZIndex = Z.rotulo + 4,
+			}, botao) :: Frame
+			novo("UICorner", { CornerRadius = UDim.new(0, 8) }, encher)
+			local texto = novo("TextLabel", {
+				Name = "Texto",
+				Size = UDim2.fromScale(1, 1),
+				BackgroundTransparency = 1,
+				FontFace = fontes.display,
+				TextSize = 15,
+				TextColor3 = cores.ink,
+				ZIndex = Z.rotulo + 5,
+			}, botao) :: TextLabel
+			local escala = novo("UIScale", {}, botao) :: UIScale
+			local mao = novo("TextLabel", {
+				Name = "Mao",
+				AnchorPoint = Vector2.new(0.5, 0),
+				Position = UDim2.new(0.5, 0, 1, 2),
+				Size = UDim2.fromOffset(36, 36),
+				BackgroundTransparency = 1,
+				Text = "👆",
+				TextSize = 30,
+				ZIndex = Z.rotulo + 6,
+				Visible = false,
+			}, botao) :: TextLabel
+			TweenService:Create(mao, TweenInfo.new(0.55, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { Position = UDim2.new(0.5, 0, 1, 12) }):Play()
+			local id = m.id
+			botao.Activated:Connect(function()
+				self.aoMeta:Fire(id)
+			end)
+			item = { botao = botao, borda = borda, encher = encher, texto = texto, escala = escala, mao = mao, pulso = nil :: Tween?, meta = m }
+			self.metas[m.id] = item
+		end
+		item.meta = m
+		item.texto.Text = m.texto
+		local largura = math.max(70, (utf8.len(m.texto) or #m.texto) * 9 + 22)
+		item.botao.Size = UDim2.fromOffset(largura, 28)
+		local frac = if m.custo > 0 then math.clamp(dinheiro / m.custo, 0, 1) else 1
+		item.encher.Size = UDim2.fromScale(frac, 1)
+		local pode = frac >= 1
+		item.botao.BackgroundColor3 = if pode then cores.positive else cores.panel
+		item.texto.TextColor3 = if pode then Color3.new(1, 1, 1) else cores.ink
+		item.encher.Visible = not pode
+		item.borda.Color = if pode then cores.positive else cores.ink
+		if pode and not item.pulso then
+			item.pulso = TweenService:Create(item.escala, TweenInfo.new(0.5, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { Scale = 1.15 })
+			item.pulso:Play()
+		elseif not pode and item.pulso then
+			item.pulso:Cancel()
+			item.pulso = nil
+			item.escala.Scale = 1
+		end
+		item.mao.Visible = m.mao == true
+	end
+	for id, item in self.metas do
+		if not vivas[id] then
+			item.botao:Destroy()
+			self.metas[id] = nil
+		end
+	end
+	self:_layoutMetas()
+end
+
+function MapaView._layoutMetas(self: MapaView)
+	local z = self.zoom
+	for _, item in self.metas do
+		local p = item.meta.pos * z
+		item.botao.Position = UDim2.fromOffset(math.round(p.X), math.round(p.Y - 8))
 	end
 end
 
@@ -1745,6 +1871,7 @@ function MapaView.definirCamera(self: MapaView, zoom: number, pan: Vector2)
 	self.conteudo.Position = UDim2.fromOffset(math.round(self.pan.X), math.round(self.pan.Y))
 	if mudouZoom then
 		self:_layout()
+		self:_layoutMetas()
 		-- os trens se reposicionam junto com as linhas; esperar o próximo quadro deixava os trens
 		-- um quadro na escala antiga, fora dos trilhos, a cada passo de zoom
 		self:_moverTrens()
@@ -2250,6 +2377,7 @@ function MapaView.destruir(self: MapaView)
 	end
 	self.aoMudarCamera:Destroy()
 	self.aoTocar:Destroy()
+	self.aoMeta:Destroy()
 	self.raiz:Destroy()
 end
 

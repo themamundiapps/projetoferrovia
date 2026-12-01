@@ -18,6 +18,9 @@ Tutorial.__index = Tutorial
 
 export type Tutorial = typeof(setmetatable({} :: any, Tutorial))
 
+-- passos guiados pelas etiquetas do mapa (sem caixa de texto)
+Tutorial.NO_MAPA = { primeiro = true, segunda = true, trem = true, estacao = true }
+
 -- Espaço reservado dos dois lados para o caixa da companhia e os painéis.
 local MARGEM_LATERAL = 360
 
@@ -94,7 +97,9 @@ function Tutorial.atualizarEstado(self: Tutorial, estado: any)
 	local passo = Metas.passoTutorial(estado, self.dados)
 	local anterior = self.passo
 	self.passo = passo
-	self.caixa.Visible = passo ~= nil
+	-- os primeiros passos (trilho, trem, estação) são mostrados no próprio mapa, com etiquetas e a
+	-- mãozinha: a caixa de texto só aparece nos passos que não têm lugar no mapa
+	self.caixa.Visible = passo ~= nil and not Tutorial.NO_MAPA[passo.id]
 	if not passo or (anterior and anterior.id == passo.id and anterior.alvo == passo.alvo) then
 		return
 	end
