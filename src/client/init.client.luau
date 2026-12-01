@@ -753,6 +753,14 @@ inicio.aoJogar.Event:Connect(function(mapaId: string)
 		mapa.interagiu = true
 		mapa:focar(minimo, maximo, 80)
 	end
+	-- jogador novo: em vez de esperar ele achar o primeiro trilho, o mapa vai até lá e abre a ficha
+	-- com o botão Construir em destaque (no funil, um terço saía antes do primeiro trecho)
+	task.delay(0.9, function()
+		local passo = tutorial and tutorial.passo
+		if passo and passo.id == "primeiro" and passo.alvo then
+			tutorial.aoAcao:Fire("linha", passo.alvo)
+		end
+	end)
 end)
 
 abrirMenuInicial = function()
