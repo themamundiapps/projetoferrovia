@@ -539,6 +539,36 @@ local function registrarFunil(s: Sessao, passo: number)
 	end
 	s.funil = passo
 end
+-- Funil do tutorial (Creator Hub → Analytics → Funnels → "Tutorial"): mostra em que passo do
+-- tutorial o jogador novo para. Só jogadores do funil de onboarding (começaram do zero).
+local PASSOS_TUTORIAL = { "Build first section", "Extend the line", "Buy a train", "Upgrade a station", "Accept a contract", "Tutorial done" }
+local INDICE_TUTORIAL = { primeiro = 1, segunda = 2, trem = 3, estacao = 4, contrato = 5, fim = 6 }
+local function verificarFunilTutorial(s: Sessao)
+	if s.funil < 0 then
+		return
+	end
+	local e, dados = s.mapas[s.mapaAtual], MAPAS[s.mapaAtual]
+	if not e or not dados then
+		return
+	end
+	local alcancado: number
+	if e.tutorial then
+		alcancado = #PASSOS_TUTORIAL
+	else
+		local passo = Metas.passoTutorial(e, dados)
+		alcancado = if passo then INDICE_TUTORIAL[passo.id] or 0 else 0
+	end
+	local feito = (s :: any).funilTutorial or 0
+	if alcancado <= feito then
+		return
+	end
+	for p = feito + 1, alcancado do
+		pcall(function()
+			AnalyticsService:LogFunnelStepEvent(s.jogador, "Tutorial", tostring(s.jogador.UserId), p, PASSOS_TUTORIAL[p])
+		end)
+	end
+	(s :: any).funilTutorial = alcancado
+end
 local function verificarFunil(s: Sessao)
 	if s.funil < 0 then
 		return
@@ -565,6 +595,7 @@ local function verificarFunil(s: Sessao)
 	if passo > s.funil and s.funil >= 2 then
 		registrarFunil(s, passo)
 	end
+	verificarFunilTutorial(s)
 end
 
 -- Nível e linhas da conta: soma dos três mapas (o placar do servidor e o ranking global não mudam
