@@ -1255,6 +1255,21 @@ end
 -- Chamado a cada quadro: cada trem vai e volta pela trilha da linha, mais devagar perto das pontas.
 -- Mão dupla: quem vai anda de um lado da linha e quem volta, do outro, para os trens se cruzarem
 -- sem um sumir embaixo do outro. Os vagões seguem a locomotiva pela curva.
+-- Relógio dos trens. No Studio, o atributo VelocidadeTrens no Workspace deixa os trens em câmera
+-- lenta (0.5) ou parados (0) para gravar vídeo: a captura do Studio é de ~15 quadros por segundo,
+-- então grava-se devagar e acelera-se na edição. Fora do Studio é sempre o relógio normal.
+local relogioTrens = os.clock()
+local ultimoQuadro = os.clock()
+local NO_STUDIO = RunService:IsStudio()
+local function agoraTrens(): number
+	local real = os.clock()
+	local dt = real - ultimoQuadro
+	ultimoQuadro = real
+	local v = if NO_STUDIO then (tonumber(workspace:GetAttribute("VelocidadeTrens")) or 1) else 1
+	relogioTrens += dt * v
+	return relogioTrens
+end
+
 function MapaView._moverTrens(self: MapaView)
 	if not self.mostrarTrens or #self.trens == 0 then
 		return
@@ -1264,7 +1279,7 @@ function MapaView._moverTrens(self: MapaView)
 	local altura, loco, vagao, folga = medidasTrem(z)
 	local lado = altura * 0.45
 	local tamanhoEmoji = math.clamp(altura * 1.7, 10, 17)
-	local agora = os.clock()
+	local agora = agoraTrens()
 	for _, t in self.trens do
 		local tr = t.trilha
 		local u = (agora / tr.duracao + t.fase) % 2
