@@ -16,6 +16,81 @@ local HORAS = tonumber(ARGS[2]) or 60
 local ESTILO = ARGS[3] or "ativo" -- "ativo": decide a cada 10 s; "casual": a cada 5 min
 
 local dados = MAPAS[MAPA]
+
+-- Ajustes de teste: argumentos CHAVE=valor depois dos três primeiros.
+--   Constantes da Economia (PAYBACK_SEGUNDOS=40), custo de era (custo_eletrico=9000000),
+--   linhas de mentira por era (extras_diesel=4, trechos=3, degrau_diesel=8, km=150)
+local cfg = {}
+for i = 4, #ARGS do
+	local k, v = string.match(ARGS[i], "^([%w_]+)=(.+)$")
+	if k then
+		cfg[k] = tonumber(v) or v
+	end
+end
+for k, v in cfg do
+	if type((Economia :: any)[k]) == "number" then
+		(Economia :: any)[k] = v
+	end
+end
+for _, era in Economia.ERAS do
+	if cfg["custo_" .. era.id] then
+		era.custo = cfg["custo_" .. era.id]
+	end
+end
+local fe = cfg["fatorEra_" .. MAPA]
+if fe then
+	for _, era in Economia.ERAS do
+		era.custo *= fe
+	end
+end
+for _, p in dados.projetos or {} do
+	p.segundos = math.round(p.segundos * (cfg.fatorEstudo or 1))
+	if cfg.estudoCedo and p.requer and p.requer.era then
+		-- pesquisa abre uma era antes
+		local ordem = { diesel = "vapor", eletrico = "diesel", alta = "eletrico" }
+		p.requer.era = if ordem[p.requer.era] == "vapor" then nil else ordem[p.requer.era]
+	end
+end
+if cfg.metas then
+	-- metas=9/13/16 (linhas completas pedidas para diesel/elétrica/alta)
+	local a, b, c = string.match(cfg.metas, "(%d+)/(%d+)/(%d+)")
+	dados.metasEra = { diesel = tonumber(a), eletrico = tonumber(b), alta = tonumber(c) }
+end
+
+-- linhas de mentira entre as cidades maiores do mapa, só abertas na era delas
+local grandes = {}
+for id, est in dados.estacoes do
+	if est.porte >= 3 then
+		table.insert(grandes, id)
+	end
+end
+table.sort(grandes)
+local maxDegrau = 0
+for _, l in dados.linhas do
+	if not l.projeto then
+		maxDegrau = math.max(maxDegrau, l.degrau or 0)
+	end
+end
+local n = 0
+for k, eraId in { "diesel", "eletrico", "alta" } do
+	local qtd = cfg["extras_" .. eraId] or 0
+	local degrau = cfg["degrau_" .. eraId] or (maxDegrau + (cfg["dd_" .. eraId] or k))
+	for i = 1, qtd do
+		local linha = { id = `x_{eraId}_{i}`, nome = `Extra {eraId} {i}`, degrau = degrau, era = eraId, trechos = {} }
+		for j = 1, (cfg.trechos or 3) do
+			n += 1
+			local a = grandes[(n * 7) % #grandes + 1]
+			local b = grandes[(n * 13 + 5) % #grandes + 1]
+			if a == b then
+				b = grandes[(n * 13 + 6) % #grandes + 1]
+			end
+			local km = cfg.km or 150
+			table.insert(linha.trechos, { id = `{linha.id}_{j}`, de = a, para = b, km = km, degrau = degrau,
+				custo = math.round(6 * 2.4 ^ degrau * km * 1.2) })
+		end
+		table.insert(dados.linhas, linha)
+	end
+end
 local e: any = Economia.estadoNovo()
 e.tutorial = true
 local DT = 5
@@ -88,8 +163,11 @@ local function estacoes()
 	end
 end
 
+local t = 0
+local marcos = {}
 local function projetos()
-	if Economia.pesquisaAtual(e) then
+	local atual, falta = Economia.pesquisaAtual(e)
+	if atual then
 		return
 	end
 	local melhor = nil
@@ -101,6 +179,7 @@ local function projetos()
 	if melhor then
 		e.dinheiro -= melhor.custo
 		e.projetos[melhor.id] = relogio + Economia.duracaoProjeto(e, melhor)
+		table.insert(marcos, `{string.format("%5.1fh", t / 3600)}  estudo {melhor.id} ({math.round(Economia.duracaoProjeto(e, melhor) / 3600 * 10) / 10} h, custo {melhor.custo})`)
 		e.xp += XP.projeto
 	end
 end
@@ -147,10 +226,10 @@ local function h(t: number): string
 	return string.format("%5.1fh", t / 3600)
 end
 
-local t = 0
+t = 0
 local proximaDecisao = 0
 local proximoRelatorio = 0
-local marcos = {}
+local porHora = {}
 local fim = HORAS * 3600
 while t < fim do
 	if t >= proximaDecisao then
@@ -175,16 +254,25 @@ while t < fim do
 	relogio += DT
 	if t >= proximoRelatorio then
 		proximoRelatorio = t + 3600
-		print(string.format("%s  era=%-8s linhas=%2d/%2d trechos=%3d/%3d nivel=%2d lucro/s=%12.0f caixa=%14.0f",
+		table.insert(porHora, construidos())
+		if cfg.verboso then print(string.format("%s  era=%-8s linhas=%2d/%2d trechos=%3d/%3d nivel=%2d lucro/s=%12.0f caixa=%14.0f",
 			h(t), e.era, Economia.linhasCompletas(e, dados), #dados.linhas, construidos(), totalTrechos,
-			(Economia.nivel(e)), b.lucro, e.dinheiro))
+			(Economia.nivel(e)), b.lucro, e.dinheiro)) end
 	end
 	if construidos() >= totalTrechos and Economia.indiceEra(e) >= #Economia.ERAS then
 		table.insert(marcos, `{h(t)}  MAPA COMPLETO`)
 		break
 	end
 end
-print("--- marcos")
+local pct, novos = {}, {}
+for i, c in porHora do
+	table.insert(pct, tostring(math.round(c / totalTrechos * 100)))
+	if i > 1 then
+		table.insert(novos, tostring(c - porHora[i - 1]))
+	end
+end
+print(`{MAPA} | % por hora: {table.concat(pct, " ")}`)
+print(`{MAPA} | trechos novos por hora: {table.concat(novos, " ")}`)
 for _, m in marcos do
-	print(m)
+	print(`{MAPA} | {m}`)
 end

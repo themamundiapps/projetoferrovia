@@ -449,15 +449,35 @@ function Economia.faltaParaLiberar(estado: EstadoMapa, dados: any, indiceLinha: 
 	end
 	for _, outra in dados.linhas do
 		-- linha opcional (bônus) não segura a liberação das outras
-		if not outra.projeto and not outra.opcional and outra.degrau == linha.degrau - 1 and not Economia.linhaCompleta(estado, outra) then
+		if not outra.projeto and not outra.opcional and not outra.era and outra.degrau == linha.degrau - 1 and not Economia.linhaCompleta(estado, outra) then
 			table.insert(falta, outra.nome)
 		end
 	end
 	return falta
 end
 
+-- Índice (1 = Vapor) da era pedida por uma linha "da era" (linha.era), ou 0 se não pede nenhuma.
+function Economia.eraDaLinha(linha: any): number
+	if not linha or not linha.era then
+		return 0
+	end
+	for i, era in Economia.ERAS do
+		if era.id == linha.era then
+			return i
+		end
+	end
+	return 0
+end
+
 function Economia.linhaLiberada(estado: EstadoMapa, dados: any, indiceLinha: number): boolean
 	local linha = dados.linhas[indiceLinha]
+	-- linhas de uma era (ferrovias construídas de verdade naquela época) só abrem quando a companhia chega nela
+	if linha and linha.era and Economia.indiceEra(estado) < Economia.eraDaLinha(linha) then
+		return false
+	end
+	if linha and linha.era and not linha.projeto then
+		return true
+	end
 	if linha and linha.projeto then
 		return Economia.projetoConcluido(estado, linha.projeto)
 	end
