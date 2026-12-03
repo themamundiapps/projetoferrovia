@@ -230,6 +230,8 @@ t = 0
 local proximaDecisao = 0
 local proximoRelatorio = 0
 local porHora = {}
+local MINUTOS = { [120] = true, [300] = true, [600] = true, [900] = true, [1200] = true, [1800] = true, [2700] = true, [3600] = true }
+local inicio = {}
 local fim = HORAS * 3600
 while t < fim do
 	if t >= proximaDecisao then
@@ -252,6 +254,9 @@ while t < fim do
 	e.dinheiro = math.max(0, e.dinheiro + b.lucro * DT)
 	t += DT
 	relogio += DT
+	if MINUTOS[t] then
+		table.insert(inicio, `{t // 60}min:{construidos()}t/{Economia.linhasCompletas(e, dados)}L/n{(Economia.nivel(e))}`)
+	end
 	if t >= proximoRelatorio then
 		proximoRelatorio = t + 3600
 		table.insert(porHora, construidos())
@@ -271,6 +276,7 @@ for i, c in porHora do
 		table.insert(novos, tostring(c - porHora[i - 1]))
 	end
 end
+print(`{MAPA} | começo: {table.concat(inicio, "  ")}`)
 print(`{MAPA} | % por hora: {table.concat(pct, " ")}`)
 print(`{MAPA} | trechos novos por hora: {table.concat(novos, " ")}`)
 for _, m in marcos do
