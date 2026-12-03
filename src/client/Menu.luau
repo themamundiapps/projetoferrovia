@@ -634,6 +634,9 @@ function Menu._abaLinhas(self: Menu)
 		local info
 		if not liberada and linha.projeto then
 			info = L(`{Emojis.gabinete} Estude no Gabinete para liberar`, `{Emojis.gabinete} Study it in the Cabinet to unlock`)
+		elseif not liberada and Economia.eraQueFalta(estado, linha) then
+			local era = Economia.eraQueFalta(estado, linha)
+			info = L(`{Emojis.cadeado} Abre na {era.nome.pt}`, `{Emojis.cadeado} Opens in the {era.nome.en}`)
 		elseif not liberada then
 			info = L(`{Emojis.cadeado} Complete antes: {table.concat(Economia.faltaParaLiberar(estado, dados, i), ", ")}`, `{Emojis.cadeado} Finish first: {table.concat(Economia.faltaParaLiberar(estado, dados, i), ", ")}`)
 		else

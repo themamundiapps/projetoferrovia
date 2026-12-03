@@ -8,8 +8,8 @@ return {
 	simbolo = "R$",
 	metasEra = {
 		diesel = 9,
-		eletrico = 13,
-		alta = 16,
+		eletrico = 16,
+		alta = 22,
 	},
 	terrenos = {
 		planalto = { nome = "Planalto", nomes = { pt = "Planalto", en = "Plateau" }, custo = 1 },
@@ -102,6 +102,17 @@ return {
 		maceio = { nome = "Maceió", nomeEn = nil, pos = Vector2.new(1899.0, 762.0), lon = -35.73, lat = -9.67, porte = 3, produz = nil, porto = true, paisagem = nil, estado = "Alagoas", estadoEn = "Alagoas", regiao = "ne", historia = { pt = "Capital de Alagoas, entre o mar e a lagoa Mundaú; cresceu com o porto do açúcar.", en = "Capital of Alagoas, between the sea and the Mundaú lagoon; it grew with its sugar port." } },
 		natal = { nome = "Natal", nomeEn = nil, pos = Vector2.new(1923.4, 578.5), lon = -35.21, lat = -5.79, porte = 3, produz = nil, porto = true, paisagem = nil, estado = "Rio Grande do Norte", estadoEn = "Rio Grande do Norte", regiao = "ne", historia = { pt = "A \"esquina do continente\": na Segunda Guerra, sua base aérea foi a ponte dos Aliados para a África.", en = "The \"corner of the continent\": in the Second World War its air base was the Allies' bridge to Africa." } },
 		fortaleza = { nome = "Fortaleza", nomeEn = nil, pos = Vector2.new(1767.3, 481.1), lon = -38.54, lat = -3.72, porte = 4, produz = nil, porto = true, paisagem = nil, estado = "Ceará", estadoEn = "Ceará", regiao = "ne", historia = { pt = "Capital do Ceará, cresceu em volta do forte holandês e do porto, à beira do Atlântico.", en = "Capital of Ceará, it grew around the Dutch fort and the port on the Atlantic." } },
+		montes_claros = { nome = "Montes Claros", nomeEn = nil, pos = Vector2.new(1518.1, 1102.0), lon = -43.86, lat = -16.73, porte = 3, produz = "gado", porto = false, paisagem = nil, estado = "Minas Gerais", estadoEn = "Minas Gerais", regiao = "se", historia = { pt = "Capital do Norte de Minas; o trem chegou em 1926 e abriu o caminho para a Bahia.", en = "Capital of northern Minas; the train arrived in 1926 and opened the way to Bahia." } },
+		araguari = { nome = "Araguari", nomeEn = nil, pos = Vector2.new(1315.2, 1196.5), lon = -48.19, lat = -18.65, porte = 2, produz = "cafe", porto = false, paisagem = "cerrado", estado = "Minas Gerais", estadoEn = "Minas Gerais", regiao = "se", historia = { pt = "Ponta dos trilhos da Mogiana no Triângulo e ponto de partida da Estrada de Ferro Goiás.", en = "End of the Mogiana line in the Triângulo and starting point of the Goiás Railway." } },
+		anapolis = { nome = "Anápolis", nomeEn = nil, pos = Vector2.new(1279.6, 1082.5), lon = -48.95, lat = -16.33, porte = 3, produz = "graos", porto = false, paisagem = nil, estado = "Goiás", estadoEn = "Goiás", regiao = "co", historia = { pt = "Cresceu como ponta dos trilhos da E.F. Goiás em 1935; hoje é o fim da Norte–Sul.", en = "It grew as the end of the Goiás Railway in 1935; today it is the end of the North–South line." } },
+		goiania = { nome = "Goiânia", nomeEn = nil, pos = Vector2.new(1265.5, 1099.6), lon = -49.25, lat = -16.68, porte = 4, produz = nil, porto = false, paisagem = nil, estado = "Goiás", estadoEn = "Goiás", regiao = "co", historia = { pt = "Capital planejada em art déco, fundada em 1933; o trem chegou em 1950.", en = "An art deco planned capital founded in 1933; the train arrived in 1950." } },
+		carajas = { nome = "Carajás", nomeEn = nil, pos = Vector2.new(1226.6, 591.2), lon = -50.08, lat = -6.06, porte = 2, produz = "minerio", porto = false, paisagem = "amazonia", estado = "Pará", estadoEn = "Pará", regiao = "n", historia = { pt = "A maior mina de ferro a céu aberto do mundo, no meio da floresta.", en = "The largest open-pit iron mine in the world, in the middle of the forest." } },
+		sao_luis = { nome = "São Luís", nomeEn = nil, pos = Vector2.new(1497.4, 425.3), lon = -44.3, lat = -2.53, porte = 4, produz = nil, porto = true, paisagem = nil, estado = "Maranhão", estadoEn = "Maranhão", regiao = "ne", historia = { pt = "Capital de azulejos portugueses; o porto da Ponta da Madeira embarca o minério de Carajás.", en = "A capital of Portuguese tiles; the Ponta da Madeira port ships the Carajás ore." } },
+		acailandia = { nome = "Açailândia", nomeEn = nil, pos = Vector2.new(1347.5, 538.9), lon = -47.5, lat = -4.95, porte = 2, produz = "madeira", porto = false, paisagem = "amazonia", estado = "Maranhão", estadoEn = "Maranhão", regiao = "ne", historia = { pt = "Onde a Norte–Sul encontra a Estrada de Ferro Carajás.", en = "Where the North–South line meets the Carajás Railway." } },
+		palmas = { nome = "Palmas", nomeEn = nil, pos = Vector2.new(1308.6, 786.2), lon = -48.33, lat = -10.18, porte = 3, produz = "graos", porto = false, paisagem = nil, estado = "Tocantins", estadoEn = "Tocantins", regiao = "n", historia = { pt = "A capital mais jovem do Brasil, fundada em 1989 às margens do Tocantins.", en = "Brazil's youngest state capital, founded in 1989 on the banks of the Tocantins." } },
+		guarapuava = { nome = "Guarapuava", nomeEn = nil, pos = Vector2.new(1161.9, 1537.4), lon = -51.46, lat = -25.39, porte = 2, produz = "madeira", porto = false, paisagem = "sul", estado = "Paraná", estadoEn = "Paraná", regiao = "s", historia = { pt = "Nos campos do centro do Paraná, ponto de partida da Ferroeste.", en = "In the fields of central Paraná, the starting point of the Ferroeste." } },
+		cascavel = { nome = "Cascavel", nomeEn = nil, pos = Vector2.new(1068.2, 1514.6), lon = -53.46, lat = -24.95, porte = 3, produz = "graos", porto = false, paisagem = nil, estado = "Paraná", estadoEn = "Paraná", regiao = "s", historia = { pt = "Capital do agronegócio do oeste do Paraná; a Ferroeste chegou em 1996.", en = "Agribusiness capital of western Paraná; the Ferroeste arrived in 1996." } },
+		rondonopolis = { nome = "Rondonópolis", nomeEn = nil, pos = Vector2.new(1012.9, 1089.3), lon = -54.64, lat = -16.47, porte = 3, produz = "graos", porto = false, paisagem = nil, estado = "Mato Grosso", estadoEn = "Mato Grosso", regiao = "co", historia = { pt = "Maior terminal ferroviário de grãos da América Latina, ponta da Ferronorte.", en = "Latin America's largest rail grain terminal, at the end of the Ferronorte." } },
 	},
 	foco = { min = Vector2.new(1274.4, 1206.3), max = Vector2.new(1683.0, 1463.6) },
 	regioes = {
@@ -221,7 +232,66 @@ return {
 			},
 		},
 		{
-			id = "ef118", nome = "EF-118 Vitória–Rio", nomeEn = nil, ano = 2026, cor = 7, ordem = 13, degrau = 5, projeto = "ef118", nota = nil,
+			id = "mairinque_santos", nome = "Mairinque–Santos", nomeEn = "Mairinque–Santos", ano = 1938, cor = 5, ordem = 13, degrau = 6, projeto = nil, era = "diesel", nota = { pt = "A Sorocabana desceu a serra com a sua própria linha até o porto, para não depender da Santos–Jundiaí.", en = "The Sorocabana built its own line down the escarpment to the port, so as not to depend on the Santos–Jundiaí." },
+			trechos = {
+				{ id = "mairinque_santos_1", de = "sorocaba", para = "santos", ano = 1938, km = 157, terreno = "serra", custo = 432046, degrau = 6 },
+			},
+		},
+		{
+			id = "ligacao_bahia", nome = "Ligação Minas–Bahia", nomeEn = "Minas–Bahia Link", ano = 1950, cor = 3, ordem = 14, degrau = 6, projeto = nil, era = "diesel", nota = { pt = "Em 1950, a Central do Brasil e a Leste Brasileiro se encontraram: dava para ir de trem do Rio a Salvador.", en = "In 1950 the Central do Brasil and the Leste Brasileiro met: you could go by train from Rio to Salvador." },
+			trechos = {
+				{ id = "ligacao_bahia_1", de = "bh", para = "montes_claros", ano = 1926, km = 444, terreno = "planalto", custo = 509098, degrau = 6 },
+				{ id = "ligacao_bahia_2", de = "montes_claros", para = "salvador", ano = 1950, km = 890, terreno = "planalto", custo = 1020490, degrau = 6 },
+			},
+		},
+		{
+			id = "ef_goias", nome = "E.F. Goiás", nomeEn = "Goiás Railway", ano = 1950, cor = 6, ordem = 15, degrau = 6, projeto = nil, era = "diesel", nota = { pt = "Levou os trilhos do Triângulo Mineiro ao coração de Goiás, até a nova capital.", en = "It carried the rails from the Triângulo Mineiro to the heart of Goiás, to the new capital." },
+			trechos = {
+				{ id = "ef_goias_1", de = "araguari", para = "anapolis", ano = 1935, km = 338, terreno = "planalto", custo = 387557, degrau = 6 },
+				{ id = "ef_goias_2", de = "anapolis", para = "goiania", ano = 1950, km = 63, terreno = "planalto", custo = 72237, degrau = 6 },
+			},
+		},
+		{
+			id = "carajas", nome = "E.F. Carajás", nomeEn = "Carajás Railway", ano = 1985, cor = 1, ordem = 16, degrau = 7, projeto = nil, era = "eletrico", nota = { pt = "Trens de mais de 3 km levam o minério da floresta ao mar; também tem trem de passageiros.", en = "Trains over 3 km long carry ore from the forest to the sea; there is also a passenger train." },
+			trechos = {
+				{ id = "carajas_1", de = "carajas", para = "acailandia", ano = 1985, km = 389, terreno = "floresta", custo = 1926868, degrau = 7 },
+				{ id = "carajas_2", de = "acailandia", para = "sao_luis", ano = 1985, km = 557, terreno = "baixada", custo = 1686079, degrau = 7 },
+			},
+		},
+		{
+			id = "ferrovia_aco", nome = "Ferrovia do Aço", nomeEn = "Steel Railway", ano = 1989, cor = 8, ordem = 17, degrau = 7, projeto = nil, era = "eletrico", nota = { pt = "Planejada para trens elétricos de minério; levou 15 anos para ficar pronta.", en = "Planned for electric ore trains, it took 15 years to finish." },
+			trechos = {
+				{ id = "ferrovia_aco_1", de = "bh", para = "barra_pirai", ano = 1989, km = 355, terreno = "serra_leve", custo = 1563069, degrau = 7 },
+			},
+		},
+		{
+			id = "ferroeste", nome = "Ferroeste", nomeEn = "Ferroeste", ano = 1996, cor = 4, ordem = 18, degrau = 7, projeto = nil, era = "eletrico", nota = { pt = "A ferrovia do governo do Paraná para levar a soja do oeste até Paranaguá.", en = "The Paraná state railway to carry soy from the west to Paranaguá." },
+			trechos = {
+				{ id = "ferroeste_1", de = "ponta_grossa", para = "guarapuava", ano = 1996, km = 169, terreno = "planalto", custo = 465068, degrau = 7 },
+				{ id = "ferroeste_2", de = "guarapuava", para = "cascavel", ano = 1996, km = 259, terreno = "planalto", custo = 712738, degrau = 7 },
+			},
+		},
+		{
+			id = "ferronorte", nome = "Ferronorte", nomeEn = "Ferronorte", ano = 2013, cor = 7, ordem = 19, degrau = 10, projeto = nil, era = "alta", nota = { pt = "Atravessou o Mato Grosso do Sul até Rondonópolis, para a soja do Mato Grosso chegar a Santos.", en = "It crossed Mato Grosso do Sul to Rondonópolis, so Mato Grosso's soy could reach Santos." },
+			trechos = {
+				{ id = "ferronorte_1", de = "tres_lagoas", para = "rondonopolis", ano = 2013, km = 714, terreno = "planalto", custo = 27162008, degrau = 10 },
+			},
+		},
+		{
+			id = "norte_sul", nome = "Ferrovia Norte–Sul", nomeEn = "North–South Railway", ano = 2023, cor = 2, ordem = 20, degrau = 10, projeto = nil, era = "alta", nota = { pt = "A espinha dorsal do Brasil: começou em 1987 e só ficou completa até Goiás em 2023.", en = "Brazil's backbone: started in 1987 and only completed to Goiás in 2023." },
+			trechos = {
+				{ id = "norte_sul_1", de = "acailandia", para = "palmas", ano = 2007, km = 736, terreno = "planalto", custo = 27998933, degrau = 10 },
+				{ id = "norte_sul_2", de = "palmas", para = "anapolis", ano = 2014, km = 859, terreno = "planalto", custo = 32678103, degrau = 10 },
+			},
+		},
+		{
+			id = "trem_intercidades", nome = "Trem Intercidades", nomeEn = "Intercity Train", ano = 2031, cor = 6, ordem = 21, degrau = 10, projeto = nil, era = "alta", nota = { pt = "São Paulo–Campinas em 64 minutos, a 140 km/h. Em obras: no jogo, você entrega antes.", en = "São Paulo–Campinas in 64 minutes at 140 km/h. Under construction: in the game, you finish it first." },
+			trechos = {
+				{ id = "trem_intercidades_1", de = "sao_paulo", para = "campinas", ano = 2031, km = 102, terreno = "vale", custo = 4656344, degrau = 10 },
+			},
+		},
+		{
+			id = "ef118", nome = "EF-118 Vitória–Rio", nomeEn = nil, ano = 2026, cor = 7, ordem = 22, degrau = 5, projeto = "ef118", nota = nil,
 			trechos = {
 				{ id = "ef118_1", de = "vitoria", para = "anchieta", ano = 2026, km = 78, terreno = "baixada", custo = 40992, degrau = 5 },
 				{ id = "ef118_2", de = "anchieta", para = "porto_acu", ano = 2026, km = 149, terreno = "baixada", custo = 78304, degrau = 5, via = { Vector2.new(1659.1, 1311.0), Vector2.new(1649.7, 1323.6), Vector2.new(1642.7, 1336.1) } },
@@ -230,7 +300,7 @@ return {
 			},
 		},
 		{
-			id = "transnordestina", nome = "Transnordestina", nomeEn = nil, ano = 2006, cor = 4, ordem = 14, degrau = 6, projeto = "transnordestina", nota = nil,
+			id = "transnordestina", nome = "Transnordestina", nomeEn = nil, ano = 2006, cor = 4, ordem = 23, degrau = 6, projeto = "transnordestina", nota = nil,
 			trechos = {
 				{ id = "transnordestina_1", de = "eliseu_martins", para = "salgueiro", ano = 2006, km = 626, terreno = "planalto", custo = 717783, degrau = 6 },
 				{ id = "transnordestina_2", de = "salgueiro", para = "quixada", ano = 2006, km = 431, terreno = "planalto", custo = 494192, degrau = 6 },
@@ -238,14 +308,14 @@ return {
 			},
 		},
 		{
-			id = "ramal_suape", nome = "Ramal Salgueiro–Suape", nomeEn = nil, ano = 2006, cor = 6, ordem = 15, degrau = 6, projeto = "ramal_suape", nota = nil,
+			id = "ramal_suape", nome = "Ramal Salgueiro–Suape", nomeEn = nil, ano = 2006, cor = 6, ordem = 24, degrau = 6, projeto = "ramal_suape", nota = nil,
 			trechos = {
 				{ id = "ramal_suape_1", de = "salgueiro", para = "arcoverde", ano = 2006, km = 289, terreno = "planalto", custo = 331373, degrau = 6 },
 				{ id = "ramal_suape_2", de = "arcoverde", para = "suape", ano = 2006, km = 292, terreno = "serra_leve", custo = 535700, degrau = 6, via = { Vector2.new(1905.1, 707.4), Vector2.new(1926.2, 705.0) } },
 			},
 		},
 		{
-			id = "ferrograo", nome = "Ferrogrão (EF-170)", nomeEn = nil, ano = 2017, cor = 3, ordem = 16, degrau = 6, projeto = "ferrograo", nota = nil,
+			id = "ferrograo", nome = "Ferrogrão (EF-170)", nomeEn = nil, ano = 2017, cor = 3, ordem = 25, degrau = 6, projeto = "ferrograo", nota = nil,
 			trechos = {
 				{ id = "ferrograo_1", de = "sinop", para = "matupa", ano = 2017, km = 246, terreno = "planalto", custo = 282068, degrau = 6 },
 				{ id = "ferrograo_2", de = "matupa", para = "novo_progresso", ano = 2017, km = 439, terreno = "vale", custo = 604038, degrau = 6 },
@@ -253,7 +323,7 @@ return {
 			},
 		},
 		{
-			id = "fico", nome = "Transcontinental (FICO)", nomeEn = nil, ano = 2008, cor = 5, ordem = 17, degrau = 7, projeto = "fico", nota = nil,
+			id = "fico", nome = "Transcontinental (FICO)", nomeEn = nil, ano = 2008, cor = 5, ordem = 26, degrau = 7, projeto = "fico", nota = nil,
 			trechos = {
 				{ id = "fico_1", de = "campinorte", para = "agua_boa", ano = 2008, km = 407, terreno = "planalto", custo = 1120016, degrau = 7 },
 				{ id = "fico_2", de = "agua_boa", para = "lucas_rv", ano = 2008, km = 531, terreno = "planalto", custo = 1461250, degrau = 7 },
@@ -262,7 +332,7 @@ return {
 			},
 		},
 		{
-			id = "tav", nome = "Trem-bala Rio–SP–Campinas", nomeEn = nil, ano = 2007, cor = 8, ordem = 18, degrau = 8, projeto = "tav", nota = nil,
+			id = "tav", nome = "Trem-bala Rio–SP–Campinas", nomeEn = nil, ano = 2007, cor = 8, ordem = 27, degrau = 8, projeto = "tav", nota = nil,
 			trechos = {
 				{ id = "tav_1", de = "campinas", para = "sao_paulo", ano = 2007, km = 102, terreno = "planalto", custo = 673661, degrau = 8 },
 				{ id = "tav_2", de = "sao_paulo", para = "sao_jose_campos", ano = 2007, km = 107, terreno = "vale", custo = 848020, degrau = 8 },
@@ -271,7 +341,7 @@ return {
 			},
 		},
 		{
-			id = "litoranea_sul", nome = "Litorânea do Sul", nomeEn = nil, ano = 1950, cor = 8, ordem = 19, degrau = 5, projeto = "litoranea_sul", nota = nil,
+			id = "litoranea_sul", nome = "Litorânea do Sul", nomeEn = nil, ano = 1950, cor = 8, ordem = 28, degrau = 5, projeto = "litoranea_sul", nota = nil,
 			trechos = {
 				{ id = "litoranea_sul_1", de = "santos", para = "paranagua", ano = 1950, km = 387, terreno = "baixada", custo = 203381, degrau = 5, via = { Vector2.new(1380.3, 1473.4), Vector2.new(1331.6, 1490.9), Vector2.new(1314.7, 1512.0), Vector2.new(1295.0, 1536.9) } },
 				{ id = "litoranea_sul_2", de = "paranagua", para = "joinville", ano = 1950, km = 116, terreno = "serra_leve", custo = 88672, degrau = 5 },
@@ -279,7 +349,7 @@ return {
 			},
 		},
 		{
-			id = "planalto", nome = "Ferrovia do Planalto", nomeEn = nil, ano = 1975, cor = 1, ordem = 20, degrau = 5, projeto = "planalto", nota = nil,
+			id = "planalto", nome = "Ferrovia do Planalto", nomeEn = nil, ano = 1975, cor = 1, ordem = 29, degrau = 5, projeto = "planalto", nota = nil,
 			trechos = {
 				{ id = "planalto_1", de = "bh", para = "paracatu", ano = 1975, km = 539, terreno = "planalto", custo = 257511, degrau = 5 },
 				{ id = "planalto_2", de = "paracatu", para = "brasilia", ano = 1975, km = 239, terreno = "planalto", custo = 114184, degrau = 5 },
@@ -287,7 +357,7 @@ return {
 			},
 		},
 		{
-			id = "litoranea_ne", nome = "Litorânea do Nordeste", nomeEn = nil, ano = 1985, cor = 3, ordem = 21, degrau = 6, projeto = "litoranea_ne", nota = nil,
+			id = "litoranea_ne", nome = "Litorânea do Nordeste", nomeEn = nil, ano = 1985, cor = 3, ordem = 30, degrau = 6, projeto = "litoranea_ne", nota = nil,
 			trechos = {
 				{ id = "litoranea_ne_1", de = "salvador", para = "aracaju", ano = 1985, km = 356, terreno = "baixada", custo = 449016, degrau = 6, via = { Vector2.new(1776.3, 887.5) } },
 				{ id = "litoranea_ne_2", de = "aracaju", para = "maceio", ano = 1985, km = 252, terreno = "baixada", custo = 317842, degrau = 6 },
@@ -297,7 +367,7 @@ return {
 			},
 		},
 		{
-			id = "amazonia", nome = "Ferrovia da Amazônia", nomeEn = nil, ano = 1990, cor = 5, ordem = 22, degrau = 6, projeto = "amazonia", nota = nil,
+			id = "amazonia", nome = "Ferrovia da Amazônia", nomeEn = nil, ano = 1990, cor = 5, ordem = 31, degrau = 6, projeto = "amazonia", nota = nil,
 			trechos = {
 				{ id = "amazonia_1", de = "belem", para = "altamira", ano = 1990, km = 673, terreno = "floresta", custo = 1389013, degrau = 6, via = { Vector2.new(1291.3, 428.6), Vector2.new(1230.4, 461.4) } },
 				{ id = "amazonia_2", de = "altamira", para = "santarem", ano = 1990, km = 363, terreno = "floresta", custo = 749200, degrau = 6 },
@@ -305,7 +375,7 @@ return {
 			},
 		},
 		{
-			id = "tav_sul", nome = "Trem-bala do Sul", nomeEn = nil, ano = 2025, cor = 6, ordem = 23, degrau = 8, projeto = "tav_sul", nota = nil,
+			id = "tav_sul", nome = "Trem-bala do Sul", nomeEn = nil, ano = 2025, cor = 6, ordem = 32, degrau = 8, projeto = "tav_sul", nota = nil,
 			trechos = {
 				{ id = "tav_sul_1", de = "sao_paulo", para = "curitiba", ano = 2025, km = 425, terreno = "serra", custo = 6736609, degrau = 8 },
 				{ id = "tav_sul_2", de = "curitiba", para = "florianopolis", ano = 2025, km = 319, terreno = "serra_leve", custo = 3370946, degrau = 8, via = { Vector2.new(1279.6, 1616.2), Vector2.new(1288.9, 1642.5) } },
@@ -314,17 +384,17 @@ return {
 		},
 	},
 	projetos = {
-		{ id = "ef118", nome = "EF-118 Vitória–Rio", nomeEn = nil, emoji = "conectar", linha = "ef118", custo = 150000, segundos = 1200, ficticio = false, descricao = { pt = "Ligação planejada entre o Espírito Santo e o Rio passando pelo Porto do Açu. Formaria o Anel Ferroviário do Sudeste e ainda está em fase de concessão.", en = "A planned link between Espírito Santo and Rio through Porto do Açu. It would close the Southeast Rail Ring and is still being tendered." }, requer = { linhasCompletas = 6, era = nil, projeto = nil } },
-		{ id = "transnordestina", nome = "Transnordestina", nomeEn = nil, emoji = "carga_graos", linha = "transnordestina", custo = 400000, segundos = 2400, ficticio = false, descricao = { pt = "Obras iniciadas em 2006 para levar os grãos do sul do Piauí ao porto de Pecém. Décadas depois, segue incompleta.", en = "Work began in 2006 to carry grain from southern Piauí to the port of Pecém. Decades later, it is still unfinished." }, requer = { linhasCompletas = nil, era = "diesel", projeto = nil } },
-		{ id = "ramal_suape", nome = "Ramal Salgueiro–Suape", nomeEn = nil, emoji = "carga_mercadorias", linha = "ramal_suape", custo = 300000, segundos = 1920, ficticio = false, descricao = { pt = "O segundo ramal da Transnordestina, até o porto de Suape (PE). As obras pararam por volta de 2016 e nunca foram retomadas de verdade.", en = "The Transnordestina's second branch, to the port of Suape (PE). Work stopped around 2016 and never really resumed." }, requer = { linhasCompletas = nil, era = nil, projeto = "transnordestina" } },
-		{ id = "ferrograo", nome = "Ferrogrão (EF-170)", nomeEn = nil, emoji = "carga_graos", linha = "ferrograo", custo = 800000, segundos = 3600, ficticio = false, descricao = { pt = "Cerca de 933 km previstos entre Sinop (MT) e o porto de Miritituba (PA), no Tapajós, para escoar grãos. Nunca saiu do papel.", en = "About 933 km planned between Sinop (MT) and the port of Miritituba (PA), on the Tapajós, to carry grain. It never left the drawing board." }, requer = { linhasCompletas = nil, era = "eletrico", projeto = nil } },
-		{ id = "fico", nome = "Transcontinental (FICO)", nomeEn = nil, emoji = "mapa_mundo", linha = "fico", custo = 1500000, segundos = 4800, ficticio = false, descricao = { pt = "Trecho da Transcontinental (EF-354), sonho de ligar o Atlântico ao Pacífico cruzando o Centro-Oeste até Rondônia.", en = "A stretch of the Transcontinental (EF-354), the dream of linking the Atlantic to the Pacific across the Center-West to Rondônia." }, requer = { linhasCompletas = nil, era = nil, projeto = "ferrograo" } },
-		{ id = "tav", nome = "Trem-bala Rio–SP–Campinas", nomeEn = nil, emoji = "era_alta", linha = "tav", custo = 5000000, segundos = 7200, ficticio = false, descricao = { pt = "Anunciado em 2007, teve leilões sem interessados e nunca saiu do papel. Aqui, ele finalmente sai.", en = "Announced in 2007, its auctions drew no bidders and it never left the drawing board. Here, it finally gets built." }, requer = { linhasCompletas = nil, era = "alta", projeto = "ef118" } },
-		{ id = "litoranea_sul", nome = "Litorânea do Sul", nomeEn = nil, emoji = "terreno_ponte", linha = "litoranea_sul", custo = 800000, segundos = 4800, ficticio = true, descricao = { pt = "E se o litoral do Sul tivesse trem? Uma linha costeira de Santos a Florianópolis, pelos portos de Paranaguá e Joinville.", en = "What if the southern coast had a railway? A coastal line from Santos to Florianópolis, through the ports of Paranaguá and Joinville." }, requer = { linhasCompletas = 13, era = "diesel", projeto = nil } },
-		{ id = "planalto", nome = "Ferrovia do Planalto", nomeEn = nil, emoji = "estacoes", linha = "planalto", custo = 2500000, segundos = 6000, ficticio = true, descricao = { pt = "E se Brasília tivesse nascido com ferrovia? A nova capital ligada a Belo Horizonte e ao norte de Goiás pelos trilhos.", en = "What if Brasília had been born with a railway? The new capital linked by rail to Belo Horizonte and northern Goiás." }, requer = { linhasCompletas = nil, era = "eletrico", projeto = nil } },
-		{ id = "litoranea_ne", nome = "Litorânea do Nordeste", nomeEn = nil, emoji = "carga_acucar", linha = "litoranea_ne", custo = 4000000, segundos = 7200, ficticio = true, descricao = { pt = "E se as capitais do Nordeste fossem ligadas por trilhos? Uma linha de Salvador a Fortaleza pela costa.", en = "What if the capitals of the Northeast were linked by rail? A coastal line from Salvador to Fortaleza." }, requer = { linhasCompletas = nil, era = "eletrico", projeto = "transnordestina" } },
-		{ id = "amazonia", nome = "Ferrovia da Amazônia", nomeEn = nil, emoji = "terreno_floresta", linha = "amazonia", custo = 6000000, segundos = 7200, ficticio = true, descricao = { pt = "E se a Amazônia tivesse uma ferrovia de verdade? De Belém a Manaus, cruzando o Xingu e o Tapajós. Um sonho caro e polêmico.", en = "What if the Amazon had a real railway? From Belém to Manaus, across the Xingu and the Tapajós. An expensive and controversial dream." }, requer = { linhasCompletas = nil, era = "eletrico", projeto = "fico" } },
-		{ id = "tav_sul", nome = "Trem-bala do Sul", nomeEn = nil, emoji = "era_alta", linha = "tav_sul", custo = 40000000, segundos = 9600, ficticio = true, descricao = { pt = "E se o trem-bala chegasse ao Sul? São Paulo, Curitiba, Florianópolis e Porto Alegre em poucas horas.", en = "What if the bullet train reached the South? São Paulo, Curitiba, Florianópolis and Porto Alegre in a few hours." }, requer = { linhasCompletas = nil, era = "alta", projeto = "tav" } },
+		{ id = "ef118", nome = "EF-118 Vitória–Rio", nomeEn = nil, emoji = "conectar", linha = "ef118", custo = 150000, segundos = 600, ficticio = false, descricao = { pt = "Ligação planejada entre o Espírito Santo e o Rio passando pelo Porto do Açu. Formaria o Anel Ferroviário do Sudeste e ainda está em fase de concessão.", en = "A planned link between Espírito Santo and Rio through Porto do Açu. It would close the Southeast Rail Ring and is still being tendered." }, requer = { linhasCompletas = 6, era = nil, projeto = nil } },
+		{ id = "transnordestina", nome = "Transnordestina", nomeEn = nil, emoji = "carga_graos", linha = "transnordestina", custo = 400000, segundos = 1200, ficticio = false, descricao = { pt = "Obras iniciadas em 2006 para levar os grãos do sul do Piauí ao porto de Pecém. Décadas depois, segue incompleta.", en = "Work began in 2006 to carry grain from southern Piauí to the port of Pecém. Decades later, it is still unfinished." }, requer = { linhasCompletas = nil, era = nil, projeto = nil } },
+		{ id = "ramal_suape", nome = "Ramal Salgueiro–Suape", nomeEn = nil, emoji = "carga_mercadorias", linha = "ramal_suape", custo = 300000, segundos = 960, ficticio = false, descricao = { pt = "O segundo ramal da Transnordestina, até o porto de Suape (PE). As obras pararam por volta de 2016 e nunca foram retomadas de verdade.", en = "The Transnordestina's second branch, to the port of Suape (PE). Work stopped around 2016 and never really resumed." }, requer = { linhasCompletas = nil, era = nil, projeto = "transnordestina" } },
+		{ id = "ferrograo", nome = "Ferrogrão (EF-170)", nomeEn = nil, emoji = "carga_graos", linha = "ferrograo", custo = 800000, segundos = 1800, ficticio = false, descricao = { pt = "Cerca de 933 km previstos entre Sinop (MT) e o porto de Miritituba (PA), no Tapajós, para escoar grãos. Nunca saiu do papel.", en = "About 933 km planned between Sinop (MT) and the port of Miritituba (PA), on the Tapajós, to carry grain. It never left the drawing board." }, requer = { linhasCompletas = nil, era = "diesel", projeto = nil } },
+		{ id = "fico", nome = "Transcontinental (FICO)", nomeEn = nil, emoji = "mapa_mundo", linha = "fico", custo = 1500000, segundos = 2400, ficticio = false, descricao = { pt = "Trecho da Transcontinental (EF-354), sonho de ligar o Atlântico ao Pacífico cruzando o Centro-Oeste até Rondônia.", en = "A stretch of the Transcontinental (EF-354), the dream of linking the Atlantic to the Pacific across the Center-West to Rondônia." }, requer = { linhasCompletas = nil, era = nil, projeto = "ferrograo" } },
+		{ id = "tav", nome = "Trem-bala Rio–SP–Campinas", nomeEn = nil, emoji = "era_alta", linha = "tav", custo = 5000000, segundos = 3600, ficticio = false, descricao = { pt = "Anunciado em 2007, teve leilões sem interessados e nunca saiu do papel. Aqui, ele finalmente sai.", en = "Announced in 2007, its auctions drew no bidders and it never left the drawing board. Here, it finally gets built." }, requer = { linhasCompletas = nil, era = "eletrico", projeto = "ef118" } },
+		{ id = "litoranea_sul", nome = "Litorânea do Sul", nomeEn = nil, emoji = "terreno_ponte", linha = "litoranea_sul", custo = 800000, segundos = 2400, ficticio = true, descricao = { pt = "E se o litoral do Sul tivesse trem? Uma linha costeira de Santos a Florianópolis, pelos portos de Paranaguá e Joinville.", en = "What if the southern coast had a railway? A coastal line from Santos to Florianópolis, through the ports of Paranaguá and Joinville." }, requer = { linhasCompletas = 13, era = nil, projeto = nil } },
+		{ id = "planalto", nome = "Ferrovia do Planalto", nomeEn = nil, emoji = "estacoes", linha = "planalto", custo = 2500000, segundos = 3000, ficticio = true, descricao = { pt = "E se Brasília tivesse nascido com ferrovia? A nova capital ligada a Belo Horizonte e ao norte de Goiás pelos trilhos.", en = "What if Brasília had been born with a railway? The new capital linked by rail to Belo Horizonte and northern Goiás." }, requer = { linhasCompletas = nil, era = "diesel", projeto = nil } },
+		{ id = "litoranea_ne", nome = "Litorânea do Nordeste", nomeEn = nil, emoji = "carga_acucar", linha = "litoranea_ne", custo = 4000000, segundos = 3600, ficticio = true, descricao = { pt = "E se as capitais do Nordeste fossem ligadas por trilhos? Uma linha de Salvador a Fortaleza pela costa.", en = "What if the capitals of the Northeast were linked by rail? A coastal line from Salvador to Fortaleza." }, requer = { linhasCompletas = nil, era = "diesel", projeto = "transnordestina" } },
+		{ id = "amazonia", nome = "Ferrovia da Amazônia", nomeEn = nil, emoji = "terreno_floresta", linha = "amazonia", custo = 6000000, segundos = 3600, ficticio = true, descricao = { pt = "E se a Amazônia tivesse uma ferrovia de verdade? De Belém a Manaus, cruzando o Xingu e o Tapajós. Um sonho caro e polêmico.", en = "What if the Amazon had a real railway? From Belém to Manaus, across the Xingu and the Tapajós. An expensive and controversial dream." }, requer = { linhasCompletas = nil, era = "diesel", projeto = "fico" } },
+		{ id = "tav_sul", nome = "Trem-bala do Sul", nomeEn = nil, emoji = "era_alta", linha = "tav_sul", custo = 40000000, segundos = 4800, ficticio = true, descricao = { pt = "E se o trem-bala chegasse ao Sul? São Paulo, Curitiba, Florianópolis e Porto Alegre em poucas horas.", en = "What if the bullet train reached the South? São Paulo, Curitiba, Florianópolis and Porto Alegre in a few hours." }, requer = { linhasCompletas = nil, era = "eletrico", projeto = "tav" } },
 	},
 	rotulos = {
 		{ tipo = "estado", texto = "A C R E", textoEn = "A C R E", pos = Vector2.new(279.1, 726.8), angulo = 0, zoomMin = 0, zoomMax = 4 },

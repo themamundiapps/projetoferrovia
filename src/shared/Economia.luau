@@ -14,7 +14,7 @@ Economia.DINHEIRO_INICIAL = 2500
 -- O prazo cresce a cada "degrau" de linha (as linhas mais novas demoram mais para se pagar),
 -- e a era seguinte volta a acelerar tudo.
 Economia.PAYBACK_SEGUNDOS = 30
-Economia.CRESCIMENTO_PAYBACK = 3.2 -- 2.5 até 22/11; 3.2 leva um mapa completo para ~20 h de jogo
+Economia.CRESCIMENTO_PAYBACK = 3.8 -- 2.5 até 22/11; 3.2 até 0.1.3; 3.8 (0.1.4) mantém o começo e espalha o meio do jogo
 Economia.FATOR_CUSTO_TREM = 0.4 -- trem custa 40% do custo médio dos trechos da linha
 Economia.OFFLINE_MAX_SEGUNDOS = 2 * 60 * 60
 
@@ -134,7 +134,7 @@ Economia.ERAS = {
 	{ id = "vapor", nome = { pt = "Era do Vapor", en = "Steam Era" }, multiplicador = 1, custo = 0, linhasCompletas = 0, capacidade = 350, anoInicio = 1852, anoFim = 1930 },
 	{ id = "diesel", nome = { pt = "Era do Diesel", en = "Diesel Era" }, multiplicador = 2, custo = 1200000, linhasCompletas = 10, capacidade = 700, anoInicio = 1930, anoFim = 1965 },
 	{ id = "eletrico", nome = { pt = "Era Elétrica", en = "Electric Era" }, multiplicador = 4, custo = 18000000, linhasCompletas = 14, capacidade = 1400, anoInicio = 1965, anoFim = 2000 },
-	{ id = "alta", nome = { pt = "Era da Alta Velocidade", en = "High-Speed Era" }, multiplicador = 8, custo = 180000000, linhasCompletas = 17, capacidade = 2800, anoInicio = 2000, anoFim = 2030 },
+	{ id = "alta", nome = { pt = "Era da Alta Velocidade", en = "High-Speed Era" }, multiplicador = 8, custo = 110000000, linhasCompletas = 17, capacidade = 2800, anoInicio = 2000, anoFim = 2030 },
 }
 
 -- Estado salvo de um jogador em um mapa.
@@ -452,20 +452,49 @@ end
 function Economia.faltaParaLiberar(estado: EstadoMapa, dados: any, indiceLinha: number): { string }
 	local linha = dados.linhas[indiceLinha]
 	local falta = {}
-	if not linha or linha.projeto or (linha.degrau or 0) <= 0 then
+	if not linha or linha.projeto or linha.era or (linha.degrau or 0) <= 0 then
 		return falta
 	end
 	for _, outra in dados.linhas do
 		-- linha opcional (bônus) não segura a liberação das outras
-		if not outra.projeto and not outra.opcional and outra.degrau == linha.degrau - 1 and not Economia.linhaCompleta(estado, outra) then
+		if not outra.projeto and not outra.opcional and not outra.era and outra.degrau == linha.degrau - 1 and not Economia.linhaCompleta(estado, outra) then
 			table.insert(falta, outra.nome)
 		end
 	end
 	return falta
 end
 
+-- Índice (1 = Vapor) da era pedida por uma linha "da era" (linha.era), ou 0 se não pede nenhuma.
+function Economia.eraDaLinha(linha: any): number
+	if not linha or not linha.era then
+		return 0
+	end
+	for i, era in Economia.ERAS do
+		if era.id == linha.era then
+			return i
+		end
+	end
+	return 0
+end
+
+-- Linha de era ainda fechada: a era que falta (para o texto "Abre na Era ..."), ou nil.
+function Economia.eraQueFalta(estado: EstadoMapa, linha: any): any?
+	local precisa = Economia.eraDaLinha(linha)
+	if precisa > Economia.indiceEra(estado) then
+		return Economia.ERAS[precisa]
+	end
+	return nil
+end
+
 function Economia.linhaLiberada(estado: EstadoMapa, dados: any, indiceLinha: number): boolean
 	local linha = dados.linhas[indiceLinha]
+	-- linhas de uma era (ferrovias construídas de verdade naquela época) só abrem quando a companhia chega nela
+	if linha and linha.era and Economia.indiceEra(estado) < Economia.eraDaLinha(linha) then
+		return false
+	end
+	if linha and linha.era and not linha.projeto then
+		return true
+	end
 	if linha and linha.projeto then
 		return Economia.projetoConcluido(estado, linha.projeto)
 	end
@@ -691,6 +720,13 @@ function Economia.linhasCompletas(estado: EstadoMapa, dados: any): number
 end
 
 -- Próxima era e se já está liberada (pelas linhas completas). O dinheiro é checado à parte.
+-- Preço de uma era neste mapa: os EUA e a Europa rendem mais, então as eras custam mais lá.
+Economia.FATOR_ERA_MAPA = { eua = 2, europa = 1.3 } :: { [string]: number }
+
+function Economia.custoEra(era: any, dados: any): number
+	return math.round(era.custo * ((dados and Economia.FATOR_ERA_MAPA[dados.id]) or 1))
+end
+
 function Economia.proximaEra(estado: EstadoMapa, dados: any): (any?, boolean)
 	local proxima = Economia.ERAS[Economia.indiceEra(estado) + 1]
 	if not proxima then

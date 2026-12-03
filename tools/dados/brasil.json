@@ -1107,6 +1107,152 @@
         "pt": "Capital do Ceará, cresceu em volta do forte holandês e do porto, à beira do Atlântico.",
         "en": "Capital of Ceará, it grew around the Dutch fort and the port on the Atlantic."
       }
+    },
+    {
+      "id": "montes_claros",
+      "nome": "Montes Claros",
+      "lon": -43.86,
+      "lat": -16.73,
+      "porte": 3,
+      "produz": "gado",
+      "uf": "MG",
+      "historia": {
+        "pt": "Capital do Norte de Minas; o trem chegou em 1926 e abriu o caminho para a Bahia.",
+        "en": "Capital of northern Minas; the train arrived in 1926 and opened the way to Bahia."
+      }
+    },
+    {
+      "id": "araguari",
+      "nome": "Araguari",
+      "lon": -48.19,
+      "lat": -18.65,
+      "porte": 2,
+      "produz": "cafe",
+      "paisagem": "cerrado",
+      "uf": "MG",
+      "historia": {
+        "pt": "Ponta dos trilhos da Mogiana no Triângulo e ponto de partida da Estrada de Ferro Goiás.",
+        "en": "End of the Mogiana line in the Triângulo and starting point of the Goiás Railway."
+      }
+    },
+    {
+      "id": "anapolis",
+      "nome": "Anápolis",
+      "lon": -48.95,
+      "lat": -16.33,
+      "porte": 3,
+      "produz": "graos",
+      "uf": "GO",
+      "historia": {
+        "pt": "Cresceu como ponta dos trilhos da E.F. Goiás em 1935; hoje é o fim da Norte–Sul.",
+        "en": "It grew as the end of the Goiás Railway in 1935; today it is the end of the North–South line."
+      }
+    },
+    {
+      "id": "goiania",
+      "nome": "Goiânia",
+      "lon": -49.25,
+      "lat": -16.68,
+      "porte": 4,
+      "uf": "GO",
+      "historia": {
+        "pt": "Capital planejada em art déco, fundada em 1933; o trem chegou em 1950.",
+        "en": "An art deco planned capital founded in 1933; the train arrived in 1950."
+      }
+    },
+    {
+      "id": "carajas",
+      "nome": "Carajás",
+      "lon": -50.08,
+      "lat": -6.06,
+      "porte": 2,
+      "produz": "minerio",
+      "paisagem": "amazonia",
+      "uf": "PA",
+      "historia": {
+        "pt": "A maior mina de ferro a céu aberto do mundo, no meio da floresta.",
+        "en": "The largest open-pit iron mine in the world, in the middle of the forest."
+      }
+    },
+    {
+      "id": "sao_luis",
+      "nome": "São Luís",
+      "lon": -44.3,
+      "lat": -2.53,
+      "porte": 4,
+      "porto": true,
+      "uf": "MA",
+      "historia": {
+        "pt": "Capital de azulejos portugueses; o porto da Ponta da Madeira embarca o minério de Carajás.",
+        "en": "A capital of Portuguese tiles; the Ponta da Madeira port ships the Carajás ore."
+      }
+    },
+    {
+      "id": "acailandia",
+      "nome": "Açailândia",
+      "lon": -47.5,
+      "lat": -4.95,
+      "porte": 2,
+      "produz": "madeira",
+      "paisagem": "amazonia",
+      "uf": "MA",
+      "historia": {
+        "pt": "Onde a Norte–Sul encontra a Estrada de Ferro Carajás.",
+        "en": "Where the North–South line meets the Carajás Railway."
+      }
+    },
+    {
+      "id": "palmas",
+      "nome": "Palmas",
+      "lon": -48.33,
+      "lat": -10.18,
+      "porte": 3,
+      "produz": "graos",
+      "uf": "TO",
+      "historia": {
+        "pt": "A capital mais jovem do Brasil, fundada em 1989 às margens do Tocantins.",
+        "en": "Brazil's youngest state capital, founded in 1989 on the banks of the Tocantins."
+      }
+    },
+    {
+      "id": "guarapuava",
+      "nome": "Guarapuava",
+      "lon": -51.46,
+      "lat": -25.39,
+      "porte": 2,
+      "produz": "madeira",
+      "paisagem": "sul",
+      "uf": "PR",
+      "historia": {
+        "pt": "Nos campos do centro do Paraná, ponto de partida da Ferroeste.",
+        "en": "In the fields of central Paraná, the starting point of the Ferroeste."
+      }
+    },
+    {
+      "id": "cascavel",
+      "nome": "Cascavel",
+      "lon": -53.46,
+      "lat": -24.95,
+      "porte": 3,
+      "produz": "graos",
+      "uf": "PR",
+      "historia": {
+        "pt": "Capital do agronegócio do oeste do Paraná; a Ferroeste chegou em 1996.",
+        "en": "Agribusiness capital of western Paraná; the Ferroeste arrived in 1996."
+      }
+    },
+    {
+      "id": "rondonopolis",
+      "nome": "Rondonópolis",
+      "lon": -54.64,
+      "lat": -16.47,
+      "porte": 3,
+      "produz": "graos",
+      "uf": "MT",
+      "historia": {
+        "pt": "Maior terminal ferroviário de grãos da América Latina, ponta da Ferronorte.",
+        "en": "Latin America's largest rail grain terminal, at the end of the Ferronorte."
+      }
     }
   ],
   "linhas": [
@@ -2001,6 +2147,225 @@
           "terreno": "baixada"
         }
       ]
+    },
+    {
+      "id": "ligacao_bahia",
+      "nome": "Ligação Minas–Bahia",
+      "nomeEn": "Minas–Bahia Link",
+      "ano": 1950,
+      "cor": 3,
+      "degrau": 6,
+      "nota": {
+        "pt": "Em 1950, a Central do Brasil e a Leste Brasileiro se encontraram: dava para ir de trem do Rio a Salvador.",
+        "en": "In 1950 the Central do Brasil and the Leste Brasileiro met: you could go by train from Rio to Salvador."
+      },
+      "era": "diesel",
+      "trechos": [
+        {
+          "de": "bh",
+          "para": "montes_claros",
+          "ano": 1926,
+          "terreno": "planalto"
+        },
+        {
+          "de": "montes_claros",
+          "para": "salvador",
+          "ano": 1950,
+          "terreno": "planalto"
+        }
+      ]
+    },
+    {
+      "id": "ef_goias",
+      "nome": "E.F. Goiás",
+      "nomeEn": "Goiás Railway",
+      "ano": 1950,
+      "cor": 6,
+      "degrau": 6,
+      "nota": {
+        "pt": "Levou os trilhos do Triângulo Mineiro ao coração de Goiás, até a nova capital.",
+        "en": "It carried the rails from the Triângulo Mineiro to the heart of Goiás, to the new capital."
+      },
+      "era": "diesel",
+      "trechos": [
+        {
+          "de": "araguari",
+          "para": "anapolis",
+          "ano": 1935,
+          "terreno": "planalto"
+        },
+        {
+          "de": "anapolis",
+          "para": "goiania",
+          "ano": 1950,
+          "terreno": "planalto"
+        }
+      ]
+    },
+    {
+      "id": "mairinque_santos",
+      "nome": "Mairinque–Santos",
+      "nomeEn": "Mairinque–Santos",
+      "ano": 1938,
+      "cor": 5,
+      "degrau": 6,
+      "nota": {
+        "pt": "A Sorocabana desceu a serra com a sua própria linha até o porto, para não depender da Santos–Jundiaí.",
+        "en": "The Sorocabana built its own line down the escarpment to the port, so as not to depend on the Santos–Jundiaí."
+      },
+      "era": "diesel",
+      "trechos": [
+        {
+          "de": "sorocaba",
+          "para": "santos",
+          "ano": 1938,
+          "terreno": "serra"
+        }
+      ]
+    },
+    {
+      "id": "carajas",
+      "nome": "E.F. Carajás",
+      "nomeEn": "Carajás Railway",
+      "ano": 1985,
+      "cor": 1,
+      "degrau": 7,
+      "nota": {
+        "pt": "Trens de mais de 3 km levam o minério da floresta ao mar; também tem trem de passageiros.",
+        "en": "Trains over 3 km long carry ore from the forest to the sea; there is also a passenger train."
+      },
+      "era": "eletrico",
+      "trechos": [
+        {
+          "de": "carajas",
+          "para": "acailandia",
+          "ano": 1985,
+          "terreno": "floresta"
+        },
+        {
+          "de": "acailandia",
+          "para": "sao_luis",
+          "ano": 1985,
+          "terreno": "baixada"
+        }
+      ]
+    },
+    {
+      "id": "ferrovia_aco",
+      "nome": "Ferrovia do Aço",
+      "nomeEn": "Steel Railway",
+      "ano": 1989,
+      "cor": 8,
+      "degrau": 7,
+      "nota": {
+        "pt": "Planejada para trens elétricos de minério; levou 15 anos para ficar pronta.",
+        "en": "Planned for electric ore trains, it took 15 years to finish."
+      },
+      "era": "eletrico",
+      "trechos": [
+        {
+          "de": "bh",
+          "para": "barra_pirai",
+          "ano": 1989,
+          "terreno": "serra_leve"
+        }
+      ]
+    },
+    {
+      "id": "ferroeste",
+      "nome": "Ferroeste",
+      "nomeEn": "Ferroeste",
+      "ano": 1996,
+      "cor": 4,
+      "degrau": 7,
+      "nota": {
+        "pt": "A ferrovia do governo do Paraná para levar a soja do oeste até Paranaguá.",
+        "en": "The Paraná state railway to carry soy from the west to Paranaguá."
+      },
+      "era": "eletrico",
+      "trechos": [
+        {
+          "de": "ponta_grossa",
+          "para": "guarapuava",
+          "ano": 1996,
+          "terreno": "planalto"
+        },
+        {
+          "de": "guarapuava",
+          "para": "cascavel",
+          "ano": 1996,
+          "terreno": "planalto"
+        }
+      ]
+    },
+    {
+      "id": "norte_sul",
+      "nome": "Ferrovia Norte–Sul",
+      "nomeEn": "North–South Railway",
+      "ano": 2023,
+      "cor": 2,
+      "degrau": 10,
+      "nota": {
+        "pt": "A espinha dorsal do Brasil: começou em 1987 e só ficou completa até Goiás em 2023.",
+        "en": "Brazil's backbone: started in 1987 and only completed to Goiás in 2023."
+      },
+      "era": "alta",
+      "trechos": [
+        {
+          "de": "acailandia",
+          "para": "palmas",
+          "ano": 2007,
+          "terreno": "planalto"
+        },
+        {
+          "de": "palmas",
+          "para": "anapolis",
+          "ano": 2014,
+          "terreno": "planalto"
+        }
+      ]
+    },
+    {
+      "id": "ferronorte",
+      "nome": "Ferronorte",
+      "nomeEn": "Ferronorte",
+      "ano": 2013,
+      "cor": 7,
+      "degrau": 10,
+      "nota": {
+        "pt": "Atravessou o Mato Grosso do Sul até Rondonópolis, para a soja do Mato Grosso chegar a Santos.",
+        "en": "It crossed Mato Grosso do Sul to Rondonópolis, so Mato Grosso's soy could reach Santos."
+      },
+      "era": "alta",
+      "trechos": [
+        {
+          "de": "tres_lagoas",
+          "para": "rondonopolis",
+          "ano": 2013,
+          "terreno": "planalto"
+        }
+      ]
+    },
+    {
+      "id": "trem_intercidades",
+      "nome": "Trem Intercidades",
+      "nomeEn": "Intercity Train",
+      "ano": 2031,
+      "cor": 6,
+      "degrau": 10,
+      "nota": {
+        "pt": "São Paulo–Campinas em 64 minutos, a 140 km/h. Em obras: no jogo, você entrega antes.",
+        "en": "São Paulo–Campinas in 64 minutes at 140 km/h. Under construction: in the game, you finish it first."
+      },
+      "era": "alta",
+      "trechos": [
+        {
+          "de": "sao_paulo",
+          "para": "campinas",
+          "ano": 2031,
+          "terreno": "vale"
+        }
+      ]
     }
   ],
   "rotulos": [
@@ -2381,7 +2746,7 @@
       "nome": "EF-118 Vitória–Rio",
       "emoji": "conectar",
       "custo": 150000,
-      "minutos": 20,
+      "minutos": 10,
       "requer": {
         "linhasCompletas": 6
       },
@@ -2395,9 +2760,9 @@
       "nome": "Transnordestina",
       "emoji": "carga_graos",
       "custo": 400000,
-      "minutos": 40,
+      "minutos": 20,
       "requer": {
-        "era": "diesel"
+        "era": null
       },
       "descricao": {
         "pt": "Obras iniciadas em 2006 para levar os grãos do sul do Piauí ao porto de Pecém. Décadas depois, segue incompleta.",
@@ -2409,7 +2774,7 @@
       "nome": "Ramal Salgueiro–Suape",
       "emoji": "carga_mercadorias",
       "custo": 300000,
-      "minutos": 32,
+      "minutos": 16,
       "requer": {
         "projeto": "transnordestina"
       },
@@ -2423,9 +2788,9 @@
       "nome": "Ferrogrão (EF-170)",
       "emoji": "carga_graos",
       "custo": 800000,
-      "minutos": 60,
+      "minutos": 30,
       "requer": {
-        "era": "eletrico"
+        "era": "diesel"
       },
       "descricao": {
         "pt": "Cerca de 933 km previstos entre Sinop (MT) e o porto de Miritituba (PA), no Tapajós, para escoar grãos. Nunca saiu do papel.",
@@ -2437,7 +2802,7 @@
       "nome": "Transcontinental (FICO)",
       "emoji": "mapa_mundo",
       "custo": 1500000,
-      "minutos": 80,
+      "minutos": 40,
       "requer": {
         "projeto": "ferrograo"
       },
@@ -2451,9 +2816,9 @@
       "nome": "Trem-bala Rio–SP–Campinas",
       "emoji": "era_alta",
       "custo": 5000000,
-      "minutos": 120,
+      "minutos": 60,
       "requer": {
-        "era": "alta",
+        "era": "eletrico",
         "projeto": "ef118"
       },
       "descricao": {
@@ -2466,10 +2831,10 @@
       "nome": "Litorânea do Sul",
       "emoji": "terreno_ponte",
       "custo": 800000,
-      "minutos": 80,
+      "minutos": 40,
       "ficticio": true,
       "requer": {
-        "era": "diesel",
+        "era": null,
         "linhasCompletas": 13
       },
       "descricao": {
@@ -2482,10 +2847,10 @@
       "nome": "Ferrovia do Planalto",
       "emoji": "estacoes",
       "custo": 2500000,
-      "minutos": 100,
+      "minutos": 50,
       "ficticio": true,
       "requer": {
-        "era": "eletrico"
+        "era": "diesel"
       },
       "descricao": {
         "pt": "E se Brasília tivesse nascido com ferrovia? A nova capital ligada a Belo Horizonte e ao norte de Goiás pelos trilhos.",
@@ -2497,10 +2862,10 @@
       "nome": "Litorânea do Nordeste",
       "emoji": "carga_acucar",
       "custo": 4000000,
-      "minutos": 120,
+      "minutos": 60,
       "ficticio": true,
       "requer": {
-        "era": "eletrico",
+        "era": "diesel",
         "projeto": "transnordestina"
       },
       "descricao": {
@@ -2513,10 +2878,10 @@
       "nome": "Ferrovia da Amazônia",
       "emoji": "terreno_floresta",
       "custo": 6000000,
-      "minutos": 120,
+      "minutos": 60,
       "ficticio": true,
       "requer": {
-        "era": "eletrico",
+        "era": "diesel",
         "projeto": "fico"
       },
       "descricao": {
@@ -2529,10 +2894,10 @@
       "nome": "Trem-bala do Sul",
       "emoji": "era_alta",
       "custo": 40000000,
-      "minutos": 160,
+      "minutos": 80,
       "ficticio": true,
       "requer": {
-        "era": "alta",
+        "era": "eletrico",
         "projeto": "tav"
       },
       "descricao": {
@@ -2631,6 +2996,14 @@
     "RN": [
       "Rio Grande do Norte",
       "ne"
+    ],
+    "MA": [
+      "Maranhão",
+      "ne"
+    ],
+    "TO": [
+      "Tocantins",
+      "n"
     ]
   },
   "regioes": {
@@ -2657,7 +3030,8 @@
   },
   "metasEra": {
     "diesel": 9,
-    "eletrico": 13,
-    "alta": 16
-  }
+    "eletrico": 16,
+    "alta": 22
+  },
+  "_estudos014": true
 }

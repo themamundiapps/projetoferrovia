@@ -565,6 +565,18 @@
       "paisagem": "eua_costa"
     },
     {
+      "id": "orlando",
+      "nome": "Orlando",
+      "lon": -81.38,
+      "lat": 28.54,
+      "porte": 4,
+      "uf": "FL",
+      "historia": {
+        "pt": "Cidade de laranjais que virou a capital dos parques temáticos; o trem rápido chegou em 2023.",
+        "en": "An orange-grove town turned theme-park capital; the fast train arrived in 2023."
+      }
+    },
+    {
       "id": "miami",
       "nome": "Miami",
       "lon": -80.19,
@@ -2663,6 +2675,417 @@
       },
       "nomeEn": "Midwest Bullet Train",
       "projeto": "midwest_hsr"
+    },
+    {
+      "id": "pioneer_zephyr",
+      "nome": "Pioneer Zephyr",
+      "nomeEn": "Pioneer Zephyr",
+      "ano": 1934,
+      "cor": 4,
+      "trechos": [
+        {
+          "de": "chicago",
+          "para": "omaha",
+          "ano": 1934,
+          "terreno": "planicie"
+        },
+        {
+          "de": "omaha",
+          "para": "denver",
+          "ano": 1934,
+          "terreno": "planicie"
+        }
+      ],
+      "degrau": 6,
+      "nota": {
+        "pt": "O primeiro streamliner a diesel: em 1934 fez Denver–Chicago sem parar, em 13 horas.",
+        "en": "The first diesel streamliner: in 1934 it ran Denver–Chicago non-stop in 13 hours."
+      },
+      "era": "diesel"
+    },
+    {
+      "id": "super_chief",
+      "nome": "Super Chief",
+      "nomeEn": "Super Chief",
+      "ano": 1936,
+      "cor": 2,
+      "trechos": [
+        {
+          "de": "kansas_city",
+          "para": "albuquerque",
+          "ano": 1936,
+          "terreno": "deserto"
+        },
+        {
+          "de": "albuquerque",
+          "para": "los_angeles",
+          "ano": 1936,
+          "terreno": "deserto"
+        }
+      ],
+      "degrau": 6,
+      "nota": {
+        "pt": "O \"trem das estrelas\": levava os astros de Hollywood de Chicago a Los Angeles.",
+        "en": "The \"train of the stars\": it carried Hollywood stars from Chicago to Los Angeles."
+      },
+      "era": "diesel"
+    },
+    {
+      "id": "city_of_sf",
+      "nome": "City of San Francisco",
+      "nomeEn": "City of San Francisco",
+      "ano": 1936,
+      "cor": 6,
+      "trechos": [
+        {
+          "de": "omaha",
+          "para": "salt_lake",
+          "ano": 1936,
+          "terreno": "montanhas"
+        },
+        {
+          "de": "salt_lake",
+          "para": "reno",
+          "ano": 1936,
+          "terreno": "deserto"
+        },
+        {
+          "de": "reno",
+          "para": "san_francisco",
+          "ano": 1936,
+          "terreno": "montanhas"
+        }
+      ],
+      "degrau": 6,
+      "nota": {
+        "pt": "Streamliner de Chicago à baía de São Francisco, cruzando a Sierra Nevada.",
+        "en": "A streamliner from Chicago to the San Francisco Bay, crossing the Sierra Nevada."
+      },
+      "era": "diesel"
+    },
+    {
+      "id": "silver_meteor",
+      "nome": "Silver Meteor",
+      "nomeEn": "Silver Meteor",
+      "ano": 1939,
+      "cor": 8,
+      "trechos": [
+        {
+          "de": "richmond",
+          "para": "savannah",
+          "ano": 1939,
+          "terreno": "costa"
+        },
+        {
+          "de": "savannah",
+          "para": "jacksonville",
+          "ano": 1939,
+          "terreno": "costa"
+        },
+        {
+          "de": "jacksonville",
+          "para": "miami",
+          "ano": 1939,
+          "terreno": "costa"
+        }
+      ],
+      "degrau": 6,
+      "nota": {
+        "pt": "O primeiro streamliner de Nova York à Flórida, cheio de turistas fugindo do inverno.",
+        "en": "The first streamliner from New York to Florida, full of tourists escaping the winter."
+      },
+      "era": "diesel"
+    },
+    {
+      "id": "texas_special",
+      "nome": "Texas Special",
+      "nomeEn": "Texas Special",
+      "ano": 1948,
+      "cor": 3,
+      "trechos": [
+        {
+          "de": "st_louis",
+          "para": "dallas",
+          "ano": 1948,
+          "terreno": "colinas"
+        },
+        {
+          "de": "dallas",
+          "para": "san_antonio",
+          "ano": 1948,
+          "terreno": "planicie"
+        }
+      ],
+      "degrau": 6,
+      "nota": {
+        "pt": "O streamliner vermelho que ligava St. Louis ao Texas.",
+        "en": "The red streamliner linking St. Louis to Texas."
+      },
+      "era": "diesel"
+    },
+    {
+      "id": "metroliner",
+      "nome": "Metroliner",
+      "nomeEn": "Metroliner",
+      "ano": 1969,
+      "cor": 1,
+      "trechos": [
+        {
+          "de": "new_york",
+          "para": "philadelphia",
+          "ano": 1969,
+          "terreno": "planicie"
+        },
+        {
+          "de": "philadelphia",
+          "para": "washington",
+          "ano": 1969,
+          "terreno": "planicie"
+        }
+      ],
+      "degrau": 7,
+      "nota": {
+        "pt": "Trens elétricos a 200 km/h entre Nova York e Washington: o primeiro trem rápido dos EUA.",
+        "en": "Electric trains at 200 km/h between New York and Washington: America's first fast train."
+      },
+      "era": "eletrico"
+    },
+    {
+      "id": "capitol_limited",
+      "nome": "Capitol Limited",
+      "nomeEn": "Capitol Limited",
+      "ano": 1971,
+      "cor": 5,
+      "trechos": [
+        {
+          "de": "washington",
+          "para": "pittsburgh",
+          "ano": 1971,
+          "terreno": "apalaches"
+        },
+        {
+          "de": "pittsburgh",
+          "para": "chicago",
+          "ano": 1971,
+          "terreno": "planicie"
+        }
+      ],
+      "degrau": 7,
+      "nota": {
+        "pt": "Um dos primeiros trens da Amtrak, criada em 1971 para salvar o trem de passageiros.",
+        "en": "One of Amtrak's first trains; Amtrak was created in 1971 to save passenger rail."
+      },
+      "era": "eletrico"
+    },
+    {
+      "id": "coast_starlight",
+      "nome": "Coast Starlight",
+      "nomeEn": "Coast Starlight",
+      "ano": 1971,
+      "cor": 7,
+      "trechos": [
+        {
+          "de": "portland",
+          "para": "sacramento",
+          "ano": 1971,
+          "terreno": "montanhas"
+        },
+        {
+          "de": "sacramento",
+          "para": "los_angeles",
+          "ano": 1971,
+          "terreno": "vale"
+        }
+      ],
+      "degrau": 7,
+      "nota": {
+        "pt": "Pela costa do Pacífico, com vagões panorâmicos de dois andares.",
+        "en": "Along the Pacific coast, with two-level sightseer lounge cars."
+      },
+      "era": "eletrico"
+    },
+    {
+      "id": "crescent",
+      "nome": "Crescent",
+      "nomeEn": "Crescent",
+      "ano": 1979,
+      "cor": 4,
+      "trechos": [
+        {
+          "de": "washington",
+          "para": "charlotte",
+          "ano": 1979,
+          "terreno": "colinas"
+        },
+        {
+          "de": "charlotte",
+          "para": "atlanta",
+          "ano": 1979,
+          "terreno": "colinas"
+        },
+        {
+          "de": "atlanta",
+          "para": "new_orleans",
+          "ano": 1979,
+          "terreno": "planicie"
+        }
+      ],
+      "degrau": 7,
+      "nota": {
+        "pt": "De Washington a Nova Orleans pelo Sul, entre florestas de pinheiros e cidades do algodão.",
+        "en": "From Washington to New Orleans through the South, past pine forests and cotton towns."
+      },
+      "era": "eletrico"
+    },
+    {
+      "id": "california_zephyr",
+      "nome": "California Zephyr",
+      "nomeEn": "California Zephyr",
+      "ano": 1983,
+      "cor": 2,
+      "trechos": [
+        {
+          "de": "denver",
+          "para": "salt_lake",
+          "ano": 1983,
+          "terreno": "montanhas"
+        }
+      ],
+      "degrau": 7,
+      "nota": {
+        "pt": "Atravessa as Rochosas pelo Túnel Moffat: talvez a viagem de trem mais bonita do país.",
+        "en": "It crosses the Rockies through the Moffat Tunnel: perhaps the most beautiful train ride in the country."
+      },
+      "era": "eletrico"
+    },
+    {
+      "id": "acela",
+      "nome": "Acela",
+      "nomeEn": "Acela",
+      "ano": 2000,
+      "cor": 3,
+      "trechos": [
+        {
+          "de": "boston",
+          "para": "new_york",
+          "ano": 2000,
+          "terreno": "costa"
+        },
+        {
+          "de": "new_york",
+          "para": "baltimore",
+          "ano": 2000,
+          "terreno": "planicie"
+        },
+        {
+          "de": "baltimore",
+          "para": "washington",
+          "ano": 2000,
+          "terreno": "planicie"
+        }
+      ],
+      "degrau": 9,
+      "nota": {
+        "pt": "O trem mais rápido dos EUA, a até 240 km/h no Corredor Nordeste.",
+        "en": "America's fastest train, up to 240 km/h on the Northeast Corridor."
+      },
+      "era": "alta"
+    },
+    {
+      "id": "cascades",
+      "nome": "Amtrak Cascades",
+      "nomeEn": "Amtrak Cascades",
+      "ano": 2000,
+      "cor": 6,
+      "trechos": [
+        {
+          "de": "seattle",
+          "para": "portland",
+          "ano": 2000,
+          "terreno": "vale"
+        },
+        {
+          "de": "portland",
+          "para": "eugene",
+          "ano": 2000,
+          "terreno": "vale"
+        }
+      ],
+      "degrau": 9,
+      "nota": {
+        "pt": "Trens Talgo espanhóis no Noroeste do Pacífico, que se inclinam nas curvas.",
+        "en": "Spanish Talgo trains in the Pacific Northwest that tilt into the curves."
+      },
+      "era": "alta"
+    },
+    {
+      "id": "keystone",
+      "nome": "Keystone",
+      "nomeEn": "Keystone",
+      "ano": 2006,
+      "cor": 8,
+      "trechos": [
+        {
+          "de": "philadelphia",
+          "para": "harrisburg",
+          "ano": 2006,
+          "terreno": "colinas"
+        }
+      ],
+      "degrau": 9,
+      "nota": {
+        "pt": "A antiga linha da Pennsylvania Railroad, refeita para 180 km/h.",
+        "en": "The old Pennsylvania Railroad line, rebuilt for 180 km/h."
+      },
+      "era": "alta"
+    },
+    {
+      "id": "lincoln_service",
+      "nome": "Lincoln Service",
+      "nomeEn": "Lincoln Service",
+      "ano": 2012,
+      "cor": 5,
+      "trechos": [
+        {
+          "de": "chicago",
+          "para": "st_louis",
+          "ano": 2012,
+          "terreno": "planicie"
+        }
+      ],
+      "degrau": 9,
+      "nota": {
+        "pt": "Chicago–St. Louis refeita para 177 km/h pela pradaria de Illinois.",
+        "en": "Chicago–St. Louis rebuilt for 177 km/h across the Illinois prairie."
+      },
+      "era": "alta"
+    },
+    {
+      "id": "brightline",
+      "nome": "Brightline",
+      "nomeEn": "Brightline",
+      "ano": 2018,
+      "cor": 1,
+      "trechos": [
+        {
+          "de": "miami",
+          "para": "west_palm",
+          "ano": 2018,
+          "terreno": "costa"
+        },
+        {
+          "de": "west_palm",
+          "para": "orlando",
+          "ano": 2023,
+          "terreno": "pantano"
+        }
+      ],
+      "degrau": 9,
+      "nota": {
+        "pt": "O primeiro trem rápido privado dos EUA em um século, de Miami a Orlando.",
+        "en": "America's first private fast train in a century, from Miami to Orlando."
+      },
+      "era": "alta"
     }
   ],
   "rotulos": [
@@ -3156,9 +3579,9 @@
       "nome": "Texas Central",
       "emoji": "velocidade",
       "custo": 2500000,
-      "minutos": 80,
+      "minutos": 40,
       "requer": {
-        "era": "diesel"
+        "era": null
       },
       "descricao": {
         "pt": "Trem-bala entre Dallas e Houston, planejado nos anos 2010 com a tecnologia do Shinkansen. Esbarrou em fazendeiros e na Justiça.",
@@ -3170,9 +3593,9 @@
       "nome": "Alta Velocidade da Califórnia",
       "emoji": "velocidade",
       "custo": 8000000,
-      "minutos": 240,
+      "minutos": 120,
       "requer": {
-        "era": "eletrico"
+        "era": "diesel"
       },
       "descricao": {
         "pt": "São Francisco a Los Angeles em menos de 3 horas. As obras começaram em 2015 e seguem no Vale Central.",
@@ -3185,9 +3608,9 @@
       "nome": "Brightline West",
       "emoji": "velocidade",
       "custo": 12000000,
-      "minutos": 240,
+      "minutos": 120,
       "requer": {
-        "era": "eletrico",
+        "era": "diesel",
         "projeto": "chsr"
       },
       "descricao": {
@@ -3200,9 +3623,9 @@
       "nome": "Maglev do Nordeste",
       "emoji": "velocidade",
       "custo": 30000000,
-      "minutos": 180,
+      "minutos": 90,
       "requer": {
-        "era": "alta"
+        "era": "eletrico"
       },
       "descricao": {
         "pt": "Trem de levitação magnética de Washington a Nova York em uma hora. Hoje só existe no papel.",
@@ -3215,10 +3638,10 @@
       "nome": "Trem-bala do Meio-Oeste",
       "emoji": "velocidade",
       "custo": 40000000,
-      "minutos": 180,
+      "minutos": 90,
       "ficticio": true,
       "requer": {
-        "era": "alta",
+        "era": "eletrico",
         "projeto": "ne_maglev"
       },
       "descricao": {
@@ -3236,8 +3659,8 @@
   ],
   "metasEra": {
     "diesel": 15,
-    "eletrico": 29,
-    "alta": 31
+    "eletrico": 34,
+    "alta": 41
   },
   "estados": {
     "MA": [
