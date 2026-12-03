@@ -166,6 +166,45 @@ end
 traduzirNomes(Idioma.atual)
 
 local mapa: any = nil
+
+-- Só no Studio: câmera do mapa controlada por código, para gravar vídeos e thumbnails sem mouse
+-- simulado (o indicador de clique aparece na gravação). Uso, no cliente:
+-- ReplicatedStorage.CameraGravacao:Invoke("cidades", { ids = {"rio", "sao_paulo"}, margem = 80, duracao = 3 })
+-- modos: "cidades" (enquadra as estações), "tudo" (o mapa inteiro), "camera" ({ zoom, x, y }), "estado".
+if RunService:IsStudio() then
+	local camGravacao = Instance.new("BindableFunction")
+	camGravacao.Name = "CameraGravacao"
+	camGravacao.OnInvoke = function(modo: string, args: any)
+		if not mapa then
+			return nil
+		end
+		args = args or {}
+		if modo == "estado" then
+			return { zoom = mapa.zoom, x = mapa.pan.X, y = mapa.pan.Y, mapa = dadosAtual.id }
+		end
+		mapa.interagiu = true
+		if modo == "camera" then
+			mapa:definirCamera(args.zoom or mapa.zoom, Vector2.new(args.x or mapa.pan.X, args.y or mapa.pan.Y))
+			return true
+		end
+		local minimo, maximo = Vector2.new(math.huge, math.huge), Vector2.new(-math.huge, -math.huge)
+		for id, est in dadosAtual.estacoes do
+			if modo == "tudo" or table.find(args.ids or {}, id) then
+				minimo, maximo = minimo:Min(est.pos), maximo:Max(est.pos)
+			end
+		end
+		if minimo.X == math.huge then
+			return false
+		end
+		if args.duracao then
+			mapa:animarPara(minimo, maximo, args.margem, args.duracao)
+		else
+			mapa:focar(minimo, maximo, args.margem)
+		end
+		return true
+	end
+	camGravacao.Parent = ReplicatedStorage
+end
 local ui: any = nil
 local menu: any = nil
 local tutorial: any = nil
