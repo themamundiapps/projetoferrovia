@@ -1706,7 +1706,7 @@ function MapaView._efeitoTrem(self: MapaView, t: Trem, p: Vector2, mov: Vector2,
 	end
 	t.proximoEfeito = agora + cfg.cada[1] + math.random() * (cfg.cada[2] - cfg.cada[1])
 	local eu = self :: any
-	if (eu.nEfeitos or 0) >= MAX_EFEITOS then
+	if (eu.nEfeitos or 0) >= MAX_EFEITOS or os.clock() - (eu._zoomMudouEm or 0) < 0.3 then
 		return
 	end
 	-- ponto do desenho na tela (espelhado indo para a esquerda, girado com o trem)
@@ -1727,9 +1727,14 @@ function MapaView._efeitoTrem(self: MapaView, t: Trem, p: Vector2, mov: Vector2,
 	local function particula(props: { [string]: any }, alvo: { [string]: any }, duracao: number, estilo: Enum.EasingStyle?)
 		eu.nEfeitos = (eu.nEfeitos or 0) + 1
 		local f = novo("Frame", props, self.conteudo) :: Frame
+		eu._temporarios = eu._temporarios or {}
+		eu._temporarios[f] = true
 		local tw = TweenService:Create(f, TweenInfo.new(duracao, estilo or Enum.EasingStyle.Quad, Enum.EasingDirection.Out), alvo)
 		tw.Completed:Once(function()
-			eu.nEfeitos -= 1
+			if eu._temporarios[f] then
+				eu._temporarios[f] = nil
+				eu.nEfeitos -= 1
+			end
 			f:Destroy()
 		end)
 		tw:Play()
@@ -1888,6 +1893,8 @@ function MapaView._avisoMapa(self: MapaView, id: string, texto: string, cor: Col
 		TextColor3 = cor,
 		ZIndex = Z.rotulo + 1,
 	}, self.conteudo) :: TextLabel
+	eu._temporarios = eu._temporarios or {}
+	eu._temporarios[lbl] = true
 	local contorno = novo("UIStroke", { Color = cores.panel, Thickness = 2.5 }, lbl) :: UIStroke
 	-- sobe o tempo todo; fica nítido na primeira metade e some na segunda
 	TweenService:Create(lbl, TweenInfo.new(2, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Position = UDim2.fromOffset(cx, p.Y - 56) }):Play()
@@ -1895,6 +1902,7 @@ function MapaView._avisoMapa(self: MapaView, id: string, texto: string, cor: Col
 	TweenService:Create(lbl, sumir, { TextTransparency = 1 }):Play()
 	TweenService:Create(contorno, sumir, { Transparency = 1 }):Play()
 	task.delay(2.1, function()
+		eu._temporarios[lbl] = nil
 		lbl:Destroy()
 	end)
 end
@@ -1972,6 +1980,20 @@ function MapaView.definirCamera(self: MapaView, zoom: number, pan: Vector2)
 	)
 	self.conteudo.Position = UDim2.fromOffset(math.round(self.pan.X), math.round(self.pan.Y))
 	if mudouZoom then
+		-- fumaça, faíscas, rastros e avisos "+$" ficam em pixels do zoom antigo: fora do lugar no
+		-- zoom novo (riscos soltos pelo mapa). Some com eles e segura os novos até o zoom parar.
+		local eu = self :: any
+		eu._zoomMudouEm = os.clock()
+		if eu._temporarios then
+			for f in eu._temporarios do
+				f:Destroy()
+			end
+			table.clear(eu._temporarios)
+		end
+		eu.nEfeitos = 0
+		if eu.avisosAtivos then
+			table.clear(eu.avisosAtivos)
+		end
 		self:_layout()
 		self:_layoutMetas()
 		-- os trens se reposicionam junto com as linhas; esperar o próximo quadro deixava os trens
