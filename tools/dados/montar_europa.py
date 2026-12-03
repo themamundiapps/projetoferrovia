@@ -446,6 +446,87 @@ for (eid, nome, lon, lat, porte, produz, porto, paisagem, uf, hpt, hen) in E:
 
 ids = {e["id"] for e in estacoes}
 linhas = []
+
+# ---------------------------------------------------------------- linhas de cada era
+# Ferrovias e serviços que só existem a partir de uma era (abrem quando a companhia chega nela).
+# No Diesel, a Europa quase não abriu linhas novas: entram os trens famosos da época (TEE).
+# (id, nome, nomeEn, ano, cor, era, trechos, nota)
+ERA_LINHAS = [
+    # Diesel
+    ("tee_mistral", "TEE Mistral", "TEE Mistral", 1950, 2, "diesel", [
+        tr("paris", "dijon", 1950, "colinas"), tr("dijon", "lyon", 1950, "vale"), tr("lyon", "marseille", 1950, "vale"),
+    ], T("O trem dos ricos rumo à Riviera: Paris–Marselha em pouco mais de 9 horas, com barbeiro e secretária a bordo.",
+         "The rich man's train to the Riviera: Paris–Marseille in just over 9 hours, with a barber and a secretary on board.")),
+    ("tee_etoile_nord", "TEE Étoile du Nord", "TEE Étoile du Nord", 1957, 5, "diesel", [
+        tr("paris", "bruxelles", 1957, "planicie"), tr("bruxelles", "amsterdam", 1957, "planicie"),
+    ], T("Um dos primeiros Trans Europ Express: trens a diesel de luxo, só primeira classe, ligando as capitais.",
+         "One of the first Trans Europ Express trains: luxury diesel trains, first class only, linking the capitals.")),
+    ("tee_rheingold", "Rheingold", "Rheingold", 1951, 3, "diesel", [
+        tr("amsterdam", "koln", 1951, "planicie"), tr("koln", "zurich", 1951, "vale", [[7.6, 50.36], [8.27, 50.0], [8.47, 49.49], [7.6, 47.56]]),
+    ], T("Subia o vale do Reno com um vagão de teto de vidro para ver os castelos e as vinhas.",
+         "It ran up the Rhine valley with a glass-roofed dome car for the castles and vineyards.")),
+    ("tee_parsifal", "TEE Parsifal", "TEE Parsifal", 1957, 7, "diesel", [
+        tr("paris", "koln", 1957, "colinas"), tr("koln", "hamburg", 1957, "planicie"),
+    ], T("Paris–Colônia–Hamburgo: o TEE que ligava a França ao norte da Alemanha.",
+         "Paris–Cologne–Hamburg: the TEE linking France to northern Germany.")),
+    ("settebello", "Settebello", "Settebello", 1953, 1, "diesel", [
+        tr("milano", "bologna", 1953, "planicie"), tr("bologna", "firenze", 1934, "montanhas"),
+    ], T("O trem italiano com a cabine do maquinista no teto e um mirante na frente, pela Direttissima dos Apeninos.",
+         "The Italian train with the driver's cab on the roof and a lounge at the front, over the Apennine Direttissima.")),
+    # Elétrica
+    ("tgv_sud_est", "TGV Sudeste", "TGV Sud-Est", 1981, 4, "eletrico", [
+        tr("paris", "lyon", 1981, "colinas"),
+    ], T("A primeira linha de alta velocidade da Europa: Paris–Lyon em 2 horas, a 260 km/h.",
+         "Europe's first high-speed line: Paris–Lyon in 2 hours at 260 km/h.")),
+    ("tgv_atlantique", "TGV Atlântico", "TGV Atlantique", 1989, 6, "eletrico", [
+        tr("paris", "bordeaux", 1989, "planicie"),
+    ], T("Em 1990, um TGV desta linha bateu o recorde mundial: 515 km/h.",
+         "In 1990 a TGV on this line set the world speed record: 515 km/h.")),
+    ("nbs_hannover", "Nova linha Hannover–Würzburg", "Hanover–Würzburg high-speed line", 1988, 8, "eletrico", [
+        tr("hannover", "frankfurt", 1988, "colinas"),
+    ], T("A primeira linha nova da Alemanha Ocidental para os ICE: túneis e viadutos atravessando os morros do centro do país.",
+         "West Germany's first new line for the ICE: tunnels and viaducts across the hills of central Germany.")),
+    ("direttissima_roma", "Direttissima Roma–Florença", "Rome–Florence Direttissima", 1977, 2, "eletrico", [
+        tr("firenze", "roma", 1977, "colinas"),
+    ], T("A primeira linha de alta velocidade da Europa a abrir obras, em 1970; o Pendolino corria nela.",
+         "The first European high-speed line to start construction, in 1970; the Pendolino ran on it.")),
+    # Alta velocidade
+    ("ave_sevilla", "AVE Madri–Sevilha", "AVE Madrid–Seville", 1992, 3, "alta", [
+        tr("madrid", "cordoba", 1992, "montanhas"), tr("cordoba", "sevilla", 1992, "vale"),
+    ], T("Inaugurado para a Expo 92 de Sevilha, com trens franceses e bitola europeia.",
+         "Opened for Seville's Expo 92, with French trains and European gauge.")),
+    ("eurotunnel", "Túnel da Mancha", "Channel Tunnel", 1994, 5, "alta", [
+        tr("london", "lille", 1994, "tunel_base"), tr("lille", "paris", 1993, "planicie"),
+    ], T("Cinquenta quilômetros sob o mar: Londres–Paris em pouco mais de 2 horas.",
+         "Fifty kilometres under the sea: London–Paris in just over 2 hours.")),
+    ("oresund", "Ponte do Øresund", "Øresund Bridge", 2000, 7, "alta", [
+        tr("kobenhavn", "malmo", 2000, "mar"),
+    ], T("Ponte e túnel entre a Dinamarca e a Suécia: um trem a cada 20 minutos sobre o estreito.",
+         "A bridge and tunnel between Denmark and Sweden: a train every 20 minutes over the strait.")),
+    ("roma_napoli_av", "Roma–Nápoles AV", "Rome–Naples HSR", 2005, 1, "alta", [
+        tr("roma", "napoli", 2005, "colinas"),
+    ], T("O primeiro trecho da rede italiana de alta velocidade, a 300 km/h.",
+         "The first stretch of Italy's high-speed network, at 300 km/h.")),
+    ("lgv_est", "LGV Leste", "LGV Est", 2007, 4, "alta", [
+        tr("paris", "strasbourg", 2007, "colinas"),
+    ], T("Paris–Estrasburgo em 1h46. Em 2007, um trem de testes chegou a 574,8 km/h aqui.",
+         "Paris–Strasbourg in 1h46. In 2007 a test train reached 574.8 km/h here.")),
+    ("ave_barcelona", "AVE Madri–Barcelona", "AVE Madrid–Barcelona", 2008, 6, "alta", [
+        tr("madrid", "zaragoza", 2003, "planicie"), tr("zaragoza", "barcelona", 2008, "colinas"),
+    ], T("Ligou as duas maiores cidades da Espanha em 2h30 e derrubou a ponte aérea.",
+         "It linked Spain's two largest cities in 2h30 and beat the air shuttle.")),
+    ("hsl_zuid", "HSL-Zuid", "HSL-Zuid", 2009, 8, "alta", [
+        tr("amsterdam", "rotterdam", 2009, "planicie"), tr("rotterdam", "antwerpen", 2009, "planicie"),
+    ], T("A alta velocidade holandesa, com túnel sob o Coração Verde para não cortar os campos.",
+         "The Dutch high-speed line, with a tunnel under the Green Heart so as not to cut the fields.")),
+    ("vde8", "Berlim–Munique", "Berlin–Munich", 2017, 3, "alta", [
+        tr("berlin", "leipzig", 2006, "planicie"), tr("leipzig", "munchen", 2017, "montanhas"),
+    ], T("Cruzou a Floresta da Turíngia com dezenas de túneis e viadutos: Berlim–Munique em menos de 4 horas.",
+         "It crossed the Thuringian Forest with dozens of tunnels and viaducts: Berlin–Munich in under 4 hours.")),
+]
+# degrau das linhas de era: acima da última onda histórica (preço e prazo de retorno maiores)
+DEGRAU_ERA = {"diesel": 6, "eletrico": 7, "alta": 9}  # degrau fixo (ajustado no simulador, tools/sim)
+
 for item in LINHAS:
     lid, nome, ano, cor, degrau, trechos, nota = item[:7]
     for t in trechos:
@@ -456,6 +537,21 @@ for item in LINHAS:
     if len(item) > 7:
         l["projeto"] = item[7]
     linhas.append(l)
+
+_max_degrau = max(l["degrau"] for l in linhas if not l.get("projeto"))
+for lid, nome, nomeEn, ano, cor, era, trechos, nota in ERA_LINHAS:
+    for t in trechos:
+        assert t["de"] in ids and t["para"] in ids, (lid, t)
+    linhas.append({"id": lid, "nome": nome, "nomeEn": nomeEn, "ano": ano, "cor": cor, "trechos": trechos,
+                   "degrau": DEGRAU_ERA[era], "nota": nota, "era": era})
+
+# 0.1.4: estudos duram metade e abrem uma era antes (o fim do jogo não fica só esperando pesquisa)
+_ERA_ANTES = {"diesel": None, "eletrico": "diesel", "alta": "eletrico"}
+for _p in PROJETOS:
+    _r = _p.get("requer") or {}
+    if _r.get("era"):
+        _r["era"] = _ERA_ANTES[_r["era"]]
+    _p["minutos"] = round(_p["minutos"] * 0.5)
 
 for p in PROJETOS:
     if p["id"] in NOMES_EN:
@@ -475,7 +571,7 @@ dados = {
     "foco": ["stockton_darlington", "liverpool_manchester", "london_birmingham", "grand_junction"],
     # Como nos EUA: Diesel com metade das históricas; Elétrica = as 50 históricas + HS2;
     # Alta Velocidade = + Rail Baltica e Fehmarnbelt.
-    "metasEra": {"diesel": 25, "eletrico": 51, "alta": 53},
+    "metasEra": {"diesel": 25, "eletrico": 56, "alta": 62},
     "estados": ESTADOS,
     "regioes": REGIOES,
 }

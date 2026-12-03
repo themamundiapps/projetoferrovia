@@ -14,8 +14,8 @@ return {
 	},
 	metasEra = {
 		diesel = 15,
-		eletrico = 29,
-		alta = 31,
+		eletrico = 34,
+		alta = 41,
 	},
 	terrenos = {
 		planicie = { nome = "Planície", nomes = { pt = "Planície", en = "Plains" }, custo = 1 },
@@ -67,6 +67,7 @@ return {
 		st_augustine = { nome = "St. Augustine", nomeEn = nil, pos = Vector2.new(1606.0, 980.6), lon = -81.31, lat = 29.89, porte = 1, produz = nil, porto = false, paisagem = "eua_costa", estado = "Flórida", estadoEn = "Flórida", regiao = "s", historia = { pt = "A cidade mais antiga do país, fundada pelos espanhóis em 1565.", en = "The oldest city in the country, founded by the Spanish in 1565." } },
 		daytona = { nome = "Daytona", nomeEn = nil, pos = Vector2.new(1621.7, 1008.6), lon = -81.02, lat = 29.21, porte = 1, produz = nil, porto = false, paisagem = "eua_costa", estado = "Flórida", estadoEn = "Flórida", regiao = "s", historia = { pt = "Praia de areia dura onde, mais tarde, se correu de carro.", en = "A hard-sand beach where cars would later race." } },
 		west_palm = { nome = "West Palm Beach", nomeEn = nil, pos = Vector2.new(1677.3, 1111.4), lon = -80.05, lat = 26.71, porte = 2, produz = nil, porto = false, paisagem = "eua_costa", estado = "Flórida", estadoEn = "Flórida", regiao = "s", historia = { pt = "Criada por Flagler para os trabalhadores dos seus hotéis de luxo.", en = "Created by Flagler for the workers of his luxury hotels." } },
+		orlando = { nome = "Orlando", nomeEn = nil, pos = Vector2.new(1612.5, 1040.1), lon = -81.38, lat = 28.54, porte = 4, produz = nil, porto = false, paisagem = nil, estado = "Flórida", estadoEn = "Flórida", regiao = "s", historia = { pt = "Cidade de laranjais que virou a capital dos parques temáticos; o trem rápido chegou em 2023.", en = "An orange-grove town turned theme-park capital; the fast train arrived in 2023." } },
 		miami = { nome = "Miami", nomeEn = nil, pos = Vector2.new(1678.7, 1153.6), lon = -80.19, lat = 25.76, porte = 4, produz = "acucar", porto = true, paisagem = nil, estado = "Flórida", estadoEn = "Flórida", regiao = "s", historia = { pt = "Era um posto à beira da baía até o trem de Flagler chegar, em 1896.", en = "A trading post on the bay until Flagler's train arrived in 1896." } },
 		key_west = { nome = "Key West", nomeEn = nil, pos = Vector2.new(1623.2, 1215.6), lon = -81.78, lat = 24.56, porte = 1, produz = nil, porto = true, paisagem = "eua_costa", estado = "Flórida", estadoEn = "Flórida", regiao = "s", historia = { pt = "Em 1912 a Overseas Railroad chegou aqui sobre o mar, de ilha em ilha.", en = "In 1912 the Overseas Railroad reached it across the sea, island by island." } },
 		louisville = { nome = "Louisville", nomeEn = nil, pos = Vector2.new(1396.4, 631.9), lon = -85.76, lat = 38.25, porte = 3, produz = nil, porto = true, paisagem = nil, estado = "Kentucky", estadoEn = "Kentucky", regiao = "s", historia = { pt = "Porto fluvial no rio Ohio e sede da Louisville and Nashville.", en = "A river port on the Ohio and home of the Louisville and Nashville." } },
@@ -385,13 +386,119 @@ return {
 			},
 		},
 		{
-			id = "texas_central", nome = "Texas Central", nomeEn = nil, ano = 2030, cor = 5, ordem = 29, degrau = 6, projeto = "texas_central", nota = { pt = "Trem-bala planejado entre Dallas e Houston, em 90 minutos, com tecnologia do Shinkansen japonês.", en = "A planned bullet train between Dallas and Houston in 90 minutes, using Japanese Shinkansen technology." },
+			id = "pioneer_zephyr", nome = "Pioneer Zephyr", nomeEn = "Pioneer Zephyr", ano = 1934, cor = 4, ordem = 29, degrau = 6, projeto = nil, era = "diesel", nota = { pt = "O primeiro streamliner a diesel: em 1934 fez Denver–Chicago sem parar, em 13 horas.", en = "The first diesel streamliner: in 1934 it ran Denver–Chicago non-stop in 13 hours." },
+			trechos = {
+				{ id = "pioneer_zephyr_1", de = "chicago", para = "omaha", ano = 1934, km = 867, terreno = "planicie", custo = 994118, degrau = 6 },
+				{ id = "pioneer_zephyr_2", de = "omaha", para = "denver", ano = 1934, km = 980, terreno = "planicie", custo = 1123685, degrau = 6 },
+			},
+		},
+		{
+			id = "super_chief", nome = "Super Chief", nomeEn = "Super Chief", ano = 1936, cor = 2, ordem = 30, degrau = 6, projeto = nil, era = "diesel", nota = { pt = "O \"trem das estrelas\": levava os astros de Hollywood de Chicago a Los Angeles.", en = "The \"train of the stars\": it carried Hollywood stars from Chicago to Los Angeles." },
+			trechos = {
+				{ id = "super_chief_1", de = "kansas_city", para = "albuquerque", ano = 1936, km = 1449, terreno = "deserto", custo = 2326029, degrau = 6 },
+				{ id = "super_chief_2", de = "albuquerque", para = "los_angeles", ano = 1936, km = 1334, terreno = "deserto", custo = 2141424, degrau = 6 },
+			},
+		},
+		{
+			id = "city_of_sf", nome = "City of San Francisco", nomeEn = "City of San Francisco", ano = 1936, cor = 6, ordem = 31, degrau = 6, projeto = nil, era = "diesel", nota = { pt = "Streamliner de Chicago à baía de São Francisco, cruzando a Sierra Nevada.", en = "A streamliner from Chicago to the San Francisco Bay, crossing the Sierra Nevada." },
+			trechos = {
+				{ id = "city_of_sf_1", de = "omaha", para = "salt_lake", ano = 1936, km = 1673, terreno = "montanhas", custo = 4603900, degrau = 6 },
+				{ id = "city_of_sf_2", de = "salt_lake", para = "reno", ano = 1936, km = 858, terreno = "deserto", custo = 1377317, degrau = 6 },
+				{ id = "city_of_sf_3", de = "reno", para = "san_francisco", ano = 1936, km = 374, terreno = "montanhas", custo = 1029204, degrau = 6 },
+			},
+		},
+		{
+			id = "silver_meteor", nome = "Silver Meteor", nomeEn = "Silver Meteor", ano = 1939, cor = 8, ordem = 32, degrau = 6, projeto = nil, era = "diesel", nota = { pt = "O primeiro streamliner de Nova York à Flórida, cheio de turistas fugindo do inverno.", en = "The first streamliner from New York to Florida, full of tourists escaping the winter." },
+			trechos = {
+				{ id = "silver_meteor_1", de = "richmond", para = "savannah", ano = 1939, km = 866, terreno = "costa", custo = 1092268, degrau = 6 },
+				{ id = "silver_meteor_2", de = "savannah", para = "jacksonville", ano = 1939, km = 252, terreno = "costa", custo = 317842, degrau = 6 },
+				{ id = "silver_meteor_3", de = "jacksonville", para = "miami", ano = 1939, km = 660, terreno = "costa", custo = 832445, degrau = 6 },
+			},
+		},
+		{
+			id = "texas_special", nome = "Texas Special", nomeEn = "Texas Special", ano = 1948, cor = 3, ordem = 33, degrau = 6, projeto = nil, era = "diesel", nota = { pt = "O streamliner vermelho que ligava St. Louis ao Texas.", en = "The red streamliner linking St. Louis to Texas." },
+			trechos = {
+				{ id = "texas_special_1", de = "st_louis", para = "dallas", ano = 1948, km = 1102, terreno = "colinas", custo = 1769002, degrau = 6 },
+				{ id = "texas_special_2", de = "dallas", para = "san_antonio", ano = 1948, km = 508, terreno = "planicie", custo = 582482, degrau = 6 },
+			},
+		},
+		{
+			id = "metroliner", nome = "Metroliner", nomeEn = "Metroliner", ano = 1969, cor = 1, ordem = 34, degrau = 7, projeto = nil, era = "eletrico", nota = { pt = "Trens elétricos a 200 km/h entre Nova York e Washington: o primeiro trem rápido dos EUA.", en = "Electric trains at 200 km/h between New York and Washington: America's first fast train." },
+			trechos = {
+				{ id = "metroliner_1", de = "new_york", para = "philadelphia", ano = 1969, km = 163, terreno = "planicie", custo = 448557, degrau = 7 },
+				{ id = "metroliner_2", de = "philadelphia", para = "washington", ano = 1969, km = 247, terreno = "planicie", custo = 679715, degrau = 7 },
+			},
+		},
+		{
+			id = "capitol_limited", nome = "Capitol Limited", nomeEn = "Capitol Limited", ano = 1971, cor = 5, ordem = 35, degrau = 7, projeto = nil, era = "eletrico", nota = { pt = "Um dos primeiros trens da Amtrak, criada em 1971 para salvar o trem de passageiros.", en = "One of Amtrak's first trains; Amtrak was created in 1971 to save passenger rail." },
+			trechos = {
+				{ id = "capitol_limited_1", de = "washington", para = "pittsburgh", ano = 1971, km = 381, terreno = "apalaches", custo = 1782395, degrau = 7 },
+				{ id = "capitol_limited_2", de = "pittsburgh", para = "chicago", ano = 1971, km = 823, terreno = "planicie", custo = 2264800, degrau = 7 },
+			},
+		},
+		{
+			id = "coast_starlight", nome = "Coast Starlight", nomeEn = "Coast Starlight", ano = 1971, cor = 7, ordem = 36, degrau = 7, projeto = nil, era = "eletrico", nota = { pt = "Pela costa do Pacífico, com vagões panorâmicos de dois andares.", en = "Along the Pacific coast, with two-level sightseer lounge cars." },
+			trechos = {
+				{ id = "coast_starlight_1", de = "portland", para = "sacramento", ano = 1971, km = 972, terreno = "montanhas", custo = 6419592, degrau = 7 },
+				{ id = "coast_starlight_2", de = "sacramento", para = "los_angeles", ano = 1971, km = 727, terreno = "vale", custo = 2400743, degrau = 7 },
+			},
+		},
+		{
+			id = "crescent", nome = "Crescent", nomeEn = "Crescent", ano = 1979, cor = 4, ordem = 37, degrau = 7, projeto = nil, era = "eletrico", nota = { pt = "De Washington a Nova Orleans pelo Sul, entre florestas de pinheiros e cidades do algodão.", en = "From Washington to New Orleans through the South, past pine forests and cotton towns." },
+			trechos = {
+				{ id = "crescent_1", de = "washington", para = "charlotte", ano = 1979, km = 663, terreno = "colinas", custo = 2554298, degrau = 7 },
+				{ id = "crescent_2", de = "charlotte", para = "atlanta", ano = 1979, km = 456, terreno = "colinas", custo = 1756802, degrau = 7 },
+				{ id = "crescent_3", de = "atlanta", para = "new_orleans", ano = 1979, km = 853, terreno = "planicie", custo = 2347356, degrau = 7 },
+			},
+		},
+		{
+			id = "california_zephyr", nome = "California Zephyr", nomeEn = "California Zephyr", ano = 1983, cor = 2, ordem = 38, degrau = 7, projeto = nil, era = "eletrico", nota = { pt = "Atravessa as Rochosas pelo Túnel Moffat: talvez a viagem de trem mais bonita do país.", en = "It crosses the Rockies through the Moffat Tunnel: perhaps the most beautiful train ride in the country." },
+			trechos = {
+				{ id = "california_zephyr_1", de = "denver", para = "salt_lake", ano = 1983, km = 745, terreno = "montanhas", custo = 4920367, degrau = 7 },
+			},
+		},
+		{
+			id = "acela", nome = "Acela", nomeEn = "Acela", ano = 2000, cor = 3, ordem = 39, degrau = 9, projeto = nil, era = "alta", nota = { pt = "O trem mais rápido dos EUA, a até 240 km/h no Corredor Nordeste.", en = "America's fastest train, up to 240 km/h on the Northeast Corridor." },
+			trechos = {
+				{ id = "acela_1", de = "boston", para = "new_york", ano = 2000, km = 382, terreno = "costa", custo = 6660525, degrau = 9 },
+				{ id = "acela_2", de = "new_york", para = "baltimore", ano = 2000, km = 341, terreno = "planicie", custo = 5405138, degrau = 9 },
+				{ id = "acela_3", de = "baltimore", para = "washington", ano = 2000, km = 70, terreno = "planicie", custo = 1109559, degrau = 9 },
+			},
+		},
+		{
+			id = "cascades", nome = "Amtrak Cascades", nomeEn = "Amtrak Cascades", ano = 2000, cor = 6, ordem = 40, degrau = 9, projeto = nil, era = "alta", nota = { pt = "Trens Talgo espanhóis no Noroeste do Pacífico, que se inclinam nas curvas.", en = "Spanish Talgo trains in the Pacific Northwest that tilt into the curves." },
+			trechos = {
+				{ id = "cascades_1", de = "seattle", para = "portland", ano = 2000, km = 292, terreno = "vale", custo = 5554136, degrau = 9 },
+				{ id = "cascades_2", de = "portland", para = "eugene", ano = 2000, km = 208, terreno = "vale", custo = 3956371, degrau = 9 },
+			},
+		},
+		{
+			id = "keystone", nome = "Keystone", nomeEn = "Keystone", ano = 2006, cor = 8, ordem = 41, degrau = 9, projeto = nil, era = "alta", nota = { pt = "A antiga linha da Pennsylvania Railroad, refeita para 180 km/h.", en = "The old Pennsylvania Railroad line, rebuilt for 180 km/h." },
+			trechos = {
+				{ id = "keystone_1", de = "philadelphia", para = "harrisburg", ano = 2006, km = 187, terreno = "colinas", custo = 4149751, degrau = 9 },
+			},
+		},
+		{
+			id = "lincoln_service", nome = "Lincoln Service", nomeEn = "Lincoln Service", ano = 2012, cor = 5, ordem = 42, degrau = 9, projeto = nil, era = "alta", nota = { pt = "Chicago–St. Louis refeita para 177 km/h pela pradaria de Illinois.", en = "Chicago–St. Louis rebuilt for 177 km/h across the Illinois prairie." },
+			trechos = {
+				{ id = "lincoln_service_1", de = "chicago", para = "st_louis", ano = 2012, km = 528, terreno = "planicie", custo = 8369246, degrau = 9 },
+			},
+		},
+		{
+			id = "brightline", nome = "Brightline", nomeEn = "Brightline", ano = 2018, cor = 1, ordem = 43, degrau = 9, projeto = nil, era = "alta", nota = { pt = "O primeiro trem rápido privado dos EUA em um século, de Miami a Orlando.", en = "America's first private fast train in a century, from Miami to Orlando." },
+			trechos = {
+				{ id = "brightline_1", de = "miami", para = "west_palm", ano = 2018, km = 133, terreno = "costa", custo = 2318979, degrau = 9 },
+				{ id = "brightline_2", de = "west_palm", para = "orlando", ano = 2023, km = 303, terreno = "pantano", custo = 7204209, degrau = 9 },
+			},
+		},
+		{
+			id = "texas_central", nome = "Texas Central", nomeEn = nil, ano = 2030, cor = 5, ordem = 44, degrau = 6, projeto = "texas_central", nota = { pt = "Trem-bala planejado entre Dallas e Houston, em 90 minutos, com tecnologia do Shinkansen japonês.", en = "A planned bullet train between Dallas and Houston in 90 minutes, using Japanese Shinkansen technology." },
 			trechos = {
 				{ id = "texas_central_1", de = "dallas", para = "houston", ano = 2030, km = 453, terreno = "planicie", custo = 519418, degrau = 6 },
 			},
 		},
 		{
-			id = "chsr", nome = "Alta Velocidade da Califórnia", nomeEn = "California High-Speed Rail", ano = 2033, cor = 7, ordem = 30, degrau = 7, projeto = "chsr", nota = { pt = "Aprovada pelos eleitores em 2008, a linha São Francisco–Los Angeles começou pelo Vale Central e segue em obras.", en = "Approved by voters in 2008, the San Francisco–Los Angeles line started in the Central Valley and is still under construction." },
+			id = "chsr", nome = "Alta Velocidade da Califórnia", nomeEn = "California High-Speed Rail", ano = 2033, cor = 7, ordem = 45, degrau = 7, projeto = "chsr", nota = { pt = "Aprovada pelos eleitores em 2008, a linha São Francisco–Los Angeles começou pelo Vale Central e segue em obras.", en = "Approved by voters in 2008, the San Francisco–Los Angeles line started in the Central Valley and is still under construction." },
 			trechos = {
 				{ id = "chsr_1", de = "san_francisco", para = "fresno", ano = 2033, km = 350, terreno = "vale", custo = 1155791, degrau = 7, via = { Vector2.new(138.3, 552.6), Vector2.new(143.9, 562.1), Vector2.new(151.2, 569.7), Vector2.new(157.1, 586.7), Vector2.new(180.2, 595.3) } },
 				{ id = "chsr_2", de = "fresno", para = "bakersfield", ano = 2030, km = 209, terreno = "vale", custo = 690172, degrau = 7 },
@@ -399,13 +506,13 @@ return {
 			},
 		},
 		{
-			id = "brightline_west", nome = "Brightline West", nomeEn = nil, ano = 2028, cor = 2, ordem = 31, degrau = 7, projeto = "brightline_west", nota = { pt = "Trem rápido de Las Vegas ao sul da Califórnia pelo canteiro da rodovia I-15, em obras desde 2024.", en = "A fast train from Las Vegas to Southern California along the I-15 median, under construction since 2024." },
+			id = "brightline_west", nome = "Brightline West", nomeEn = nil, ano = 2028, cor = 2, ordem = 46, degrau = 7, projeto = "brightline_west", nota = { pt = "Trem rápido de Las Vegas ao sul da Califórnia pelo canteiro da rodovia I-15, em obras desde 2024.", en = "A fast train from Las Vegas to Southern California along the I-15 median, under construction since 2024." },
 			trechos = {
 				{ id = "brightline_west_1", de = "las_vegas", para = "los_angeles", ano = 2028, km = 471, terreno = "deserto", custo = 1814592, degrau = 7, via = { Vector2.new(338.2, 695.3), Vector2.new(296.9, 716.1), Vector2.new(272.9, 740.5) } },
 			},
 		},
 		{
-			id = "ne_maglev", nome = "Maglev do Nordeste", nomeEn = "Northeast Maglev", ano = 2040, cor = 8, ordem = 32, degrau = 8, projeto = "ne_maglev", nota = { pt = "Trem de levitação magnética planejado de Washington a Baltimore; a extensão até Nova York é o sonho seguinte.", en = "A magnetic levitation train planned from Washington to Baltimore; the extension to New York is the next dream." },
+			id = "ne_maglev", nome = "Maglev do Nordeste", nomeEn = "Northeast Maglev", ano = 2040, cor = 8, ordem = 47, degrau = 8, projeto = "ne_maglev", nota = { pt = "Trem de levitação magnética planejado de Washington a Baltimore; a extensão até Nova York é o sonho seguinte.", en = "A magnetic levitation train planned from Washington to Baltimore; the extension to New York is the next dream." },
 			trechos = {
 				{ id = "ne_maglev_1", de = "washington", para = "baltimore", ano = 2040, km = 70, terreno = "costa", custo = 508548, degrau = 8 },
 				{ id = "ne_maglev_2", de = "baltimore", para = "philadelphia", ano = 2040, km = 179, terreno = "costa", custo = 1300430, degrau = 8 },
@@ -413,7 +520,7 @@ return {
 			},
 		},
 		{
-			id = "midwest_hsr", nome = "Trem-bala do Meio-Oeste", nomeEn = "Midwest Bullet Train", ano = 2045, cor = 4, ordem = 33, degrau = 8, projeto = "midwest_hsr", nota = { pt = "E se Chicago fosse o centro de uma rede de trens-bala, como Paris na França?", en = "What if Chicago were the hub of a bullet-train network, like Paris in France?" },
+			id = "midwest_hsr", nome = "Trem-bala do Meio-Oeste", nomeEn = "Midwest Bullet Train", ano = 2045, cor = 4, ordem = 48, degrau = 8, projeto = "midwest_hsr", nota = { pt = "E se Chicago fosse o centro de uma rede de trens-bala, como Paris na França?", en = "What if Chicago were the hub of a bullet-train network, like Paris in France?" },
 			trechos = {
 				{ id = "midwest_hsr_1", de = "chicago", para = "indianapolis", ano = 2045, km = 332, terreno = "planicie", custo = 2192700, degrau = 8 },
 				{ id = "midwest_hsr_2", de = "indianapolis", para = "cincinnati", ano = 2045, km = 200, terreno = "planicie", custo = 1320904, degrau = 8 },
@@ -421,11 +528,11 @@ return {
 		},
 	},
 	projetos = {
-		{ id = "texas_central", nome = "Texas Central", nomeEn = nil, emoji = "velocidade", linha = "texas_central", custo = 2500000, segundos = 4800, ficticio = false, descricao = { pt = "Trem-bala entre Dallas e Houston, planejado nos anos 2010 com a tecnologia do Shinkansen. Esbarrou em fazendeiros e na Justiça.", en = "A bullet train between Dallas and Houston, planned in the 2010s with Shinkansen technology. It ran into landowners and the courts." }, requer = { linhasCompletas = nil, era = "diesel", projeto = nil } },
-		{ id = "chsr", nome = "Alta Velocidade da Califórnia", nomeEn = "California High-Speed Rail", emoji = "velocidade", linha = "chsr", custo = 8000000, segundos = 14400, ficticio = false, descricao = { pt = "São Francisco a Los Angeles em menos de 3 horas. As obras começaram em 2015 e seguem no Vale Central.", en = "San Francisco to Los Angeles in under 3 hours. Construction began in 2015 and continues in the Central Valley." }, requer = { linhasCompletas = nil, era = "eletrico", projeto = nil } },
-		{ id = "brightline_west", nome = "Brightline West", nomeEn = nil, emoji = "velocidade", linha = "brightline_west", custo = 12000000, segundos = 14400, ficticio = false, descricao = { pt = "Trem rápido privado de Las Vegas até o sul da Califórnia, pelo meio da rodovia I-15.", en = "A private fast train from Las Vegas to Southern California, along the middle of the I-15 highway." }, requer = { linhasCompletas = nil, era = "eletrico", projeto = "chsr" } },
-		{ id = "ne_maglev", nome = "Maglev do Nordeste", nomeEn = "Northeast Maglev", emoji = "velocidade", linha = "ne_maglev", custo = 30000000, segundos = 10800, ficticio = false, descricao = { pt = "Trem de levitação magnética de Washington a Nova York em uma hora. Hoje só existe no papel.", en = "A magnetic levitation train from Washington to New York in one hour. Today it only exists on paper." }, requer = { linhasCompletas = nil, era = "alta", projeto = nil } },
-		{ id = "midwest_hsr", nome = "Trem-bala do Meio-Oeste", nomeEn = "Midwest Bullet Train", emoji = "velocidade", linha = "midwest_hsr", custo = 40000000, segundos = 10800, ficticio = true, descricao = { pt = "E se? Uma rede de trens-bala saindo de Chicago para as cidades do Meio-Oeste.", en = "What if? A bullet-train network radiating from Chicago to the Midwestern cities." }, requer = { linhasCompletas = nil, era = "alta", projeto = "ne_maglev" } },
+		{ id = "texas_central", nome = "Texas Central", nomeEn = nil, emoji = "velocidade", linha = "texas_central", custo = 2500000, segundos = 2400, ficticio = false, descricao = { pt = "Trem-bala entre Dallas e Houston, planejado nos anos 2010 com a tecnologia do Shinkansen. Esbarrou em fazendeiros e na Justiça.", en = "A bullet train between Dallas and Houston, planned in the 2010s with Shinkansen technology. It ran into landowners and the courts." }, requer = { linhasCompletas = nil, era = nil, projeto = nil } },
+		{ id = "chsr", nome = "Alta Velocidade da Califórnia", nomeEn = "California High-Speed Rail", emoji = "velocidade", linha = "chsr", custo = 8000000, segundos = 7200, ficticio = false, descricao = { pt = "São Francisco a Los Angeles em menos de 3 horas. As obras começaram em 2015 e seguem no Vale Central.", en = "San Francisco to Los Angeles in under 3 hours. Construction began in 2015 and continues in the Central Valley." }, requer = { linhasCompletas = nil, era = "diesel", projeto = nil } },
+		{ id = "brightline_west", nome = "Brightline West", nomeEn = nil, emoji = "velocidade", linha = "brightline_west", custo = 12000000, segundos = 7200, ficticio = false, descricao = { pt = "Trem rápido privado de Las Vegas até o sul da Califórnia, pelo meio da rodovia I-15.", en = "A private fast train from Las Vegas to Southern California, along the middle of the I-15 highway." }, requer = { linhasCompletas = nil, era = "diesel", projeto = "chsr" } },
+		{ id = "ne_maglev", nome = "Maglev do Nordeste", nomeEn = "Northeast Maglev", emoji = "velocidade", linha = "ne_maglev", custo = 30000000, segundos = 5400, ficticio = false, descricao = { pt = "Trem de levitação magnética de Washington a Nova York em uma hora. Hoje só existe no papel.", en = "A magnetic levitation train from Washington to New York in one hour. Today it only exists on paper." }, requer = { linhasCompletas = nil, era = "eletrico", projeto = nil } },
+		{ id = "midwest_hsr", nome = "Trem-bala do Meio-Oeste", nomeEn = "Midwest Bullet Train", emoji = "velocidade", linha = "midwest_hsr", custo = 40000000, segundos = 5400, ficticio = true, descricao = { pt = "E se? Uma rede de trens-bala saindo de Chicago para as cidades do Meio-Oeste.", en = "What if? A bullet-train network radiating from Chicago to the Midwestern cities." }, requer = { linhasCompletas = nil, era = "eletrico", projeto = "ne_maglev" } },
 	},
 	rotulos = {
 		{ tipo = "estado", texto = "C A L I F Ó R N I A", textoEn = "C A L I F O R N I A", pos = Vector2.new(227.1, 595.9), angulo = -28, zoomMin = 0, zoomMax = 4 },

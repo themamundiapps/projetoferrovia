@@ -3166,6 +3166,447 @@
       },
       "nomeEn": "Strait of Messina Bridge",
       "projeto": "messina"
+    },
+    {
+      "id": "tee_mistral",
+      "nome": "TEE Mistral",
+      "nomeEn": "TEE Mistral",
+      "ano": 1950,
+      "cor": 2,
+      "trechos": [
+        {
+          "de": "paris",
+          "para": "dijon",
+          "ano": 1950,
+          "terreno": "colinas"
+        },
+        {
+          "de": "dijon",
+          "para": "lyon",
+          "ano": 1950,
+          "terreno": "vale"
+        },
+        {
+          "de": "lyon",
+          "para": "marseille",
+          "ano": 1950,
+          "terreno": "vale"
+        }
+      ],
+      "degrau": 6,
+      "nota": {
+        "pt": "O trem dos ricos rumo à Riviera: Paris–Marselha em pouco mais de 9 horas, com barbeiro e secretária a bordo.",
+        "en": "The rich man's train to the Riviera: Paris–Marseille in just over 9 hours, with a barber and a secretary on board."
+      },
+      "era": "diesel"
+    },
+    {
+      "id": "tee_etoile_nord",
+      "nome": "TEE Étoile du Nord",
+      "nomeEn": "TEE Étoile du Nord",
+      "ano": 1957,
+      "cor": 5,
+      "trechos": [
+        {
+          "de": "paris",
+          "para": "bruxelles",
+          "ano": 1957,
+          "terreno": "planicie"
+        },
+        {
+          "de": "bruxelles",
+          "para": "amsterdam",
+          "ano": 1957,
+          "terreno": "planicie"
+        }
+      ],
+      "degrau": 6,
+      "nota": {
+        "pt": "Um dos primeiros Trans Europ Express: trens a diesel de luxo, só primeira classe, ligando as capitais.",
+        "en": "One of the first Trans Europ Express trains: luxury diesel trains, first class only, linking the capitals."
+      },
+      "era": "diesel"
+    },
+    {
+      "id": "tee_rheingold",
+      "nome": "Rheingold",
+      "nomeEn": "Rheingold",
+      "ano": 1951,
+      "cor": 3,
+      "trechos": [
+        {
+          "de": "amsterdam",
+          "para": "koln",
+          "ano": 1951,
+          "terreno": "planicie"
+        },
+        {
+          "de": "koln",
+          "para": "zurich",
+          "ano": 1951,
+          "terreno": "vale",
+          "via": [
+            [
+              7.6,
+              50.36
+            ],
+            [
+              8.27,
+              50.0
+            ],
+            [
+              8.47,
+              49.49
+            ],
+            [
+              7.6,
+              47.56
+            ]
+          ]
+        }
+      ],
+      "degrau": 6,
+      "nota": {
+        "pt": "Subia o vale do Reno com um vagão de teto de vidro para ver os castelos e as vinhas.",
+        "en": "It ran up the Rhine valley with a glass-roofed dome car for the castles and vineyards."
+      },
+      "era": "diesel"
+    },
+    {
+      "id": "tee_parsifal",
+      "nome": "TEE Parsifal",
+      "nomeEn": "TEE Parsifal",
+      "ano": 1957,
+      "cor": 7,
+      "trechos": [
+        {
+          "de": "paris",
+          "para": "koln",
+          "ano": 1957,
+          "terreno": "colinas"
+        },
+        {
+          "de": "koln",
+          "para": "hamburg",
+          "ano": 1957,
+          "terreno": "planicie"
+        }
+      ],
+      "degrau": 6,
+      "nota": {
+        "pt": "Paris–Colônia–Hamburgo: o TEE que ligava a França ao norte da Alemanha.",
+        "en": "Paris–Cologne–Hamburg: the TEE linking France to northern Germany."
+      },
+      "era": "diesel"
+    },
+    {
+      "id": "settebello",
+      "nome": "Settebello",
+      "nomeEn": "Settebello",
+      "ano": 1953,
+      "cor": 1,
+      "trechos": [
+        {
+          "de": "milano",
+          "para": "bologna",
+          "ano": 1953,
+          "terreno": "planicie"
+        },
+        {
+          "de": "bologna",
+          "para": "firenze",
+          "ano": 1934,
+          "terreno": "montanhas"
+        }
+      ],
+      "degrau": 6,
+      "nota": {
+        "pt": "O trem italiano com a cabine do maquinista no teto e um mirante na frente, pela Direttissima dos Apeninos.",
+        "en": "The Italian train with the driver's cab on the roof and a lounge at the front, over the Apennine Direttissima."
+      },
+      "era": "diesel"
+    },
+    {
+      "id": "tgv_sud_est",
+      "nome": "TGV Sudeste",
+      "nomeEn": "TGV Sud-Est",
+      "ano": 1981,
+      "cor": 4,
+      "trechos": [
+        {
+          "de": "paris",
+          "para": "lyon",
+          "ano": 1981,
+          "terreno": "colinas"
+        }
+      ],
+      "degrau": 7,
+      "nota": {
+        "pt": "A primeira linha de alta velocidade da Europa: Paris–Lyon em 2 horas, a 260 km/h.",
+        "en": "Europe's first high-speed line: Paris–Lyon in 2 hours at 260 km/h."
+      },
+      "era": "eletrico"
+    },
+    {
+      "id": "tgv_atlantique",
+      "nome": "TGV Atlântico",
+      "nomeEn": "TGV Atlantique",
+      "ano": 1989,
+      "cor": 6,
+      "trechos": [
+        {
+          "de": "paris",
+          "para": "bordeaux",
+          "ano": 1989,
+          "terreno": "planicie"
+        }
+      ],
+      "degrau": 7,
+      "nota": {
+        "pt": "Em 1990, um TGV desta linha bateu o recorde mundial: 515 km/h.",
+        "en": "In 1990 a TGV on this line set the world speed record: 515 km/h."
+      },
+      "era": "eletrico"
+    },
+    {
+      "id": "nbs_hannover",
+      "nome": "Nova linha Hannover–Würzburg",
+      "nomeEn": "Hanover–Würzburg high-speed line",
+      "ano": 1988,
+      "cor": 8,
+      "trechos": [
+        {
+          "de": "hannover",
+          "para": "frankfurt",
+          "ano": 1988,
+          "terreno": "colinas"
+        }
+      ],
+      "degrau": 7,
+      "nota": {
+        "pt": "A primeira linha nova da Alemanha Ocidental para os ICE: túneis e viadutos atravessando os morros do centro do país.",
+        "en": "West Germany's first new line for the ICE: tunnels and viaducts across the hills of central Germany."
+      },
+      "era": "eletrico"
+    },
+    {
+      "id": "direttissima_roma",
+      "nome": "Direttissima Roma–Florença",
+      "nomeEn": "Rome–Florence Direttissima",
+      "ano": 1977,
+      "cor": 2,
+      "trechos": [
+        {
+          "de": "firenze",
+          "para": "roma",
+          "ano": 1977,
+          "terreno": "colinas"
+        }
+      ],
+      "degrau": 7,
+      "nota": {
+        "pt": "A primeira linha de alta velocidade da Europa a abrir obras, em 1970; o Pendolino corria nela.",
+        "en": "The first European high-speed line to start construction, in 1970; the Pendolino ran on it."
+      },
+      "era": "eletrico"
+    },
+    {
+      "id": "ave_sevilla",
+      "nome": "AVE Madri–Sevilha",
+      "nomeEn": "AVE Madrid–Seville",
+      "ano": 1992,
+      "cor": 3,
+      "trechos": [
+        {
+          "de": "madrid",
+          "para": "cordoba",
+          "ano": 1992,
+          "terreno": "montanhas"
+        },
+        {
+          "de": "cordoba",
+          "para": "sevilla",
+          "ano": 1992,
+          "terreno": "vale"
+        }
+      ],
+      "degrau": 9,
+      "nota": {
+        "pt": "Inaugurado para a Expo 92 de Sevilha, com trens franceses e bitola europeia.",
+        "en": "Opened for Seville's Expo 92, with French trains and European gauge."
+      },
+      "era": "alta"
+    },
+    {
+      "id": "eurotunnel",
+      "nome": "Túnel da Mancha",
+      "nomeEn": "Channel Tunnel",
+      "ano": 1994,
+      "cor": 5,
+      "trechos": [
+        {
+          "de": "london",
+          "para": "lille",
+          "ano": 1994,
+          "terreno": "tunel_base"
+        },
+        {
+          "de": "lille",
+          "para": "paris",
+          "ano": 1993,
+          "terreno": "planicie"
+        }
+      ],
+      "degrau": 9,
+      "nota": {
+        "pt": "Cinquenta quilômetros sob o mar: Londres–Paris em pouco mais de 2 horas.",
+        "en": "Fifty kilometres under the sea: London–Paris in just over 2 hours."
+      },
+      "era": "alta"
+    },
+    {
+      "id": "oresund",
+      "nome": "Ponte do Øresund",
+      "nomeEn": "Øresund Bridge",
+      "ano": 2000,
+      "cor": 7,
+      "trechos": [
+        {
+          "de": "kobenhavn",
+          "para": "malmo",
+          "ano": 2000,
+          "terreno": "mar"
+        }
+      ],
+      "degrau": 9,
+      "nota": {
+        "pt": "Ponte e túnel entre a Dinamarca e a Suécia: um trem a cada 20 minutos sobre o estreito.",
+        "en": "A bridge and tunnel between Denmark and Sweden: a train every 20 minutes over the strait."
+      },
+      "era": "alta"
+    },
+    {
+      "id": "roma_napoli_av",
+      "nome": "Roma–Nápoles AV",
+      "nomeEn": "Rome–Naples HSR",
+      "ano": 2005,
+      "cor": 1,
+      "trechos": [
+        {
+          "de": "roma",
+          "para": "napoli",
+          "ano": 2005,
+          "terreno": "colinas"
+        }
+      ],
+      "degrau": 9,
+      "nota": {
+        "pt": "O primeiro trecho da rede italiana de alta velocidade, a 300 km/h.",
+        "en": "The first stretch of Italy's high-speed network, at 300 km/h."
+      },
+      "era": "alta"
+    },
+    {
+      "id": "lgv_est",
+      "nome": "LGV Leste",
+      "nomeEn": "LGV Est",
+      "ano": 2007,
+      "cor": 4,
+      "trechos": [
+        {
+          "de": "paris",
+          "para": "strasbourg",
+          "ano": 2007,
+          "terreno": "colinas"
+        }
+      ],
+      "degrau": 9,
+      "nota": {
+        "pt": "Paris–Estrasburgo em 1h46. Em 2007, um trem de testes chegou a 574,8 km/h aqui.",
+        "en": "Paris–Strasbourg in 1h46. In 2007 a test train reached 574.8 km/h here."
+      },
+      "era": "alta"
+    },
+    {
+      "id": "ave_barcelona",
+      "nome": "AVE Madri–Barcelona",
+      "nomeEn": "AVE Madrid–Barcelona",
+      "ano": 2008,
+      "cor": 6,
+      "trechos": [
+        {
+          "de": "madrid",
+          "para": "zaragoza",
+          "ano": 2003,
+          "terreno": "planicie"
+        },
+        {
+          "de": "zaragoza",
+          "para": "barcelona",
+          "ano": 2008,
+          "terreno": "colinas"
+        }
+      ],
+      "degrau": 9,
+      "nota": {
+        "pt": "Ligou as duas maiores cidades da Espanha em 2h30 e derrubou a ponte aérea.",
+        "en": "It linked Spain's two largest cities in 2h30 and beat the air shuttle."
+      },
+      "era": "alta"
+    },
+    {
+      "id": "hsl_zuid",
+      "nome": "HSL-Zuid",
+      "nomeEn": "HSL-Zuid",
+      "ano": 2009,
+      "cor": 8,
+      "trechos": [
+        {
+          "de": "amsterdam",
+          "para": "rotterdam",
+          "ano": 2009,
+          "terreno": "planicie"
+        },
+        {
+          "de": "rotterdam",
+          "para": "antwerpen",
+          "ano": 2009,
+          "terreno": "planicie"
+        }
+      ],
+      "degrau": 9,
+      "nota": {
+        "pt": "A alta velocidade holandesa, com túnel sob o Coração Verde para não cortar os campos.",
+        "en": "The Dutch high-speed line, with a tunnel under the Green Heart so as not to cut the fields."
+      },
+      "era": "alta"
+    },
+    {
+      "id": "vde8",
+      "nome": "Berlim–Munique",
+      "nomeEn": "Berlin–Munich",
+      "ano": 2017,
+      "cor": 3,
+      "trechos": [
+        {
+          "de": "berlin",
+          "para": "leipzig",
+          "ano": 2006,
+          "terreno": "planicie"
+        },
+        {
+          "de": "leipzig",
+          "para": "munchen",
+          "ano": 2017,
+          "terreno": "montanhas"
+        }
+      ],
+      "degrau": 9,
+      "nota": {
+        "pt": "Cruzou a Floresta da Turíngia com dezenas de túneis e viadutos: Berlim–Munique em menos de 4 horas.",
+        "en": "It crossed the Thuringian Forest with dozens of tunnels and viaducts: Berlin–Munich in under 4 hours."
+      },
+      "era": "alta"
     }
   ],
   "rotulos": [
@@ -3588,9 +4029,9 @@
       "nome": "HS2",
       "emoji": "pesquisa",
       "custo": 2500000,
-      "minutos": 80,
+      "minutos": 40,
       "requer": {
-        "era": "diesel"
+        "era": null
       },
       "texto": {
         "pt": "Estudar a nova linha de alta velocidade de Londres a Birmingham e Manchester.",
@@ -3602,9 +4043,9 @@
       "nome": "Rail Baltica",
       "emoji": "pesquisa",
       "custo": 8000000,
-      "minutos": 240,
+      "minutos": 120,
       "requer": {
-        "era": "eletrico"
+        "era": "diesel"
       },
       "texto": {
         "pt": "Estudar a ferrovia em bitola europeia de Varsóvia a Tallinn.",
@@ -3616,9 +4057,9 @@
       "nome": "Túnel do Fehmarnbelt",
       "emoji": "pesquisa",
       "custo": 12000000,
-      "minutos": 240,
+      "minutos": 120,
       "requer": {
-        "era": "eletrico",
+        "era": "diesel",
         "projeto": "rail_baltica"
       },
       "texto": {
@@ -3632,9 +4073,9 @@
       "nome": "Túnel Lyon–Turim",
       "emoji": "pesquisa",
       "custo": 30000000,
-      "minutos": 120,
+      "minutos": 60,
       "requer": {
-        "era": "alta"
+        "era": "eletrico"
       },
       "texto": {
         "pt": "Estudar o túnel de base de 57 km sob os Alpes.",
@@ -3647,10 +4088,10 @@
       "nome": "Ponte do Estreito de Messina",
       "emoji": "pesquisa",
       "custo": 40000000,
-      "minutos": 120,
+      "minutos": 60,
       "ficticio": true,
       "requer": {
-        "era": "alta",
+        "era": "eletrico",
         "projeto": "lyon_turin"
       },
       "texto": {
@@ -3668,8 +4109,8 @@
   ],
   "metasEra": {
     "diesel": 25,
-    "eletrico": 51,
-    "alta": 53
+    "eletrico": 56,
+    "alta": 62
   },
   "estados": {
     "GB": [

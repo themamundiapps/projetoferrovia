@@ -651,11 +651,12 @@ function Interface.atualizarEstado(self: Interface, estado: any)
 	local proxima, liberada = Economia.proximaEra(estado, self.dados)
 	local eraProx = proxima and self.eras and self.eras[proxima.id]
 	if proxima and liberada and eraProx then
-		local podePagar = estado.dinheiro >= proxima.custo
+		local custoEra = Economia.custoEra(proxima, self.dados)
+		local podePagar = estado.dinheiro >= custoEra
 		self.linhaEra.Visible = true
 		local fator = math.round(proxima.multiplicador / Economia.multiplicadorEra(estado))
 		local emoji = (Emojis :: any)["era_" .. proxima.id] or Emojis.era_diesel
-		self.btnEra.Text = L(`{emoji} <b>Modernizar: {eraProx.nome}</b>\nRenda ×{fator} nas linhas · {Economia.formatar(proxima.custo, simbolo)}`, `{emoji} <b>Modernize: {eraProx.nome}</b>\nIncome ×{fator} on lines · {Economia.formatar(proxima.custo, simbolo)}`)
+		self.btnEra.Text = L(`{emoji} <b>Modernizar: {eraProx.nome}</b>\nRenda ×{fator} nas linhas · {Economia.formatar(custoEra, simbolo)}`, `{emoji} <b>Modernize: {eraProx.nome}</b>\nIncome ×{fator} on lines · {Economia.formatar(custoEra, simbolo)}`)
 		Estilo.new(self.era):habilitar(self.btnEra, podePagar)
 	else
 		self.linhaEra.Visible = false
@@ -889,7 +890,10 @@ function Interface._preencher(self: Interface)
 		self.btnConstruir.Active = false
 		self.btnConstruir.AutoButtonColor = false
 		self.btnConstruir.BackgroundTransparency = 0.6
-		if not Economia.linhaLiberada(estado, dados, iLinha) then
+		local eraFalta = Economia.eraQueFalta(estado, dados.linhas[iLinha])
+		if eraFalta then
+			self.lblMotivo.Text = L(`Esta ferrovia é da {eraFalta.nome.pt}: abre quando a sua companhia chegar lá.`, `This railway belongs to the {eraFalta.nome.en}: it opens when your company gets there.`)
+		elseif not Economia.linhaLiberada(estado, dados, iLinha) then
 			self.lblMotivo.Text = L(`Para liberar, complete antes: {table.concat(Economia.faltaParaLiberar(estado, dados, iLinha), ", ")}.`, `To unlock, first finish: {table.concat(Economia.faltaParaLiberar(estado, dados, iLinha), ", ")}.`)
 		else
 			self.lblMotivo.Text = L("Construa antes o trecho anterior desta linha.", "Build the previous section of this line first.")

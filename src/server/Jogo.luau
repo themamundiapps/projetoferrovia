@@ -434,7 +434,20 @@ local function mapaIniciado(em: any): boolean
 end
 
 local function mapaCompleto(em: any, id: string): boolean
-	return mapaIniciado(em) and Economia.linhasCompletas(em, MAPAS[id]) >= #MAPAS[id].linhas
+	-- as linhas de era (0.1.4) não contam: quem já tinha completado o mapa continua com os outros liberados
+	local base = 0
+	for _, linha in MAPAS[id].linhas do
+		if not linha.era then
+			base += 1
+		end
+	end
+	local feitas = 0
+	for _, linha in MAPAS[id].linhas do
+		if not linha.era and Economia.linhaCompleta(em, linha) then
+			feitas += 1
+		end
+	end
+	return mapaIniciado(em) and feitas >= base
 end
 
 -- (liberado, id do mapa que precisa ser completado)
@@ -1276,10 +1289,11 @@ function Acoes.modernizar(s: Sessao, _args: any): (boolean, string?)
 	if not liberada then
 		return false, L(`Complete {Economia.metaEra(proxima, dados)} linhas para liberar a próxima era.`, `Complete {Economia.metaEra(proxima, dados)} lines to unlock the next era.`)
 	end
-	if e.dinheiro < proxima.custo then
+	local custoEra = Economia.custoEra(proxima, dados)
+	if e.dinheiro < custoEra then
 		return false, L("Dinheiro insuficiente.", "Not enough money.")
 	end
-	e.dinheiro -= proxima.custo
+	e.dinheiro -= custoEra
 	e.era = proxima.id
 	ganharXp(s, e, Metas.XP.era)
 	badgesDeEra(s)

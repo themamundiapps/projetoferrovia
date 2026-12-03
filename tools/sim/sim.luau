@@ -51,6 +51,20 @@ for _, p in dados.projetos or {} do
 		p.requer.era = if ordem[p.requer.era] == "vapor" then nil else ordem[p.requer.era]
 	end
 end
+if cfg["fem_" .. MAPA] then
+	Economia.FATOR_ERA_MAPA[MAPA] = cfg["fem_" .. MAPA]
+end
+-- muda o degrau das linhas de era já nos dados (preço acompanha: 2,4x por degrau)
+for _, l in dados.linhas do
+	local novo = l.era and cfg["degrauEra_" .. l.era]
+	if novo then
+		for _, t in l.trechos do
+			t.custo = math.round(t.custo * 2.4 ^ (novo - t.degrau))
+			t.degrau = novo
+		end
+		l.degrau = novo
+	end
+end
 if cfg.metas then
 	-- metas=9/13/16 (linhas completas pedidas para diesel/elétrica/alta)
 	local a, b, c = string.match(cfg.metas, "(%d+)/(%d+)/(%d+)")
@@ -199,8 +213,8 @@ end
 
 local function era(): string?
 	local prox, lib = Economia.proximaEra(e, dados)
-	if prox and lib and e.dinheiro >= prox.custo then
-		e.dinheiro -= prox.custo
+	if prox and lib and e.dinheiro >= Economia.custoEra(prox, dados) then
+		e.dinheiro -= Economia.custoEra(prox, dados)
 		e.era = prox.id
 		e.xp += XP.era
 		frotas()

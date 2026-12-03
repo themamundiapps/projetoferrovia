@@ -14,8 +14,8 @@ return {
 	},
 	metasEra = {
 		diesel = 25,
-		eletrico = 51,
-		alta = 53,
+		eletrico = 56,
+		alta = 62,
 	},
 	terrenos = {
 		planicie = { nome = "Planície", nomes = { pt = "Planície", en = "Plains" }, custo = 1 },
@@ -484,14 +484,127 @@ return {
 			},
 		},
 		{
-			id = "hs2", nome = "HS2", nomeEn = nil, ano = 2033, cor = 3, ordem = 51, degrau = 5, projeto = "hs2", nota = { pt = "A nova linha de alta velocidade britânica: Londres–Birmingham em obras, e o trecho até Manchester cortado em 2023.", en = "Britain's new high-speed line: London–Birmingham under construction, with the stretch to Manchester cancelled in 2023." },
+			id = "tee_mistral", nome = "TEE Mistral", nomeEn = "TEE Mistral", ano = 1950, cor = 2, ordem = 51, degrau = 6, projeto = nil, era = "diesel", nota = { pt = "O trem dos ricos rumo à Riviera: Paris–Marselha em pouco mais de 9 horas, com barbeiro e secretária a bordo.", en = "The rich man's train to the Riviera: Paris–Marseille in just over 9 hours, with a barber and a secretary on board." },
+			trechos = {
+				{ id = "tee_mistral_1", de = "paris", para = "dijon", ano = 1950, km = 329, terreno = "colinas", custo = 528132, degrau = 6 },
+				{ id = "tee_mistral_2", de = "dijon", para = "lyon", ano = 1950, km = 218, terreno = "vale", custo = 299955, degrau = 6 },
+				{ id = "tee_mistral_3", de = "lyon", para = "marseille", ano = 1950, km = 346, terreno = "vale", custo = 476076, degrau = 6 },
+			},
+		},
+		{
+			id = "tee_rheingold", nome = "Rheingold", nomeEn = "Rheingold", ano = 1951, cor = 3, ordem = 52, degrau = 6, projeto = nil, era = "diesel", nota = { pt = "Subia o vale do Reno com um vagão de teto de vidro para ver os castelos e as vinhas.", en = "It ran up the Rhine valley with a glass-roofed dome car for the castles and vineyards." },
+			trechos = {
+				{ id = "tee_rheingold_1", de = "amsterdam", para = "koln", ano = 1951, km = 267, terreno = "planicie", custo = 306147, degrau = 6 },
+				{ id = "tee_rheingold_2", de = "koln", para = "zurich", ano = 1951, km = 622, terreno = "vale", custo = 855836, degrau = 6, via = { Vector2.new(943.1, 692.7), Vector2.new(965.3, 712.3), Vector2.new(971.5, 739.4), Vector2.new(938.4, 840.5) } },
+			},
+		},
+		{
+			id = "settebello", nome = "Settebello", nomeEn = "Settebello", ano = 1953, cor = 1, ordem = 53, degrau = 6, projeto = nil, era = "diesel", nota = { pt = "O trem italiano com a cabine do maquinista no teto e um mirante na frente, pela Direttissima dos Apeninos.", en = "The Italian train with the driver's cab on the roof and a lounge at the front, over the Apennine Direttissima." },
+			trechos = {
+				{ id = "settebello_1", de = "milano", para = "bologna", ano = 1953, km = 251, terreno = "planicie", custo = 287801, degrau = 6 },
+				{ id = "settebello_2", de = "bologna", para = "firenze", ano = 1934, km = 100, terreno = "montanhas", custo = 229324, degrau = 6 },
+			},
+		},
+		{
+			id = "tee_etoile_nord", nome = "TEE Étoile du Nord", nomeEn = "TEE Étoile du Nord", ano = 1957, cor = 5, ordem = 54, degrau = 6, projeto = nil, era = "diesel", nota = { pt = "Um dos primeiros Trans Europ Express: trens a diesel de luxo, só primeira classe, ligando as capitais.", en = "One of the first Trans Europ Express trains: luxury diesel trains, first class only, linking the capitals." },
+			trechos = {
+				{ id = "tee_etoile_nord_1", de = "paris", para = "bruxelles", ano = 1957, km = 330, terreno = "planicie", custo = 378384, degrau = 6 },
+				{ id = "tee_etoile_nord_2", de = "bruxelles", para = "amsterdam", ano = 1957, km = 217, terreno = "planicie", custo = 248816, degrau = 6 },
+			},
+		},
+		{
+			id = "tee_parsifal", nome = "TEE Parsifal", nomeEn = "TEE Parsifal", ano = 1957, cor = 7, ordem = 55, degrau = 6, projeto = nil, era = "diesel", nota = { pt = "Paris–Colônia–Hamburgo: o TEE que ligava a França ao norte da Alemanha.", en = "Paris–Cologne–Hamburg: the TEE linking France to northern Germany." },
+			trechos = {
+				{ id = "tee_parsifal_1", de = "paris", para = "koln", ano = 1957, km = 504, terreno = "colinas", custo = 809054, degrau = 6 },
+				{ id = "tee_parsifal_2", de = "koln", para = "hamburg", ano = 1957, km = 445, terreno = "planicie", custo = 510245, degrau = 6 },
+			},
+		},
+		{
+			id = "direttissima_roma", nome = "Direttissima Roma–Florença", nomeEn = "Rome–Florence Direttissima", ano = 1977, cor = 2, ordem = 56, degrau = 7, projeto = nil, era = "eletrico", nota = { pt = "A primeira linha de alta velocidade da Europa a abrir obras, em 1970; o Pendolino corria nela.", en = "The first European high-speed line to start construction, in 1970; the Pendolino ran on it." },
+			trechos = {
+				{ id = "direttissima_roma_1", de = "firenze", para = "roma", ano = 1977, km = 289, terreno = "colinas", custo = 1113412, degrau = 7 },
+			},
+		},
+		{
+			id = "tgv_sud_est", nome = "TGV Sudeste", nomeEn = "TGV Sud-Est", ano = 1981, cor = 4, ordem = 57, degrau = 7, projeto = nil, era = "eletrico", nota = { pt = "A primeira linha de alta velocidade da Europa: Paris–Lyon em 2 horas, a 260 km/h.", en = "Europe's first high-speed line: Paris–Lyon in 2 hours at 260 km/h." },
+			trechos = {
+				{ id = "tgv_sud_est_1", de = "paris", para = "lyon", ano = 1981, km = 491, terreno = "colinas", custo = 1891644, degrau = 7 },
+			},
+		},
+		{
+			id = "nbs_hannover", nome = "Nova linha Hannover–Würzburg", nomeEn = "Hanover–Würzburg high-speed line", ano = 1988, cor = 8, ordem = 58, degrau = 7, projeto = nil, era = "eletrico", nota = { pt = "A primeira linha nova da Alemanha Ocidental para os ICE: túneis e viadutos atravessando os morros do centro do país.", en = "West Germany's first new line for the ICE: tunnels and viaducts across the hills of central Germany." },
+			trechos = {
+				{ id = "nbs_hannover_1", de = "hannover", para = "frankfurt", ano = 1988, km = 327, terreno = "colinas", custo = 1259812, degrau = 7 },
+			},
+		},
+		{
+			id = "tgv_atlantique", nome = "TGV Atlântico", nomeEn = "TGV Atlantique", ano = 1989, cor = 6, ordem = 59, degrau = 7, projeto = nil, era = "eletrico", nota = { pt = "Em 1990, um TGV desta linha bateu o recorde mundial: 515 km/h.", en = "In 1990 a TGV on this line set the world speed record: 515 km/h." },
+			trechos = {
+				{ id = "tgv_atlantique_1", de = "paris", para = "bordeaux", ano = 1989, km = 624, terreno = "planicie", custo = 1717175, degrau = 7 },
+			},
+		},
+		{
+			id = "ave_sevilla", nome = "AVE Madri–Sevilha", nomeEn = "AVE Madrid–Seville", ano = 1992, cor = 3, ordem = 60, degrau = 9, projeto = nil, era = "alta", nota = { pt = "Inaugurado para a Expo 92 de Sevilha, com trens franceses e bitola europeia.", en = "Opened for Seville's Expo 92, with French trains and European gauge." },
+			trechos = {
+				{ id = "ave_sevilla_1", de = "madrid", para = "cordoba", ano = 1992, km = 370, terreno = "montanhas", custo = 11729625, degrau = 9 },
+				{ id = "ave_sevilla_2", de = "cordoba", para = "sevilla", ano = 1992, km = 150, terreno = "vale", custo = 2853152, degrau = 9 },
+			},
+		},
+		{
+			id = "eurotunnel", nome = "Túnel da Mancha", nomeEn = "Channel Tunnel", ano = 1994, cor = 5, ordem = 61, degrau = 9, projeto = nil, era = "alta", nota = { pt = "Cinquenta quilômetros sob o mar: Londres–Paris em pouco mais de 2 horas.", en = "Fifty kilometres under the sea: London–Paris in just over 2 hours." },
+			trechos = {
+				{ id = "eurotunnel_1", de = "london", para = "lille", ano = 1994, km = 304, terreno = "tunel_base", custo = 15419702, degrau = 9 },
+				{ id = "eurotunnel_2", de = "lille", para = "paris", ano = 1993, km = 254, terreno = "planicie", custo = 4026115, degrau = 9 },
+			},
+		},
+		{
+			id = "oresund", nome = "Ponte do Øresund", nomeEn = "Øresund Bridge", ano = 2000, cor = 7, ordem = 62, degrau = 9, projeto = nil, era = "alta", nota = { pt = "Ponte e túnel entre a Dinamarca e a Suécia: um trem a cada 20 minutos sobre o estreito.", en = "A bridge and tunnel between Denmark and Sweden: a train every 20 minutes over the strait." },
+			trechos = {
+				{ id = "oresund_1", de = "kobenhavn", para = "malmo", ano = 2000, km = 35, terreno = "mar", custo = 1941729, degrau = 9 },
+			},
+		},
+		{
+			id = "roma_napoli_av", nome = "Roma–Nápoles AV", nomeEn = "Rome–Naples HSR", ano = 2005, cor = 1, ordem = 63, degrau = 9, projeto = nil, era = "alta", nota = { pt = "O primeiro trecho da rede italiana de alta velocidade, a 300 km/h.", en = "The first stretch of Italy's high-speed network, at 300 km/h." },
+			trechos = {
+				{ id = "roma_napoli_av_1", de = "roma", para = "napoli", ano = 2005, km = 235, terreno = "colinas", custo = 5214928, degrau = 9 },
+			},
+		},
+		{
+			id = "lgv_est", nome = "LGV Leste", nomeEn = "LGV Est", ano = 2007, cor = 4, ordem = 64, degrau = 9, projeto = nil, era = "alta", nota = { pt = "Paris–Estrasburgo em 1h46. Em 2007, um trem de testes chegou a 574,8 km/h aqui.", en = "Paris–Strasbourg in 1h46. In 2007 a test train reached 574.8 km/h here." },
+			trechos = {
+				{ id = "lgv_est_1", de = "paris", para = "strasbourg", ano = 2007, km = 497, terreno = "colinas", custo = 11029018, degrau = 9 },
+			},
+		},
+		{
+			id = "ave_barcelona", nome = "AVE Madri–Barcelona", nomeEn = "AVE Madrid–Barcelona", ano = 2008, cor = 6, ordem = 65, degrau = 9, projeto = nil, era = "alta", nota = { pt = "Ligou as duas maiores cidades da Espanha em 2h30 e derrubou a ponte aérea.", en = "It linked Spain's two largest cities in 2h30 and beat the air shuttle." },
+			trechos = {
+				{ id = "ave_barcelona_1", de = "madrid", para = "zaragoza", ano = 2003, km = 342, terreno = "planicie", custo = 5420989, degrau = 9 },
+				{ id = "ave_barcelona_2", de = "zaragoza", para = "barcelona", ano = 2008, km = 319, terreno = "colinas", custo = 7078987, degrau = 9 },
+			},
+		},
+		{
+			id = "hsl_zuid", nome = "HSL-Zuid", nomeEn = "HSL-Zuid", ano = 2009, cor = 8, ordem = 66, degrau = 9, projeto = nil, era = "alta", nota = { pt = "A alta velocidade holandesa, com túnel sob o Coração Verde para não cortar os campos.", en = "The Dutch high-speed line, with a tunnel under the Green Heart so as not to cut the fields." },
+			trechos = {
+				{ id = "hsl_zuid_1", de = "amsterdam", para = "rotterdam", ano = 2009, km = 72, terreno = "planicie", custo = 1141261, degrau = 9 },
+				{ id = "hsl_zuid_2", de = "rotterdam", para = "antwerpen", ano = 2009, km = 98, terreno = "planicie", custo = 1553383, degrau = 9 },
+			},
+		},
+		{
+			id = "vde8", nome = "Berlim–Munique", nomeEn = "Berlin–Munich", ano = 2017, cor = 3, ordem = 67, degrau = 9, projeto = nil, era = "alta", nota = { pt = "Cruzou a Floresta da Turíngia com dezenas de túneis e viadutos: Berlim–Munique em menos de 4 horas.", en = "It crossed the Thuringian Forest with dozens of tunnels and viaducts: Berlin–Munich in under 4 hours." },
+			trechos = {
+				{ id = "vde8_1", de = "berlin", para = "leipzig", ano = 2006, km = 186, terreno = "planicie", custo = 2948257, degrau = 9 },
+				{ id = "vde8_2", de = "leipzig", para = "munchen", ano = 2017, km = 450, terreno = "montanhas", custo = 14265761, degrau = 9 },
+			},
+		},
+		{
+			id = "hs2", nome = "HS2", nomeEn = nil, ano = 2033, cor = 3, ordem = 68, degrau = 5, projeto = "hs2", nota = { pt = "A nova linha de alta velocidade britânica: Londres–Birmingham em obras, e o trecho até Manchester cortado em 2023.", en = "Britain's new high-speed line: London–Birmingham under construction, with the stretch to Manchester cancelled in 2023." },
 			trechos = {
 				{ id = "hs2_1", de = "london", para = "birmingham", ano = 2033, km = 203, terreno = "colinas", custo = 135779, degrau = 5 },
 				{ id = "hs2_2", de = "birmingham", para = "manchester", ano = 2040, km = 142, terreno = "colinas", custo = 94978, degrau = 5 },
 			},
 		},
 		{
-			id = "rail_baltica", nome = "Rail Baltica", nomeEn = nil, ano = 2030, cor = 4, ordem = 52, degrau = 6, projeto = "rail_baltica", nota = { pt = "Uma ferrovia em bitola europeia para ligar os países bálticos a Varsóvia e ao resto do continente.", en = "A European-gauge railway linking the Baltic states to Warsaw and the rest of the continent." },
+			id = "rail_baltica", nome = "Rail Baltica", nomeEn = nil, ano = 2030, cor = 4, ordem = 69, degrau = 6, projeto = "rail_baltica", nota = { pt = "Uma ferrovia em bitola europeia para ligar os países bálticos a Varsóvia e ao resto do continente.", en = "A European-gauge railway linking the Baltic states to Warsaw and the rest of the continent." },
 			trechos = {
 				{ id = "rail_baltica_1", de = "warszawa", para = "kaunas", ano = 2030, km = 441, terreno = "planicie", custo = 505658, degrau = 6 },
 				{ id = "rail_baltica_2", de = "kaunas", para = "riga", ano = 2030, km = 285, terreno = "planicie", custo = 326786, degrau = 6 },
@@ -499,19 +612,19 @@ return {
 			},
 		},
 		{
-			id = "fehmarn", nome = "Túnel do Fehmarnbelt", nomeEn = "Fehmarnbelt Tunnel", ano = 2031, cor = 7, ordem = 53, degrau = 7, projeto = "fehmarn", nota = { pt = "Um túnel submerso de 18 km sob o Báltico, entre a Alemanha e a Dinamarca, em obras desde 2020.", en = "An 18 km immersed tunnel under the Baltic, between Germany and Denmark, under construction since 2020." },
+			id = "fehmarn", nome = "Túnel do Fehmarnbelt", nomeEn = "Fehmarnbelt Tunnel", ano = 2031, cor = 7, ordem = 70, degrau = 7, projeto = "fehmarn", nota = { pt = "Um túnel submerso de 18 km sob o Báltico, entre a Alemanha e a Dinamarca, em obras desde 2020.", en = "An 18 km immersed tunnel under the Baltic, between Germany and Denmark, under construction since 2020." },
 			trechos = {
 				{ id = "fehmarn_1", de = "hamburg", para = "kobenhavn", ano = 2031, km = 362, terreno = "mar", custo = 3486636, degrau = 7 },
 			},
 		},
 		{
-			id = "lyon_turin", nome = "Túnel Lyon–Turim", nomeEn = "Lyon–Turin Tunnel", ano = 2033, cor = 1, ordem = 54, degrau = 8, projeto = "lyon_turin", nota = { pt = "Um túnel de base de 57 km sob os Alpes, para trens de carga e de alta velocidade entre a França e a Itália.", en = "A 57 km base tunnel under the Alps for freight and high-speed trains between France and Italy." },
+			id = "lyon_turin", nome = "Túnel Lyon–Turim", nomeEn = "Lyon–Turin Tunnel", ano = 2033, cor = 1, ordem = 71, degrau = 8, projeto = "lyon_turin", nota = { pt = "Um túnel de base de 57 km sob os Alpes, para trens de carga e de alta velocidade entre a França e a Itália.", en = "A 57 km base tunnel under the Alps for freight and high-speed trains between France and Italy." },
 			trechos = {
 				{ id = "lyon_turin_1", de = "lyon", para = "torino", ano = 2033, km = 294, terreno = "tunel_base", custo = 6213531, degrau = 8 },
 			},
 		},
 		{
-			id = "messina", nome = "Ponte do Estreito de Messina", nomeEn = "Strait of Messina Bridge", ano = 2040, cor = 2, ordem = 55, degrau = 8, projeto = "messina", nota = { pt = "E se a Sicília tivesse, enfim, a ponte suspensa mais longa do mundo? O projeto vai e volta há mais de 50 anos.", en = "What if Sicily finally got the world's longest suspension bridge? The plan has come and gone for over 50 years." },
+			id = "messina", nome = "Ponte do Estreito de Messina", nomeEn = "Strait of Messina Bridge", ano = 2040, cor = 2, ordem = 72, degrau = 8, projeto = "messina", nota = { pt = "E se a Sicília tivesse, enfim, a ponte suspensa mais longa do mundo? O projeto vai e volta há mais de 50 anos.", en = "What if Sicily finally got the world's longest suspension bridge? The plan has come and gone for over 50 years." },
 			trechos = {
 				{ id = "messina_1", de = "napoli", para = "reggio", ano = 2040, km = 528, terreno = "colinas", custo = 4882060, degrau = 8, via = { Vector2.new(1225.1, 1196.7), Vector2.new(1250.4, 1213.4), Vector2.new(1273.1, 1245.9), Vector2.new(1281.1, 1271.6), Vector2.new(1290.8, 1289.2), Vector2.new(1278.2, 1316.6) } },
 				{ id = "messina_2", de = "reggio", para = "messina", ano = 2040, km = 16, terreno = "mar", custo = 369853, degrau = 8 },
@@ -520,11 +633,11 @@ return {
 		},
 	},
 	projetos = {
-		{ id = "hs2", nome = "HS2", nomeEn = nil, emoji = "pesquisa", linha = "hs2", custo = 2500000, segundos = 4800, ficticio = false, descricao = nil, requer = { linhasCompletas = nil, era = "diesel", projeto = nil } },
-		{ id = "rail_baltica", nome = "Rail Baltica", nomeEn = nil, emoji = "pesquisa", linha = "rail_baltica", custo = 8000000, segundos = 14400, ficticio = false, descricao = nil, requer = { linhasCompletas = nil, era = "eletrico", projeto = nil } },
-		{ id = "fehmarn", nome = "Túnel do Fehmarnbelt", nomeEn = "Fehmarnbelt Tunnel", emoji = "pesquisa", linha = "fehmarn", custo = 12000000, segundos = 14400, ficticio = false, descricao = nil, requer = { linhasCompletas = nil, era = "eletrico", projeto = "rail_baltica" } },
-		{ id = "lyon_turin", nome = "Túnel Lyon–Turim", nomeEn = "Lyon–Turin Tunnel", emoji = "pesquisa", linha = "lyon_turin", custo = 30000000, segundos = 7200, ficticio = false, descricao = nil, requer = { linhasCompletas = nil, era = "alta", projeto = nil } },
-		{ id = "messina", nome = "Ponte do Estreito de Messina", nomeEn = "Strait of Messina Bridge", emoji = "pesquisa", linha = "messina", custo = 40000000, segundos = 7200, ficticio = true, descricao = nil, requer = { linhasCompletas = nil, era = "alta", projeto = "lyon_turin" } },
+		{ id = "hs2", nome = "HS2", nomeEn = nil, emoji = "pesquisa", linha = "hs2", custo = 2500000, segundos = 2400, ficticio = false, descricao = nil, requer = { linhasCompletas = nil, era = nil, projeto = nil } },
+		{ id = "rail_baltica", nome = "Rail Baltica", nomeEn = nil, emoji = "pesquisa", linha = "rail_baltica", custo = 8000000, segundos = 7200, ficticio = false, descricao = nil, requer = { linhasCompletas = nil, era = "diesel", projeto = nil } },
+		{ id = "fehmarn", nome = "Túnel do Fehmarnbelt", nomeEn = "Fehmarnbelt Tunnel", emoji = "pesquisa", linha = "fehmarn", custo = 12000000, segundos = 7200, ficticio = false, descricao = nil, requer = { linhasCompletas = nil, era = "diesel", projeto = "rail_baltica" } },
+		{ id = "lyon_turin", nome = "Túnel Lyon–Turim", nomeEn = "Lyon–Turin Tunnel", emoji = "pesquisa", linha = "lyon_turin", custo = 30000000, segundos = 3600, ficticio = false, descricao = nil, requer = { linhasCompletas = nil, era = "eletrico", projeto = nil } },
+		{ id = "messina", nome = "Ponte do Estreito de Messina", nomeEn = "Strait of Messina Bridge", emoji = "pesquisa", linha = "messina", custo = 40000000, segundos = 3600, ficticio = true, descricao = nil, requer = { linhasCompletas = nil, era = "eletrico", projeto = "lyon_turin" } },
 	},
 	rotulos = {
 		{ tipo = "estado", texto = "R E I N O    U N I D O", textoEn = "U N I T E D    K I N G D O M", pos = Vector2.new(649.9, 529.3), angulo = 0, zoomMin = 0, zoomMax = 4 },

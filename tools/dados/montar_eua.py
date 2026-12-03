@@ -374,6 +374,78 @@ for (eid, nome, lon, lat, porte, produz, porto, paisagem, uf, hpt, hen) in E:
     estacoes.append(e)
 
 linhas = []
+
+# ---------------------------------------------------------------- linhas de cada era
+# Abrem quando a companhia chega na era. No Diesel, os EUA quase não abriram linhas novas:
+# entram os streamliners, os trens a diesel que mudaram as viagens nos anos 1930 a 1950.
+# (id, nome, nomeEn, ano, cor, era, trechos, nota)
+ERA_LINHAS = [
+    # Diesel
+    ("pioneer_zephyr", "Pioneer Zephyr", "Pioneer Zephyr", 1934, 4, "diesel", [
+        tr("chicago", "omaha", 1934, "planicie"), tr("omaha", "denver", 1934, "planicie"),
+    ], T("O primeiro streamliner a diesel: em 1934 fez Denver–Chicago sem parar, em 13 horas.",
+         "The first diesel streamliner: in 1934 it ran Denver–Chicago non-stop in 13 hours.")),
+    ("super_chief", "Super Chief", "Super Chief", 1936, 2, "diesel", [
+        tr("kansas_city", "albuquerque", 1936, "deserto"), tr("albuquerque", "los_angeles", 1936, "deserto"),
+    ], T("O \"trem das estrelas\": levava os astros de Hollywood de Chicago a Los Angeles.",
+         "The \"train of the stars\": it carried Hollywood stars from Chicago to Los Angeles.")),
+    ("city_of_sf", "City of San Francisco", "City of San Francisco", 1936, 6, "diesel", [
+        tr("omaha", "salt_lake", 1936, "montanhas"), tr("salt_lake", "reno", 1936, "deserto"), tr("reno", "san_francisco", 1936, "montanhas"),
+    ], T("Streamliner de Chicago à baía de São Francisco, cruzando a Sierra Nevada.",
+         "A streamliner from Chicago to the San Francisco Bay, crossing the Sierra Nevada.")),
+    ("silver_meteor", "Silver Meteor", "Silver Meteor", 1939, 8, "diesel", [
+        tr("richmond", "savannah", 1939, "costa"), tr("savannah", "jacksonville", 1939, "costa"), tr("jacksonville", "miami", 1939, "costa"),
+    ], T("O primeiro streamliner de Nova York à Flórida, cheio de turistas fugindo do inverno.",
+         "The first streamliner from New York to Florida, full of tourists escaping the winter.")),
+    ("texas_special", "Texas Special", "Texas Special", 1948, 3, "diesel", [
+        tr("st_louis", "dallas", 1948, "colinas"), tr("dallas", "san_antonio", 1948, "planicie"),
+    ], T("O streamliner vermelho que ligava St. Louis ao Texas.",
+         "The red streamliner linking St. Louis to Texas.")),
+    # Elétrica (era Amtrak)
+    ("metroliner", "Metroliner", "Metroliner", 1969, 1, "eletrico", [
+        tr("new_york", "philadelphia", 1969, "planicie"), tr("philadelphia", "washington", 1969, "planicie"),
+    ], T("Trens elétricos a 200 km/h entre Nova York e Washington: o primeiro trem rápido dos EUA.",
+         "Electric trains at 200 km/h between New York and Washington: America's first fast train.")),
+    ("capitol_limited", "Capitol Limited", "Capitol Limited", 1971, 5, "eletrico", [
+        tr("washington", "pittsburgh", 1971, "apalaches"), tr("pittsburgh", "chicago", 1971, "planicie"),
+    ], T("Um dos primeiros trens da Amtrak, criada em 1971 para salvar o trem de passageiros.",
+         "One of Amtrak's first trains; Amtrak was created in 1971 to save passenger rail.")),
+    ("coast_starlight", "Coast Starlight", "Coast Starlight", 1971, 7, "eletrico", [
+        tr("portland", "sacramento", 1971, "montanhas"), tr("sacramento", "los_angeles", 1971, "vale"),
+    ], T("Pela costa do Pacífico, com vagões panorâmicos de dois andares.",
+         "Along the Pacific coast, with two-level sightseer lounge cars.")),
+    ("crescent", "Crescent", "Crescent", 1979, 4, "eletrico", [
+        tr("washington", "charlotte", 1979, "colinas"), tr("charlotte", "atlanta", 1979, "colinas"), tr("atlanta", "new_orleans", 1979, "planicie"),
+    ], T("De Washington a Nova Orleans pelo Sul, entre florestas de pinheiros e cidades do algodão.",
+         "From Washington to New Orleans through the South, past pine forests and cotton towns.")),
+    ("california_zephyr", "California Zephyr", "California Zephyr", 1983, 2, "eletrico", [
+        tr("denver", "salt_lake", 1983, "montanhas"),
+    ], T("Atravessa as Rochosas pelo Túnel Moffat: talvez a viagem de trem mais bonita do país.",
+         "It crosses the Rockies through the Moffat Tunnel: perhaps the most beautiful train ride in the country.")),
+    # Alta velocidade
+    ("acela", "Acela", "Acela", 2000, 3, "alta", [
+        tr("boston", "new_york", 2000, "costa"), tr("new_york", "baltimore", 2000, "planicie"), tr("baltimore", "washington", 2000, "planicie"),
+    ], T("O trem mais rápido dos EUA, a até 240 km/h no Corredor Nordeste.",
+         "America's fastest train, up to 240 km/h on the Northeast Corridor.")),
+    ("cascades", "Amtrak Cascades", "Amtrak Cascades", 2000, 6, "alta", [
+        tr("seattle", "portland", 2000, "vale"), tr("portland", "eugene", 2000, "vale"),
+    ], T("Trens Talgo espanhóis no Noroeste do Pacífico, que se inclinam nas curvas.",
+         "Spanish Talgo trains in the Pacific Northwest that tilt into the curves.")),
+    ("keystone", "Keystone", "Keystone", 2006, 8, "alta", [
+        tr("philadelphia", "harrisburg", 2006, "colinas"),
+    ], T("A antiga linha da Pennsylvania Railroad, refeita para 180 km/h.",
+         "The old Pennsylvania Railroad line, rebuilt for 180 km/h.")),
+    ("lincoln_service", "Lincoln Service", "Lincoln Service", 2012, 5, "alta", [
+        tr("chicago", "st_louis", 2012, "planicie"),
+    ], T("Chicago–St. Louis refeita para 177 km/h pela pradaria de Illinois.",
+         "Chicago–St. Louis rebuilt for 177 km/h across the Illinois prairie.")),
+    ("brightline", "Brightline", "Brightline", 2018, 1, "alta", [
+        tr("miami", "west_palm", 2018, "costa"), tr("west_palm", "orlando", 2023, "pantano"),
+    ], T("O primeiro trem rápido privado dos EUA em um século, de Miami a Orlando.",
+         "America's first private fast train in a century, from Miami to Orlando.")),
+]
+DEGRAU_ERA = {"diesel": 6, "eletrico": 7, "alta": 9}  # degrau fixo (ajustado no simulador, tools/sim)
+
 for item in LINHAS:
     lid, nome, ano, cor, degrau, trechos, nota = item[:7]
     l = {"id": lid, "nome": nome, "ano": ano, "cor": cor, "trechos": trechos, "degrau": degrau, "nota": nota}
@@ -382,6 +454,21 @@ for item in LINHAS:
     if len(item) > 7:
         l["projeto"] = item[7]
     linhas.append(l)
+
+_max_degrau = max(l["degrau"] for l in linhas if not l.get("projeto"))
+for lid, nome, nomeEn, ano, cor, era, trechos, nota in ERA_LINHAS:
+    for t in trechos:
+        assert t["de"] in {e[0] for e in E} and t["para"] in {e[0] for e in E}, (lid, t)
+    linhas.append({"id": lid, "nome": nome, "nomeEn": nomeEn, "ano": ano, "cor": cor, "trechos": trechos,
+                   "degrau": DEGRAU_ERA[era], "nota": nota, "era": era})
+
+# 0.1.4: estudos duram metade e abrem uma era antes (o fim do jogo não fica só esperando pesquisa)
+_ERA_ANTES = {"diesel": None, "eletrico": "diesel", "alta": "eletrico"}
+for _p in PROJETOS:
+    _r = _p.get("requer") or {}
+    if _r.get("era"):
+        _r["era"] = _ERA_ANTES[_r["era"]]
+    _p["minutos"] = round(_p["minutos"] * 0.5)
 
 for p in PROJETOS:
     if p["id"] in NOMES_EN:
@@ -399,7 +486,7 @@ dados = {
     # Linhas completas para liberar cada era. Como no Brasil, as eras modernas pedem linhas de projeto
     # (que levam tempo de estudo), não só as históricas: Elétrica = as 28 históricas + Texas Central;
     # Alta Velocidade = + Califórnia e Brightline West.
-    "metasEra": {"diesel": 15, "eletrico": 29, "alta": 31},
+    "metasEra": {"diesel": 15, "eletrico": 34, "alta": 41},
     "estados": ESTADOS,
     "regioes": REGIOES,
 }
