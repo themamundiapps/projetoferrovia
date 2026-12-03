@@ -1265,8 +1265,25 @@ function MapaView._moverTrens(self: MapaView)
 	local lado = altura * 0.45
 	local tamanhoEmoji = math.clamp(altura * 1.7, 10, 17)
 	local agora = os.clock()
+	-- parte do mapa que aparece na tela (em unidades do mapa, com folga): trens cuja trilha inteira
+	-- fica fora dela não têm o desenho atualizado (é o que mais pesa com o mapa cheio e zoom alto)
+	local camera = workspace.CurrentCamera
+	local vista = if camera then camera.ViewportSize else Vector2.new(1920, 1080)
+	local origemTela = self.conteudo.AbsolutePosition
+	local folgaVista = 80 / z
+	local vMin = -origemTela / z - Vector2.new(folgaVista, folgaVista)
+	local vMax = (vista - origemTela) / z + Vector2.new(folgaVista, folgaVista)
 	for _, t in self.trens do
 		local tr = t.trilha
+		local tra = tr :: any
+		if not tra.bbMin then
+			local mn, mx = tr.pontos[1], tr.pontos[1]
+			for _, pt in tr.pontos do
+				mn, mx = mn:Min(pt), mx:Max(pt)
+			end
+			tra.bbMin, tra.bbMax = mn, mx
+		end
+		local foraDaTela = tra.bbMax.X < vMin.X or tra.bbMax.Y < vMin.Y or tra.bbMin.X > vMax.X or tra.bbMin.Y > vMax.Y
 		local u = (agora / tr.duracao + t.fase) % 2
 		local voltando = u > 1
 		if voltando then
@@ -1280,18 +1297,27 @@ function MapaView._moverTrens(self: MapaView)
 		local inicio = u * (tr.total - comprimento)
 		local sentido = if voltando then -1 else 1
 		local frente = if voltando then inicio else inicio + comprimento
+		if foraDaTela then
+			-- só acompanha em que trecho o trem está (cargas e o +dinheiro na chegada)
+			local _, iF = pontoNaTrilha(tr, frente - sentido * comprimento / 2, z, faixa)
+			local de = tr.ids[if voltando then tr.depois[iF + 1] else tr.antes[iF]] or ""
+			local para = tr.ids[if voltando then tr.antes[iF] else tr.depois[iF + 1]] or ""
+			local aresta = `{de}>{para}`
+			if aresta ~= t.aresta then
+				self:_trocarAresta(t, aresta, de, voltando, agora)
+			end
+			continue
+		end
 		local d = frente
 		local iFrente = 1
 		-- a locomotiva (e os carros simples, sem desenho) e depois os vagões de carga engatados; o
 		-- comprimento acima não conta os vagões: a locomotiva não dá um pulo quando um vagão engata
-		local fila: { GuiObject } = table.clone(t.carros)
-		for i = 1, t.nVagoes do
-			table.insert(fila, t.vagoes[i])
-		end
+		local nCarros = #t.carros
 		local hLoco = loco / PROPORCAO_TREM
 		local pLoco, dirLoco, rotLoco, esqLoco = Vector2.zero, Vector2.new(1, 0), 0, false
-		for k, carro in fila do
-			local ehVagao = k > #t.carros
+		for k = 1, nCarros + t.nVagoes do
+			local carro: GuiObject = if k <= nCarros then t.carros[k] else t.vagoes[k - nCarros]
+			local ehVagao = k > nCarros
 			local tam = (if k == 1 then loco elseif ehVagao then hLoco * PROPORCAO_VAGAO else vagao) / z * escala
 			if k > 1 then
 				d -= sentido * (folga / z * escala)
