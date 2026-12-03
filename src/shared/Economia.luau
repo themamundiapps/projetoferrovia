@@ -174,6 +174,7 @@ export type EstadoLoja = {
 	gerenteLigado: boolean?, -- o jogador pode desligar o gerente
 	pinturas: boolean?, -- passe Pinturas Especiais
 	estudosGuardados: number?, -- "Concluir estudo" comprado sem estudo em andamento: vale no próximo
+	grupo: boolean?, -- membro do grupo Hermit Entertainment (bônus de Economia.BONUS_GRUPO)
 }
 
 function Economia.estadoNovo(): EstadoMapa
@@ -315,7 +316,11 @@ function Economia.anoAtual(estado: EstadoMapa, dados: any): number
 	return math.min(ano, era.anoFim)
 end
 
--- Multiplicador da renda das linhas vindo da loja: Lucro em Dobro e Impulso 2x (somam: até ×4).
+-- Bônus de lucro para quem é membro do grupo Hermit Entertainment.
+Economia.BONUS_GRUPO = 0.1
+
+-- Multiplicador da renda das linhas vindo da loja: Lucro em Dobro e Impulso 2x (somam: até ×4),
+-- e o bônus do grupo Hermit (+10%).
 function Economia.fatorLoja(estado: EstadoMapa): number
 	local loja = estado.loja
 	if not loja then
@@ -327,6 +332,9 @@ function Economia.fatorLoja(estado: EstadoMapa): number
 	end
 	if loja.impulsoAte and loja.impulsoAte > Economia.relogio() then
 		f *= 2
+	end
+	if loja.grupo then
+		f *= 1 + Economia.BONUS_GRUPO
 	end
 	return f
 end

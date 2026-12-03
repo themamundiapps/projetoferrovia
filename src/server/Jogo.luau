@@ -10,6 +10,7 @@ local RunService = game:GetService("RunService")
 local ServerStorage = game:GetService("ServerStorage")
 local TextService = game:GetService("TextService")
 local MarketplaceService = game:GetService("MarketplaceService")
+local GroupService = game:GetService("GroupService")
 local DataStoreService = game:GetService("DataStoreService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
@@ -41,6 +42,8 @@ local VERSAO_SAVE = 4
 -- O título vai para o save; a badge do Roblox é entregue se BADGE_PIONEIRO tiver o id (0 = ainda não criada).
 local FIM_PIONEIRO = 1798772400 -- 2027-01-01 00:00 em Brasília (03:00 UTC)
 local BADGE_PIONEIRO = 1856477598324639
+-- grupo Hermit Entertainment: quem é membro ganha Economia.BONUS_GRUPO de lucro em todos os mapas
+local GRUPO_HERMIT = 809949405
 -- badges das eras (dadas ao chegar na era em qualquer mapa; quem já passou recebe ao entrar) e de jogar
 -- no mesmo servidor que alguém da equipe
 local BADGES_ERA: { [string]: number } = {
@@ -96,6 +99,8 @@ type Sessao = {
 	funil: number, -- último passo do funil de onboarding já registrado (-1 = jogador antigo, fora do funil)
 	diario: { dia: number, seq: number }, -- recompensa diária: último dia (UTC) coletado e posição na sequência (1 a 7)
 	offline: { seg: number, max: number }, -- tempo fora do mapa aberto e o limite do cofre offline
+	grupo: boolean, -- membro do grupo Hermit (consultado ao entrar e quando o jogador pede pelo menu)
+	ultimoGrupo: number, -- os.clock() da última consulta pedida pelo jogador
 }
 
 -- Parte do save com as compras. Os passes ficam guardados só como reserva (se a consulta ao Roblox
@@ -872,6 +877,7 @@ local function aplicarLoja(s: Sessao)
 			gerenteLigado = l.gerenteLigado,
 			pinturas = l.passes.pinturas == true,
 			estudosGuardados = l.estudosGuardados,
+			grupo = s.grupo,
 		}
 	end
 	s.jogador:SetAttribute("Pinturas", l.passes.pinturas == true)
@@ -897,6 +903,40 @@ local function consultarPasses(s: Sessao)
 			end
 		end
 	end
+end
+
+-- Membro do grupo Hermit? Ao entrar usa o IsInGroupAsync (ou o IsInGroup antigo); "fresco" pede a
+-- lista de grupos de novo ao Roblox (o IsInGroup guarda a resposta da entrada no servidor).
+local function consultarGrupo(s: Sessao, fresco: boolean?): boolean?
+	if RunService:IsStudio() and (ServerStorage:GetAttribute("SemPasses") == true or ServerStorage:GetAttribute("SemGrupo") == true) then
+		return false
+	end
+	local j = s.jogador
+	if fresco then
+		local ok, grupos = pcall(function()
+			return GroupService:GetGroupsAsync(j.UserId)
+		end)
+		if ok and type(grupos) == "table" then
+			for _, g in grupos do
+				if type(g) == "table" and g.Id == GRUPO_HERMIT then
+					return true
+				end
+			end
+			return false
+		end
+	end
+	local ok, membro = pcall(function()
+		return (j :: any):IsInGroupAsync(GRUPO_HERMIT)
+	end)
+	if not ok then
+		ok, membro = pcall(function()
+			return j:IsInGroup(GRUPO_HERMIT)
+		end)
+	end
+	if ok then
+		return membro == true
+	end
+	return nil
 end
 
 -- Entrega um produto. Devolve a mensagem para o jogador.
@@ -1622,6 +1662,27 @@ function Acoes.funil(s: Sessao, _args: any): (boolean, string?)
 	return true, nil
 end
 
+-- O jogador diz que entrou no grupo (botão do menu inicial): confere e liga o bônus.
+function Acoes.verificarGrupo(s: Sessao, _args: any): (boolean, string?)
+	if s.grupo then
+		return true
+	end
+	local agora = os.clock()
+	if agora - s.ultimoGrupo < 4 then
+		return false, L("Espere alguns segundos e tente de novo.", "Wait a few seconds and try again.")
+	end
+	s.ultimoGrupo = agora
+	local membro = consultarGrupo(s, true)
+	if membro == nil then
+		return false, L("Não deu para conferir agora. Tente de novo daqui a pouco.", "Couldn't check right now. Try again in a moment.")
+	elseif not membro then
+		return false, L("Ainda não encontramos você no grupo.", "We couldn't find you in the group yet.")
+	end
+	s.grupo = true
+	aplicarLoja(s)
+	return true, L("Bônus do grupo ativo!", "Group bonus active!")
+end
+
 function Acoes.tutorial(s: Sessao, args: any): (boolean, string?)
 	local dados = MAPAS[s.mapaAtual]
 	local e = s.mapas[s.mapaAtual]
@@ -1697,6 +1758,8 @@ local function aoEntrar(jogador: Player)
 		carregado = false,
 		podeSalvar = false,
 		ultimaAcao = 0,
+		grupo = false,
+		ultimoGrupo = 0,
 		ultimoNome = -math.huge,
 		proximaNoticia = 0,
 		proximaDecisao = 0,
@@ -1748,6 +1811,7 @@ local function aoEntrar(jogador: Player)
 		s.mapaAtual = salvo.mapaAtual
 	end
 	consultarPasses(s)
+	s.grupo = consultarGrupo(s) == true
 
 	for id, dados in MAPAS do
 		local estadoSalvo = if type(salvo) == "table" and type(salvo.mapas) == "table" then salvo.mapas[id] else nil

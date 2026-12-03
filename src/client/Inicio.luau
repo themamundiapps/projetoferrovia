@@ -6,6 +6,7 @@
 
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
+local GroupService = game:GetService("GroupService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
@@ -21,6 +22,7 @@ local Estilo = require(script.Parent:WaitForChild("Estilo"))
 
 local novo = Estilo.novo
 local LARGURA_COLUNA = 470
+local GRUPO_HERMIT = 809949405
 
 local Inicio = {}
 Inicio.__index = Inicio
@@ -289,11 +291,13 @@ function Inicio.montar(self: Inicio, estado: any, era: any, dados: any)
 	end
 
 	-- novidades
-	local rotuloNov = est:texto("rotulo", Idioma.maiusculas(L("Novidades", "What's new")), coluna, 7)
+	self:_cartaoGrupo(est, coluna, estado, 7)
+
+	local rotuloNov = est:texto("rotulo", Idioma.maiusculas(L("Novidades", "What's new")), coluna, 8)
 	rotuloNov.TextSize = 14
 	local caixa = est:cartao({
 		Name = "Novidades",
-		LayoutOrder = 8,
+		LayoutOrder = 9,
 		Size = UDim2.new(1, 0, 0, 0),
 		AutomaticSize = Enum.AutomaticSize.Y,
 	}, coluna)
@@ -531,6 +535,121 @@ function Inicio.montar(self: Inicio, estado: any, era: any, dados: any)
 end
 
 -- Desliza para a esquerda (o mapa continua embaixo) e para de segurar os cliques.
+-- Aviso do grupo Hermit Entertainment: quem entra ganha +10% de lucro em todos os mapas.
+-- Fora do grupo: cartão com contorno na cor de destaque da era, pulsando devagar, e o botão que abre o
+-- convite do próprio Roblox. No grupo: só uma linha discreta confirmando o bônus.
+function Inicio._cartaoGrupo(self: Inicio, est: any, coluna: Instance, estado: any, ordem: number)
+	local c = est.c
+	local pct = math.round(Economia.BONUS_GRUPO * 100)
+	local membro = estado and estado.loja and estado.loja.grupo == true
+
+	local function linhaAtiva(pai: Instance, ordemLinha: number): TextLabel
+		local t = est:texto("rotulo", L(
+			`{Emojis.confirmar} Bônus do grupo Hermit ativo: +{pct}% de lucro`,
+			`{Emojis.confirmar} Hermit group bonus active: +{pct}% profit`
+		), pai, ordemLinha)
+		t.TextSize = 13
+		t.TextColor3 = est:paleta(pai).positive
+		return t
+	end
+
+	if membro then
+		local t = linhaAtiva(coluna, ordem)
+		t.Name = "Grupo"
+		return
+	end
+
+	local cartao = est:cartao({
+		Name = "Grupo",
+		LayoutOrder = ordem,
+		Size = UDim2.new(1, 0, 0, 0),
+		AutomaticSize = Enum.AutomaticSize.Y,
+	}, coluna, true)
+	est:lista(cartao, 8, true)
+	local lista = cartao:FindFirstChildOfClass("UIListLayout")
+	if lista then
+		lista.VerticalAlignment = Enum.VerticalAlignment.Center
+	end
+
+	local textos = novo("Frame", {
+		Name = "Textos",
+		LayoutOrder = 1,
+		Size = UDim2.new(1, -150, 0, 0),
+		AutomaticSize = Enum.AutomaticSize.Y,
+		BackgroundTransparency = 1,
+	}, cartao)
+	est:lista(textos, 2)
+	local titulo = est:texto("subtitulo", L(`{Emojis.presente} +{pct}% de lucro`, `{Emojis.presente} +{pct}% profit`), textos, 1)
+	titulo.TextSize = 17
+	local corpo = est:texto("fraco", L(
+		"Entre no grupo Hermit Entertainment e ganhe o bônus em todos os mapas.",
+		"Join the Hermit Entertainment group and get the bonus on every map."
+	), textos, 2)
+	corpo.TextSize = 13
+
+	local botao = est:botao("principal", L("Entrar no grupo", "Join group"), cartao, 2)
+	botao.Name = "EntrarGrupo"
+	botao.Size = UDim2.fromOffset(140, 40)
+
+	-- pulso lento no contorno: chama a atenção sem piscar
+	local contorno = cartao:FindFirstChildOfClass("UIStroke")
+	local pulso: Tween? = nil
+	if contorno then
+		pulso = TweenService:Create(contorno, TweenInfo.new(1.4, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), {
+			Thickness = 3.5,
+			Transparency = 0.35,
+		})
+		;(pulso :: Tween):Play()
+	end
+
+	local ocupado = false
+	local function aviso(txt: string)
+		corpo.Text = txt
+	end
+	botao.Activated:Connect(function()
+		if ocupado or not self.aberto then
+			return
+		end
+		ocupado = true
+		est:habilitar(botao, false)
+		-- convite do Roblox (pode não existir em algum aparelho: aí só confere)
+		pcall(function()
+			GroupService:PromptJoinAsync(GRUPO_HERMIT)
+		end)
+		local remotes = ReplicatedStorage:FindFirstChild("Remotes")
+		local acao = remotes and remotes:FindFirstChild("Acao")
+		local ok, resposta = false, nil
+		if acao then
+			ok, resposta = pcall(function()
+				return (acao :: RemoteFunction):InvokeServer("verificarGrupo", {})
+			end)
+		end
+		if ok and type(resposta) == "table" and resposta.ok then
+			if pulso then
+				pulso:Cancel()
+			end
+			if cartao.Parent then
+				local ordemCartao = cartao.LayoutOrder
+				cartao:Destroy()
+				local t = linhaAtiva(coluna, ordemCartao)
+				t.Name = "Grupo"
+			end
+			return
+		end
+		local erro = if ok and type(resposta) == "table" and type(resposta.erro) == "string" then resposta.erro else nil
+		aviso(erro or L(
+			"Procure Hermit Entertainment em Comunidades, entre e toque em \"Já entrei\".",
+			"Find Hermit Entertainment under Communities, join, then tap \"I joined\"."
+		))
+		botao.Text = L("Já entrei", "I joined")
+		task.wait(1)
+		ocupado = false
+		if botao.Parent then
+			est:habilitar(botao, true)
+		end
+	end)
+end
+
 function Inicio.fechar(self: Inicio, duracao: number?)
 	if not self.aberto then
 		return
