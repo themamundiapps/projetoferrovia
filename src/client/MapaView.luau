@@ -1297,6 +1297,21 @@ function MapaView._moverTrens(self: MapaView)
 		local inicio = u * (tr.total - comprimento)
 		local sentido = if voltando then -1 else 1
 		local frente = if voltando then inicio else inicio + comprimento
+		local ta = t :: any
+		if foraDaTela and not ta.foraDaTela then
+			-- tira o desenho de vista uma vez: com o zoom mudando, a posição antiga cairia no meio do mapa
+			ta.foraDaTela = true
+			local longe = UDim2.fromOffset(-100000, -100000)
+			for _, c in t.carros do
+				c.Position = longe
+			end
+			for _, v in t.vagoes do
+				v.Position = longe
+			end
+			t.emoji.Position = longe
+		elseif not foraDaTela then
+			ta.foraDaTela = false
+		end
 		if foraDaTela then
 			-- só acompanha em que trecho o trem está (cargas e o +dinheiro na chegada)
 			local _, iF = pontoNaTrilha(tr, frente - sentido * comprimento / 2, z, faixa)
