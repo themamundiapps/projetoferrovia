@@ -1983,11 +1983,27 @@ function MapaView.definirCamera(self: MapaView, zoom: number, pan: Vector2)
 end
 
 -- Aplica um fator de zoom mantendo fixo o ponto da tela informado (cursor ou centro da pinça).
+-- Vários passos de zoom no mesmo quadro (rodinha rápida, touchpad, pinça) viram um só: o mapa é
+-- redesenhado uma vez por quadro, no zoom final.
 function MapaView.zoomEm(self: MapaView, novoZoom: number, pontoTela: Vector2)
-	novoZoom = math.clamp(novoZoom, self.zoomMin, self.zoomMax)
-	local local_ = pontoTela - self.raiz.AbsolutePosition
-	local noMapa = (local_ - self.pan) / self.zoom
-	self:definirCamera(novoZoom, local_ - noMapa * novoZoom)
+	local eu = self :: any
+	eu._zoomAlvo = math.clamp(novoZoom, self.zoomMin, self.zoomMax)
+	eu._zoomPonto = pontoTela
+	if eu._zoomAgendado then
+		return
+	end
+	eu._zoomAgendado = true
+	RunService.RenderStepped:Once(function()
+		eu._zoomAgendado = false
+		local alvo, ponto = eu._zoomAlvo, eu._zoomPonto
+		eu._zoomAlvo = nil
+		if not alvo or self.raiz.Parent == nil then
+			return
+		end
+		local local_ = ponto - self.raiz.AbsolutePosition
+		local noMapa = (local_ - self.pan) / self.zoom
+		self:definirCamera(alvo, local_ - noMapa * alvo)
+	end)
 end
 
 -- Enquadra uma caixa do mapa (em pixels do mapa) com uma margem.
@@ -2164,8 +2180,15 @@ function MapaView._layout(self: MapaView)
 		local tam = tams[e]
 		local quer = e.ponto.Visible and self.mostrarNomes and z >= (ZOOM_ROTULO[e.porte] or 0)
 		local placa = e.placa
-		local largura = if placa then e.rotulo.TextBounds.X + e.folgaPlaca + PLACA_FOLGA else e.rotulo.TextBounds.X
-		local altura = if placa then PLACA_ALTURA else math.max(14, e.rotulo.TextBounds.Y)
+		-- medir o texto é caro: guarda a medida até o texto mudar (idioma, nome)
+		local ea = e :: any
+		if ea._textoMedido ~= e.rotulo.Text or ea._tamTexto == Vector2.zero then
+			ea._textoMedido = e.rotulo.Text
+			ea._tamTexto = e.rotulo.TextBounds
+		end
+		local tb: Vector2 = ea._tamTexto
+		local largura = if placa then tb.X + e.folgaPlaca + PLACA_FOLGA else tb.X
+		local altura = if placa then PLACA_ALTURA else math.max(14, tb.Y)
 		local folga = if placa then 3 else 5
 		local x0: number? = nil
 		if quer then
@@ -2424,7 +2447,7 @@ function MapaView._conectarEntrada(self: MapaView)
 				if dentro(pos) then
 					self.interagiu = true
 					local fator = if input.Position.Z > 0 then 1.15 else 1 / 1.15
-					self:zoomEm(self.zoom * fator, pos)
+					self:zoomEm(((self :: any)._zoomAlvo or self.zoom) * fator, pos)
 				end
 			end
 		end)
