@@ -36,7 +36,7 @@ local MAPAS: { [string]: any } = { brasil = DadosBrasil, eua = DadosEUA, europa 
 -- jogador novo começa nos EUA (a maior parte do público fala inglês)
 local MAPA_PADRAO = "eua"
 -- v2 (25/11/2026): reset geral antes do lançamento (o save antigo é da v1).
-local VERSAO_SAVE = 3
+local VERSAO_SAVE = 4
 -- Título "Pioneer": quem entrar no jogo até o fim de 31/12/2026 (horário de Brasília) ganha para sempre.
 -- O título vai para o save; a badge do Roblox é entregue se BADGE_PIONEIRO tiver o id (0 = ainda não criada).
 local FIM_PIONEIRO = 1798772400 -- 2027-01-01 00:00 em Brasília (03:00 UTC)
@@ -85,6 +85,7 @@ type Sessao = {
 	proximaNoticia: number, -- os.time() da próxima notícia do Jornal (0 = ainda não marcado)
 	proximaDecisao: number, -- os.time() da próxima decisão (0 = ainda não marcado)
 	ganhoOffline: number,
+	presenteUpdate: number?,
 	eventos: { any }, -- novidades para o cliente avisar (contrato cumprido, medalha, nível...), enviadas uma vez
 	rng: Random,
 	idioma: string, -- "pt" ou "en": as mensagens para este jogador saem neste idioma
@@ -515,6 +516,7 @@ local function pacoteEstado(s: Sessao, renda: number?): any
 		projetos = e.projetos,
 		agora = os.time(),
 		ganhoOffline = s.ganhoOffline,
+		presenteUpdate = s.presenteUpdate,
 		offline = s.offline,
 		diario = (function()
 			local d = s.diario
@@ -677,6 +679,7 @@ local function enviarEstado(s: Sessao, renda: number?)
 	if s.carregado then
 		remoteEstado:FireClient(s.jogador, pacoteEstado(s, renda))
 		s.ganhoOffline = 0 -- só avisa uma vez
+		s.presenteUpdate = nil
 		s.eventos = {}
 	end
 end
@@ -1790,6 +1793,17 @@ local function aoEntrar(jogador: Player)
 			if id == s.mapaAtual then
 				s.ganhoOffline = ganho
 				s.offline = { seg = math.max(0, os.time() - e.ultimoTick), max = Economia.offlineMaximo(e) }
+			end
+		end
+		-- save v3 → v4 (0.1.4): a renda das linhas caras caiu no rebalanceamento; quem já jogava
+		-- ganha uma vez 1 hora da renda nova em cada mapa começado
+		if estadoSalvo and type(salvo) == "table" and (type(salvo.versao) ~= "number" or salvo.versao < 4) and next(e.trechos) ~= nil then
+			local presente = math.floor(math.max(0, Economia.balanco(e, dados, true).lucro) * 3600)
+			if presente > 0 then
+				e.dinheiro += presente
+				if id == s.mapaAtual then
+					s.presenteUpdate = presente
+				end
 			end
 		end
 		e.ultimoTick = os.time()

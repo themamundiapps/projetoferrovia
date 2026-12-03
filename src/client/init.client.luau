@@ -882,6 +882,27 @@ local function pararPasseio()
 	end
 end
 
+-- Presente da 0.1.4 para quem já jogava: guardado até o jogador sair do menu inicial.
+local presentePendente: number? = nil
+local function mostrarPresente()
+	local valor = presentePendente
+	if not valor or noMenu then
+		return
+	end
+	presentePendente = nil
+	task.delay(1.2, function()
+		Som.efeito("premio")
+		Celebracao.mostrar({
+			emoji = Emojis.loja,
+			titulo = L("ATUALIZAÇÃO 0.1.4", "UPDATE 0.1.4"),
+			sub = "+ " .. Economia.formatar(valor, dadosAtual.simbolo),
+			detalhe = L("Um presente pelo rebalanceamento. Cada era agora tem ferrovias novas!", "A gift for the rebalance. Every era now has new railways!"),
+			grande = true,
+			fonte = fonteComemoracao(),
+		})
+	end)
+end
+
 local function iniciarPasseio()
 	if passeio then
 		return
@@ -939,6 +960,7 @@ inicio.aoJogar.Event:Connect(function(mapaId: string)
 	end
 	inicio:fechar()
 	noMenu = false
+	mostrarPresente()
 	if ultimoEstado and mapa then
 		aplicarNaTela(ultimoEstado)
 	end
@@ -1005,6 +1027,10 @@ end
 local function aplicarEstado(estado: any)
 	if not estado then
 		return
+	end
+	if estado.presenteUpdate and estado.presenteUpdate > 0 then
+		presentePendente = estado.presenteUpdate
+		mostrarPresente()
 	end
 	local primeiro = ultimoEstado == nil
 	ultimoEstado = estado
