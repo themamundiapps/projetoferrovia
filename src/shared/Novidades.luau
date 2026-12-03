@@ -8,10 +8,10 @@ export type Novidade = { data: string, titulo: Texto, texto: Texto }
 local Novidades: { Novidade } = {
 	{
 		data = "2026-12-03",
-		titulo = { pt = "Bônus do grupo e mapa mais leve", en = "Group bonus and a smoother map" },
+		titulo = { pt = "Versão 0.1.4: ferrovias novas em cada era", en = "Version 0.1.4: new railways in every era" },
 		texto = {
-			pt = "Quem entra no grupo Hermit Entertainment ganha +10% de lucro em todos os mapas. O mapa ficou mais leve: trens fora da tela não pesam mais e o zoom ficou suave.",
-			en = "Join the Hermit Entertainment group and get +10% profit on every map. The map runs smoother: off-screen trains no longer slow it down and zooming is smooth.",
+			pt = "Cada era agora abre ferrovias próprias, com cidades novas no mapa, e o ritmo ficou mais equilibrado do começo ao fim. Quem já jogava ganhou um presente. Entre no grupo Hermit Entertainment e ganhe +10% de lucro em todos os mapas. O mapa ficou mais leve e o zoom mais suave.",
+			en = "Each era now opens railways of its own, with new cities on the map, and the pace is more balanced from start to finish. Returning players got a gift. Join the Hermit Entertainment group and get +10% profit on every map. The map runs smoother and zooming is smooth.",
 		},
 	},
 	{
