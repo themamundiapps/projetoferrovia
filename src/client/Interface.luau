@@ -620,7 +620,12 @@ function Interface.atualizarEstado(self: Interface, estado: any)
 	if estado.renda >= 0 then
 		-- Lucro em Dobro / Impulso 2x: o multiplicador aparece junto da renda
 		local fator = Economia.fatorLoja(estado)
-		local extra = if fator > 1 then `  {Emojis.velocidade}×{fator}` else ""
+		-- (o bônus do grupo Hermit dá fatores quebrados: ×1,1, ×2,2...)
+		local txtFator = string.format("%g", math.round(fator * 10) / 10)
+		if Idioma.atual == "pt" then
+			txtFator = string.gsub(txtFator, "%.", ",")
+		end
+		local extra = if fator > 1.001 then `  {Emojis.velocidade}×{txtFator}` else ""
 		self.lblRenda.Text = L(`+ {Economia.formatar(estado.renda, simbolo, true)} por segundo{extra}`, `+ {Economia.formatar(estado.renda, simbolo, true)} per second{extra}`)
 		self.lblRenda.TextColor3 = self.coresTopo.verde
 	else
