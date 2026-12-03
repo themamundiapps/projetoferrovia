@@ -7,6 +7,14 @@ export type Novidade = { data: string, titulo: Texto, texto: Texto }
 
 local Novidades: { Novidade } = {
 	{
+		data = "2026-12-03",
+		titulo = { pt = "Bônus do grupo e mapa mais leve", en = "Group bonus and a smoother map" },
+		texto = {
+			pt = "Quem entra no grupo Hermit Entertainment ganha +10% de lucro em todos os mapas. O mapa ficou mais leve: trens fora da tela não pesam mais e o zoom ficou suave.",
+			en = "Join the Hermit Entertainment group and get +10% profit on every map. The map runs smoother: off-screen trains no longer slow it down and zooming is smooth.",
+		},
+	},
+	{
 		data = "2026-12-01",
 		titulo = { pt = "Versão 0.1.3: um começo novo", en = "Version 0.1.3: a fresh start" },
 		texto = {
