@@ -22,6 +22,13 @@ local disponivel = false
 -- serve para testar o jogo como um jogador novo (por exemplo, a trava dos mapas).
 local ss = game:GetService("ServerStorage")
 local modoGravacao = RunService:IsStudio() and (ss:GetAttribute("ModoGravacao") == true or ss:GetAttribute("SaveZerado") == true)
+-- SaveParalelo = true (só no Studio): usa outro save da mesma conta (chave jogador_<id>_teste), que é
+-- carregado e salvo normalmente. Serve para testar o jogo do começo, várias vezes, sem tocar no save de
+-- verdade. Para recomeçar o save de teste do zero, use o comando "zerar" do Debug com ele ligado.
+local saveParalelo = RunService:IsStudio() and not modoGravacao and ss:GetAttribute("SaveParalelo") == true
+if saveParalelo then
+	warn("[Ferrovia] SAVE PARALELO: usando o save de teste (jogador_<id>_teste), não o save de verdade.")
+end
 
 if modoGravacao then
 	warn("[Ferrovia] SESSÃO DE TESTE: começa do zero, nada é carregado nem salvo.")
@@ -50,6 +57,9 @@ function Persistencia.disponivel(): boolean
 end
 
 local function chave(userId: number): string
+	if saveParalelo then
+		return `jogador_{userId}_teste`
+	end
 	return `jogador_{userId}`
 end
 
