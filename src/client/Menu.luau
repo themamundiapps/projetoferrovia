@@ -1518,10 +1518,12 @@ function Menu._abaCompanhia(self: Menu)
 	local cheioSat = est:barra(r, 8)
 	cheioSat.Size = UDim2.fromScale(st.satisfacao, 1)
 	cheioSat.BackgroundColor3 = if sat >= 70 then est.c.positive elseif sat >= 40 then est.c.accent else est.c.negative
-	est:texto("fraco", `Vem dos passageiros que conseguem embarcar (trens suficientes) e do nível das estações. Hoje mexe {(function()
-		local pct = math.round((Economia.fatorSatisfacao(estado, dados) - 1) * 100)
-		return if pct > 0 then `+{pct}` else tostring(math.abs(pct) == 0 and 0 or pct)
-	end)()}% na renda.`, r, 9)
+	local pctSat = math.round((Economia.fatorSatisfacao(estado, dados) - 1) * 100)
+	local txtSat = if pctSat > 0 then `+{pctSat}` else tostring(if pctSat == 0 then 0 else pctSat)
+	est:texto("fraco", L(
+		`Vem dos passageiros que conseguem embarcar (trens suficientes) e do nível das estações. Hoje mexe {txtSat}% na renda.`,
+		`Comes from passengers who can board (enough trains) and from station levels. Right now it changes income by {txtSat}%.`
+	), r, 9)
 	est:divisor(r, 10)
 
 	local linhas = {
