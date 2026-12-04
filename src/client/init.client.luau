@@ -218,6 +218,8 @@ local placar: any = nil
 local ajustesSalvos: { [string]: boolean } = { nomesEstacoes = true, nomesMapa = true, trens = true, musica = true, efeitos = true }
 local eraAtual: string? = nil
 local ultimoEstado: any = nil
+-- Visitando a rede de outro jogador do servidor (só para ver): o pacote dele, ou nil.
+local visita: any = nil
 local conexoesTela: { RBXScriptConnection } = {}
 
 local function situacoes(estado: any): { [string]: string }
@@ -394,14 +396,14 @@ local function freteDoMapa(estado: any): any
 end
 
 local function aplicarNaTela(estado: any)
-	(mapa :: any).semDicas = noMenu
+	(mapa :: any).semDicas = noMenu or visita ~= nil
 	mapa:definirSituacao(situacoes(estado))
-	mapa:definirMetas(if noMenu then {} else metasDoMapa(estado), estado.dinheiro)
+	mapa:definirMetas(if noMenu or visita then {} else metasDoMapa(estado), estado.dinheiro)
 	-- hora de melhorar a estação (passo do tutorial): só a cidade dele cresce e diminui (a maior com
 	-- trilho, o Rio no Brasil), para o jogador entender onde tocar
 	do
 		local pulsar: string? = nil
-		local passo = if not estado.tutorial and not noMenu then Metas.passoTutorial(estado, dadosAtual) else nil
+		local passo = if not estado.tutorial and not noMenu and not visita then Metas.passoTutorial(estado, dadosAtual) else nil
 		if passo and passo.id == "estacao" then
 			pulsar = passo.alvo
 		end
@@ -453,6 +455,9 @@ local function aplicarNaTela(estado: any)
 		sitMonumentos[m.id] = Monumentos.situacao(estado, dadosAtual, m)
 	end
 	mapa:definirMonumentos(sitMonumentos)
+	if visita then
+		return -- visitando: a interface (escondida) continua com o estado do próprio jogador
+	end
 	ui:atualizarEstado(estado)
 	menu:atualizarEstado(estado)
 	tutorial:atualizarEstado(estado)
@@ -605,6 +610,9 @@ local function avisarEventos(estado: any)
 end
 
 local function agir(tipo: string, args: any)
+	if visita then
+		return -- na rede dos outros só se olha
+	end
 	local resposta = remoteAcao:InvokeServer(tipo, args)
 	if resposta and not resposta.ok then
 		Som.efeito("erro")
@@ -659,6 +667,7 @@ local function agir(tipo: string, args: any)
 end
 
 local abrirMenuInicial: () -> () -- definida mais abaixo (menu inicial)
+local visitarRede: (userId: number) -> () -- definida mais abaixo (visitas)
 
 -- Monta (ou remonta, ao trocar de era) o mapa e a interface com o visual da era.
 local function montar(eraId: string, mapaNovo: boolean?)
@@ -725,6 +734,9 @@ local function montar(eraId: string, mapaNovo: boolean?)
 	ficha = Ficha.new(telaUI, era, dadosAtual)
 	-- ranking dos jogadores do servidor (canto de cima à direita); some quando o painel do trecho abre ali
 	placar = Placar.new(telaUI, era, dadosAtual.simbolo)
+	table.insert(conexoesTela, placar.aoVisitar.Event:Connect(function(userId: number)
+		visitarRede(userId)
+	end))
 	table.insert(conexoesTela, ui.painel:GetPropertyChangedSignal("Visible"):Connect(function()
 		placar:esconder(ui.painel.Visible)
 	end))
@@ -1083,6 +1095,14 @@ local function aplicarEstado(estado: any)
 	if not estado then
 		return
 	end
+	if visita then
+		-- guarda o estado novo (e o presente, se vier) para quando voltar da visita
+		if estado.presenteUpdate and estado.presenteUpdate > 0 then
+			presentePendente = estado.presenteUpdate
+		end
+		ultimoEstado = estado
+		return
+	end
 	if estado.presenteUpdate and estado.presenteUpdate > 0 then
 		presentePendente = estado.presenteUpdate
 		mostrarPresente()
@@ -1156,6 +1176,215 @@ Idioma.aoMudarNoRoblox(function(novo: string)
 	end)
 end)
 remoteEstado.OnClientEvent:Connect(aplicarEstado)
+
+-- ---------------------------------------------------------------- visitas e presença
+
+local remoteVisitar = Remotes:WaitForChild("Visitar", 10) :: RemoteFunction?
+local remotePresenca = Remotes:WaitForChild("Presenca", 10) :: RemoteEvent?
+local faixaVisita: ScreenGui? = nil
+local cameraAntesDaVisita: { mapa: string, zoom: number, pan: Vector2 }? = nil
+
+-- Enquadra a parte construída da rede (ou o mapa inteiro, se não tem nada).
+local function enquadrarRede(estado: any)
+	local mn, mx = Vector2.new(math.huge, math.huge), Vector2.new(-math.huge, -math.huge)
+	for _, linha in dadosAtual.linhas do
+		for _, t in linha.trechos do
+			if estado.trechos and estado.trechos[t.id] then
+				for _, id in { t.de, t.para } do
+					local p = dadosAtual.estacoes[id].pos
+					mn, mx = mn:Min(p), mx:Max(p)
+				end
+			end
+		end
+	end
+	if mn.X == math.huge then
+		mn, mx = minimo, maximo
+	end
+	mapa.interagiu = true
+	mapa:focar(mn, mx, 80)
+end
+
+local sairVisita: () -> ()
+
+-- Faixa no topo: de quem é a rede e o botão de voltar.
+local function mostrarFaixa(v: any)
+	if faixaVisita then
+		faixaVisita:Destroy()
+	end
+	local era = Theme.PorId[v.era] or Theme.PorId.vapor
+	local est = Estilo.new(era)
+	local g = Instance.new("ScreenGui")
+	g.Name = "Visita"
+	g.ResetOnSpawn = false
+	g.IgnoreGuiInset = false
+	g.DisplayOrder = 50
+	local caixa = est:cartao({
+		Name = "Faixa",
+		AnchorPoint = Vector2.new(0.5, 0),
+		Position = UDim2.new(0.5, 0, 0, 12),
+		Size = UDim2.fromOffset(0, 0),
+		AutomaticSize = Enum.AutomaticSize.XY,
+	}, g, true)
+	est:lista(caixa, 12, true)
+	local lista = caixa:FindFirstChildOfClass("UIListLayout")
+	if lista then
+		lista.VerticalAlignment = Enum.VerticalAlignment.Center
+	end
+	local companhia = if v.nomeCompanhia and v.nomeCompanhia ~= "" then v.nomeCompanhia else Idioma.T("companhia_padrao")
+	local nome = v.visita and v.visita.nome or ""
+	local txt = est:texto("subtitulo", L(`👁 Visitando: {companhia} · {nome}`, `👁 Visiting: {companhia} · {nome}`), caixa, 1)
+	txt.AutomaticSize = Enum.AutomaticSize.X
+	txt.Size = UDim2.fromOffset(0, 24)
+	txt.TextSize = 17
+	local voltar = est:botao("principal", L("Voltar à minha rede", "Back to my network"), caixa, 2)
+	voltar.Size = UDim2.fromOffset(190, 38)
+	voltar.Activated:Connect(function()
+		sairVisita()
+	end)
+	g.Parent = playerGui
+	faixaVisita = g
+end
+
+-- Mostra um pacote de visita (o primeiro ou uma atualização).
+local function mostrarVisita(v: any, primeira: boolean)
+	local mudouMapa = v.mapa ~= dadosAtual.id
+	if mudouMapa then
+		trocarMapa(v.mapa)
+	end
+	if mudouMapa or v.era ~= eraAtual then
+		montar(v.era, true)
+		telaUI.Enabled = false
+		primeira = true
+		Som.musica(v.era)
+	end
+	aplicarNaTela(v)
+	if primeira then
+		enquadrarRede(v)
+		mostrarFaixa(v)
+	end
+end
+
+visitarRede = function(userId: number)
+	if not remoteVisitar or noMenu or trocandoEra then
+		return
+	end
+	local ok, v = pcall(function()
+		return (remoteVisitar :: RemoteFunction):InvokeServer(userId)
+	end)
+	if not ok or type(v) ~= "table" or v.erro then
+		if ui then
+			ui:avisar(`{Emojis.alerta} {(type(v) == "table" and v.erro) or L("Não deu para visitar agora.", "Couldn't visit right now.")}`)
+		end
+		return
+	end
+	if not visita then
+		cameraAntesDaVisita = { mapa = dadosAtual.id, zoom = mapa.zoom, pan = mapa.pan }
+	end
+	visita = v
+	ficha:fechar()
+	ui:fechar()
+	telaUI.Enabled = false
+	mostrarVisita(v, true)
+	-- a rede visitada continua andando: atualiza a cada poucos segundos enquanto a visita durar
+	task.spawn(function()
+		while visita and visita.visita and visita.visita.userId == userId do
+			task.wait(6)
+			if not (visita and visita.visita and visita.visita.userId == userId) then
+				break
+			end
+			local ok2, v2 = pcall(function()
+				return (remoteVisitar :: RemoteFunction):InvokeServer(userId)
+			end)
+			if not (visita and visita.visita and visita.visita.userId == userId) then
+				break
+			end
+			if not ok2 or type(v2) ~= "table" or v2.erro then
+				if ok2 and type(v2) == "table" and v2.erro and not string.find(v2.erro, "instante") and not string.find(v2.erro, "moment") then
+					sairVisita() -- o jogador saiu do servidor
+				end
+				continue
+			end
+			visita = v2
+			mostrarVisita(v2, false)
+		end
+	end)
+end
+
+sairVisita = function()
+	if not visita then
+		return
+	end
+	visita = nil
+	if faixaVisita then
+		faixaVisita:Destroy()
+		faixaVisita = nil
+	end
+	local meu = ultimoEstado
+	if not meu then
+		telaUI.Enabled = true
+		return
+	end
+	if meu.mapa and meu.mapa ~= dadosAtual.id then
+		trocarMapa(meu.mapa)
+	end
+	montar(meu.era, true)
+	Som.musica(meu.era)
+	aplicarNaTela(meu)
+	local cam = cameraAntesDaVisita
+	cameraAntesDaVisita = nil
+	if cam and cam.mapa == dadosAtual.id then
+		mapa.interagiu = true
+		mapa:definirCamera(cam.zoom, cam.pan)
+	end
+	telaUI.Enabled = true
+	if presentePendente then
+		mostrarPresente()
+	end
+end
+
+-- Presença: manda o centro da tela a cada segundo e desenha a foto dos outros jogadores no mesmo mapa.
+local fotosPresenca: { [number]: string | boolean } = {}
+local function fotoDe(userId: number): string?
+	local f = fotosPresenca[userId]
+	if f == nil then
+		fotosPresenca[userId] = false
+		task.spawn(function()
+			local ok, img = pcall(function()
+				return Players:GetUserThumbnailAsync(userId, Enum.ThumbnailType.HeadShot, Enum.ThumbnailSize.Size48x48)
+			end)
+			fotosPresenca[userId] = if ok then img else false
+		end)
+		return nil
+	end
+	return if type(f) == "string" then f else nil
+end
+if remotePresenca then
+	task.spawn(function()
+		while true do
+			task.wait(1)
+			if mapa and not noMenu and mapa.raiz.Parent then
+				local centro = (mapa.raiz.AbsoluteSize / 2 - mapa.pan) / mapa.zoom
+				pcall(function()
+					(remotePresenca :: RemoteEvent):FireServer(dadosAtual.id, math.round(centro.X), math.round(centro.Y))
+				end)
+			end
+		end
+	end)
+	remotePresenca.OnClientEvent:Connect(function(lista: any)
+		if not mapa or type(lista) ~= "table" then
+			return
+		end
+		local meus = {}
+		if not noMenu then
+			for _, p in lista do
+				if type(p) == "table" and p.u ~= jogador.UserId and p.m == dadosAtual.id then
+					table.insert(meus, { u = p.u, n = p.n, x = p.x, y = p.y, foto = fotoDe(p.u) })
+				end
+			end
+		end
+		mapa:definirPresencas(meus)
+	end)
+end
 -- conquista de outro jogador do servidor
 local remoteConquista = Remotes:WaitForChild("Conquista", 10) :: RemoteEvent?
 if remoteConquista then

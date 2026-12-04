@@ -2518,6 +2518,69 @@ function MapaView._conectarEntrada(self: MapaView)
 	)
 end
 
+-- Fotos dos outros jogadores do servidor que estão olhando este mesmo mapa: cada uma desliza até o
+-- ponto do centro da tela do jogador (em pixels do mapa). lista = { { u = userId, n = nome, x, y, foto } }.
+function MapaView.definirPresencas(self: MapaView, lista: { any })
+	local eu = self :: any
+	eu.presencas = eu.presencas or {}
+	local vistos = {}
+	local c = self.era.cores
+	for _, p in lista do
+		vistos[p.u] = true
+		local m = eu.presencas[p.u]
+		local alvo = Vector2.new(p.x, p.y)
+		if not m then
+			local bola = novo("ImageLabel", {
+				Name = "Presenca_" .. p.u,
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				Size = UDim2.fromOffset(38, 38),
+				BackgroundColor3 = c.panel,
+				Image = p.foto or "",
+				ZIndex = Z.rotulo + 3,
+				Interactable = false,
+			}, self.conteudo)
+			novo("UICorner", { CornerRadius = UDim.new(1, 0) }, bola)
+			novo("UIStroke", { Color = c.accent, Thickness = 3 }, bola)
+			local nome = novo("TextLabel", {
+				Name = "Nome",
+				AnchorPoint = Vector2.new(0.5, 0),
+				Position = UDim2.new(0.5, 0, 1, 3),
+				Size = UDim2.fromOffset(120, 16),
+				BackgroundTransparency = 1,
+				Text = p.n or "",
+				FontFace = self.era.fontes.body,
+				TextSize = 13,
+				TextColor3 = c.ink,
+				ZIndex = Z.rotulo + 3,
+			}, bola)
+			novo("UIStroke", { Color = c.panel, Thickness = 2 }, nome)
+			m = { bola = bola, atual = alvo, alvo = alvo }
+			eu.presencas[p.u] = m
+		end
+		m.alvo = alvo
+		if p.foto and m.bola.Image ~= p.foto then
+			m.bola.Image = p.foto
+		end
+	end
+	for u, m in eu.presencas do
+		if not vistos[u] then
+			m.bola:Destroy()
+			eu.presencas[u] = nil
+		end
+	end
+	if not eu.conexaoPresenca then
+		eu.conexaoPresenca = RunService.RenderStepped:Connect(function(dt: number)
+			local z = self.zoom
+			for _, m in eu.presencas do
+				m.atual = m.atual:Lerp(m.alvo, math.min(1, dt * 2.5))
+				local q = m.atual * z
+				m.bola.Position = UDim2.fromOffset(math.round(q.X), math.round(q.Y))
+			end
+		end)
+		table.insert(self.conexoes, eu.conexaoPresenca)
+	end
+end
+
 function MapaView.destruir(self: MapaView)
 	for _, c in self.conexoes do
 		c:Disconnect()

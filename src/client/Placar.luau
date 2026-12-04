@@ -43,6 +43,7 @@ export type Placar = typeof(setmetatable(
 		vivo: boolean,
 		simbolo: string?,
 		fotos: { [number]: string },
+		aoVisitar: BindableEvent, -- (userId): tocou na linha de outro jogador para visitar a rede dele
 	},
 	Placar
 ))
@@ -71,6 +72,7 @@ function Placar.new(tela: ScreenGui, era: any, simbolo: string?): Placar
 	self.vivo = true
 	self.simbolo = simbolo
 	self.fotos = {}
+	self.aoVisitar = Instance.new("BindableEvent")
 
 	local raiz = est:caixa({
 		Name = "Placar",
@@ -226,7 +228,29 @@ function Placar.new(tela: ScreenGui, era: any, simbolo: string?): Placar
 			TextXAlignment = Enum.TextXAlignment.Right,
 			ZIndex = 28,
 		}, linha)
-		self.linhas[i] = { frame = linha, foto = foto, nome = nome, companhia = companhia, nivel = nivel, linhas = linhasTxt }
+		-- a linha inteira é um botão: tocar em outro jogador abre a rede dele (só para ver)
+		local clique = novo("TextButton", {
+			Name = "Visitar",
+			Size = UDim2.fromScale(1, 1),
+			BackgroundTransparency = 1,
+			Text = "",
+			ZIndex = 29,
+		}, linha)
+		local registro = { frame = linha, foto = foto, nome = nome, companhia = companhia, nivel = nivel, linhas = linhasTxt, userId = 0 }
+		clique.MouseEnter:Connect(function()
+			if registro.userId ~= Players.LocalPlayer.UserId then
+				linha.BackgroundTransparency = 0.85
+			end
+		end)
+		clique.MouseLeave:Connect(function()
+			linha.BackgroundTransparency = if registro.userId == Players.LocalPlayer.UserId then 0.8 else 1
+		end)
+		clique.Activated:Connect(function()
+			if registro.userId ~= 0 and registro.userId ~= Players.LocalPlayer.UserId then
+				self.aoVisitar:Fire(registro.userId)
+			end
+		end)
+		self.linhas[i] = registro
 	end
 
 	self:atualizar()
@@ -302,7 +326,8 @@ function Placar.atualizar(self: Placar)
 		local eu = item.jogador == Players.LocalPlayer
 		-- a linha do próprio jogador ganha um fundo leve
 		l.frame.BackgroundTransparency = if eu then 0.8 else 1
-		l.nome.Text = item.jogador.DisplayName .. (if item.pinturas then " ✨" else "")
+		l.userId = item.jogador.UserId
+		l.nome.Text = item.jogador.DisplayName .. (if item.pinturas then " ✨" else "") .. (if eu then "" else " 👁")
 		local companhia = if item.companhia ~= "" then item.companhia else Idioma.T("companhia_padrao")
 		local mapa = NOMES_MAPA[item.mapa]
 		l.companhia.Text = if mapa then `{L(mapa.pt, mapa.en)} · {companhia}` else companhia
@@ -328,6 +353,7 @@ end
 
 function Placar.destruir(self: Placar)
 	self.vivo = false
+	self.aoVisitar:Destroy()
 	self.raiz:Destroy()
 end
 

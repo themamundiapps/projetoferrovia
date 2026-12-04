@@ -2223,6 +2223,79 @@ task.spawn(function()
 	end
 end)
 
+-- ---------------------------------------------------------------- visitas e presença no mapa
+
+-- Visitar a rede de outro jogador do servidor: o servidor manda o estado do mapa aberto dele, só para
+-- ver (o cliente não deixa agir enquanto visita, e nenhuma ação usa esse pacote). Tira o que é só do
+-- dono (eventos, presentes, prêmio diário).
+local ultimaVisita: { [Player]: number } = {}
+local remoteVisitar = Instance.new("RemoteFunction")
+remoteVisitar.Name = "Visitar"
+remoteVisitar.OnServerInvoke = function(jogador: Player, userId: any)
+	if type(userId) ~= "number" then
+		return nil
+	end
+	local agora = os.clock()
+	if agora - (ultimaVisita[jogador] or 0) < 1.5 then
+		return { erro = L("Espere um instante.", "Wait a moment.") }
+	end
+	ultimaVisita[jogador] = agora
+	local alvo = Players:GetPlayerByUserId(userId)
+	local s = alvo and sessoes[alvo]
+	if not s or not s.carregado then
+		return { erro = L("Esse jogador não está mais no servidor.", "That player is no longer on this server.") }
+	end
+	local p = pacoteEstado(s)
+	p.eventos = {}
+	p.ganhoOffline = 0
+	p.presenteUpdate = nil
+	p.diario = nil
+	p.offline = nil
+	p.visita = { userId = alvo.UserId, nome = alvo.DisplayName }
+	return p
+end
+remoteVisitar.Parent = pastaRemotes
+
+-- Presença: cada cliente conta, a cada segundo, que mapa está vendo e o ponto do centro da tela; o
+-- servidor junta tudo e manda para todo mundo, que desenha a foto de cada jogador nesse ponto.
+local olhares: { [Player]: { m: string, x: number, y: number, t: number } } = {}
+local remotePresenca = Instance.new("RemoteEvent")
+remotePresenca.Name = "Presenca"
+remotePresenca.OnServerEvent:Connect(function(jogador: Player, mapaId: any, x: any, y: any)
+	if type(mapaId) ~= "string" or not MAPAS[mapaId] or type(x) ~= "number" or type(y) ~= "number" then
+		return
+	end
+	if x ~= x or y ~= y or math.abs(x) > 1e6 or math.abs(y) > 1e6 then
+		return
+	end
+	local antes = olhares[jogador]
+	local agora = os.clock()
+	if antes and agora - antes.t < 0.4 then
+		return
+	end
+	olhares[jogador] = { m = mapaId, x = x, y = y, t = agora }
+end)
+remotePresenca.Parent = pastaRemotes
+Players.PlayerRemoving:Connect(function(jogador: Player)
+	olhares[jogador] = nil
+	ultimaVisita[jogador] = nil
+end)
+task.spawn(function()
+	while true do
+		task.wait(1)
+		local lista = {}
+		local agora = os.clock()
+		for j, o in olhares do
+			if j.Parent and agora - o.t < 10 then
+				table.insert(lista, { u = j.UserId, n = j.DisplayName, m = o.m, x = o.x, y = o.y })
+			end
+		end
+		if #lista > 0 then
+			remotePresenca:FireAllClients(lista)
+		end
+	end
+end)
+
 -- ---------------------------------------------------------------- renda e autosave
 
 task.spawn(function()
