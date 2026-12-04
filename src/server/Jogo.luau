@@ -2229,9 +2229,15 @@ end)
 -- ver (o cliente não deixa agir enquanto visita, e nenhuma ação usa esse pacote). Tira o que é só do
 -- dono (eventos, presentes, prêmio diário).
 local ultimaVisita: { [Player]: number } = {}
+-- quem está vendo a rede de quem (para avisar o dono); some se a visita não se renova em 15 s
+local visitando: { [Player]: { alvo: Player, t: number } } = {}
 local remoteVisitar = Instance.new("RemoteFunction")
 remoteVisitar.Name = "Visitar"
 remoteVisitar.OnServerInvoke = function(jogador: Player, userId: any)
+	if userId == 0 then -- voltou para a própria rede
+		visitando[jogador] = nil
+		return nil
+	end
 	if type(userId) ~= "number" then
 		return nil
 	end
@@ -2252,9 +2258,16 @@ remoteVisitar.OnServerInvoke = function(jogador: Player, userId: any)
 	p.diario = nil
 	p.offline = nil
 	p.visita = { userId = alvo.UserId, nome = alvo.DisplayName }
+	if alvo ~= jogador then
+		visitando[jogador] = { alvo = alvo, t = agora }
+	end
 	return p
 end
 remoteVisitar.Parent = pastaRemotes
+local remoteVisitantes = Instance.new("RemoteEvent")
+remoteVisitantes.Name = "Visitantes"
+remoteVisitantes.Parent = pastaRemotes
+local visitantesEnviados: { [Player]: string } = {}
 
 -- Presença: cada cliente conta, a cada segundo, que mapa está vendo e o ponto do centro da tela; o
 -- servidor junta tudo e manda para todo mundo, que desenha a foto de cada jogador nesse ponto.
@@ -2279,6 +2292,8 @@ remotePresenca.Parent = pastaRemotes
 Players.PlayerRemoving:Connect(function(jogador: Player)
 	olhares[jogador] = nil
 	ultimaVisita[jogador] = nil
+	visitando[jogador] = nil
+	visitantesEnviados[jogador] = nil
 end)
 task.spawn(function()
 	while true do
@@ -2292,6 +2307,25 @@ task.spawn(function()
 		end
 		if #lista > 0 then
 			remotePresenca:FireAllClients(lista)
+		end
+		-- avisa cada dono de quem está vendo a rede dele (só quando a lista muda)
+		local porDono: { [Player]: { string } } = {}
+		for v, info in visitando do
+			if v.Parent and info.alvo.Parent and agora - info.t < 15 then
+				porDono[info.alvo] = porDono[info.alvo] or {}
+				table.insert(porDono[info.alvo], v.DisplayName)
+			else
+				visitando[v] = nil
+			end
+		end
+		for _, dono in Players:GetPlayers() do
+			local nomes = porDono[dono] or {}
+			table.sort(nomes)
+			local chave = table.concat(nomes, "\n")
+			if (visitantesEnviados[dono] or "") ~= chave then
+				visitantesEnviados[dono] = chave
+				remoteVisitantes:FireClient(dono, nomes)
+			end
 		end
 	end
 end)

@@ -1315,6 +1315,11 @@ sairVisita = function()
 		return
 	end
 	visita = nil
+	if remoteVisitar then
+		task.spawn(pcall, function()
+			(remoteVisitar :: RemoteFunction):InvokeServer(0) -- avisa o dono que a visita acabou
+		end)
+	end
 	if faixaVisita then
 		faixaVisita:Destroy()
 		faixaVisita = nil
@@ -1340,6 +1345,82 @@ sairVisita = function()
 	if presentePendente then
 		mostrarPresente()
 	end
+end
+
+-- Aviso para o dono: quem está vendo a rede dele agora.
+local remoteVisitantes = Remotes:WaitForChild("Visitantes", 10) :: RemoteEvent?
+local avisoVisitantes: ScreenGui? = nil
+local nomesVisitantes: { string } = {}
+local function mostrarVisitantes()
+	if avisoVisitantes then
+		avisoVisitantes:Destroy()
+		avisoVisitantes = nil
+	end
+	if #nomesVisitantes == 0 or noMenu or visita then
+		return
+	end
+	local est = Estilo.new(Theme.PorId[eraAtual] or Theme.PorId.vapor)
+	local g = Instance.new("ScreenGui")
+	g.Name = "Visitantes"
+	g.ResetOnSpawn = false
+	g.DisplayOrder = 5
+	local caixa = est:cartao({
+		Name = "Aviso",
+		AnchorPoint = Vector2.new(0.5, 0),
+		Position = UDim2.new(0.5, 0, 0, 12),
+		Size = UDim2.fromOffset(0, 0),
+		AutomaticSize = Enum.AutomaticSize.XY,
+	}, g)
+	local n = #nomesVisitantes
+	local txt = if n == 1
+		then L(`👁 {nomesVisitantes[1]} está vendo sua rede`, `👁 {nomesVisitantes[1]} is viewing your network`)
+		else L(`👁 {n} jogadores estão vendo sua rede`, `👁 {n} players are viewing your network`)
+	local rotulo = est:texto("corpo", txt, caixa, 1)
+	rotulo.AutomaticSize = Enum.AutomaticSize.X
+	rotulo.Size = UDim2.fromOffset(0, 22)
+	rotulo.TextSize = 16
+	g.Parent = playerGui
+	avisoVisitantes = g
+end
+if remoteVisitantes then
+	remoteVisitantes.OnClientEvent:Connect(function(nomes: any)
+		if type(nomes) ~= "table" then
+			return
+		end
+		local novos = {}
+		for _, nome in nomes do
+			if type(nome) == "string" then
+				table.insert(novos, nome)
+			end
+		end
+		-- quem chegou agora ganha também um aviso rápido
+		local antes = {}
+		for _, nome in nomesVisitantes do
+			antes[nome] = true
+		end
+		nomesVisitantes = novos
+		if ui and not noMenu and not visita then
+			for _, nome in novos do
+				if not antes[nome] then
+					Som.efeito("sinal")
+					break
+				end
+			end
+		end
+		mostrarVisitantes()
+	end)
+	-- some enquanto visita alguém ou está no menu, e volta depois
+	task.spawn(function()
+		local estavaVisivel = false
+		while true do
+			task.wait(0.5)
+			local deveria = #nomesVisitantes > 0 and not noMenu and not visita
+			if deveria ~= estavaVisivel or (deveria and not avisoVisitantes) then
+				estavaVisivel = deveria
+				mostrarVisitantes()
+			end
+		end
+	end)
 end
 
 -- Só no Studio: ReplicatedStorage.TestarVisita:Invoke(userId) visita alguém (até a si mesmo) sem o placar.
