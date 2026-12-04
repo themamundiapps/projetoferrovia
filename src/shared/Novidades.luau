@@ -8,10 +8,10 @@ export type Novidade = { data: string, titulo: Texto, texto: Texto }
 local Novidades: { Novidade } = {
 	{
 		data = "2026-12-04",
-		titulo = { pt = "Tutorial mais claro e menu mais simples", en = "Clearer tutorial and a simpler menu" },
+		titulo = { pt = "Sete monumentos por mapa", en = "Seven monuments per map" },
 		texto = {
-			pt = "O tutorial agora aponta cada passo com a mãozinha, inclusive o segundo trilho e a melhoria da estação. A aba Tarifas saiu: as passagens ficam no preço normal para todo mundo. Fumaça e rastros dos trens não ficam mais soltos pelo mapa ao dar zoom.",
-			en = "The tutorial now points out every step with the hand, including the second track and the station upgrade. The Fares tab is gone: tickets stay at the normal price for everyone. Train smoke and trails no longer get left behind on the map when zooming.",
+			pt = "Cada mapa agora tem sete monumentos: os novos abrem na Era Elétrica, na Alta Velocidade e depois do mapa completo, e os dois últimos dão +10% de renda cada. O tutorial aponta cada passo com a mãozinha. A aba Tarifas saiu: as passagens ficam no preço normal para todo mundo.",
+			en = "Every map now has seven monuments: the new ones open in the Electric Era, the High-Speed Era and after the map is complete, and the last two give +10% income each. The tutorial points out every step with the hand. The Fares tab is gone: tickets stay at the normal price for everyone.",
 		},
 	},
 	{
