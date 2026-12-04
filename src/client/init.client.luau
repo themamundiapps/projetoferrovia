@@ -675,6 +675,7 @@ end
 
 local abrirMenuInicial: () -> () -- definida mais abaixo (menu inicial)
 local visitarRede: (userId: number) -> () -- definida mais abaixo (visitas)
+local amigosPlacar = 0 -- amigos no servidor (bônus), para o placar novo começar certo
 
 -- Monta (ou remonta, ao trocar de era) o mapa e a interface com o visual da era.
 local function montar(eraId: string, mapaNovo: boolean?)
@@ -741,6 +742,7 @@ local function montar(eraId: string, mapaNovo: boolean?)
 	ficha = Ficha.new(telaUI, era, dadosAtual)
 	-- ranking dos jogadores do servidor (canto de cima à direita); some quando o painel do trecho abre ali
 	placar = Placar.new(telaUI, era, dadosAtual.simbolo)
+	placar:definirAmigos(amigosPlacar)
 	table.insert(conexoesTela, placar.aoVisitar.Event:Connect(function(userId: number)
 		visitarRede(userId)
 	end))
@@ -1696,6 +1698,10 @@ local function conferirAmigos(estado: any)
 			`🤝 Playing with {n} {if n == 1 then "friend" else "friends"}: +{pct}% income`), 5)
 	end
 	amigosAntes = n
+	amigosPlacar = n
+	if placar then
+		placar:definirAmigos(n)
+	end
 end
 remoteEstado.OnClientEvent:Connect(function(estado: any)
 	if estado and not visita then

@@ -12,6 +12,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Idioma = require(Shared:WaitForChild("Idioma"))
 local Emojis = require(Shared:WaitForChild("Emojis"))
+local Economia = require(Shared:WaitForChild("Economia"))
 local Estilo = require(script.Parent:WaitForChild("Estilo"))
 
 local L = Idioma.L
@@ -44,6 +45,7 @@ export type Placar = typeof(setmetatable(
 		simbolo: string?,
 		fotos: { [number]: string },
 		dica: TextLabel,
+		dicaAmigos: TextLabel,
 		aoVisitar: BindableEvent, -- (userId): tocou na linha de outro jogador para visitar a rede dele
 	},
 	Placar
@@ -155,6 +157,24 @@ function Placar.new(tela: ScreenGui, era: any, simbolo: string?): Placar
 		Visible = false,
 		ZIndex = 28,
 	}, corpo)
+
+	-- sempre à mostra (aberto ou fechado): jogar com amigos dá bônus
+	self.dicaAmigos = novo("TextLabel", {
+		Name = "DicaAmigos",
+		LayoutOrder = 3,
+		Size = UDim2.new(1, 0, 0, 0),
+		AutomaticSize = Enum.AutomaticSize.Y,
+		BackgroundTransparency = 1,
+		Text = "",
+		RichText = true,
+		FontFace = f.body,
+		TextSize = 13,
+		TextColor3 = c.inkMuted,
+		TextWrapped = true,
+		TextXAlignment = Enum.TextXAlignment.Left,
+		ZIndex = 28,
+	}, corpo)
+	self:definirAmigos(0)
 
 	for i = 1, MAX_LINHAS do
 		local linha = novo("Frame", {
@@ -281,6 +301,20 @@ function Placar.new(tela: ScreenGui, era: any, simbolo: string?): Placar
 		end
 	end)
 	return self
+end
+
+-- Bônus de amigos (Economia.BONUS_AMIGO): sem amigos aqui, convida; com amigos, mostra quanto já dá.
+function Placar.definirAmigos(self: Placar, n: number)
+	local cada = math.round(Economia.BONUS_AMIGO * 100)
+	local max = math.round(Economia.BONUS_AMIGO * Economia.MAX_AMIGOS * 100)
+	if n <= 0 then
+		self.dicaAmigos.Text = L(`🤝 Jogue com amigos: +{cada}% de renda por amigo no servidor (até +{max}%)`,
+			`🤝 Play with friends: +{cada}% income per friend on the server (up to +{max}%)`)
+	else
+		local pct = math.round(Economia.BONUS_AMIGO * math.min(n, Economia.MAX_AMIGOS) * 100)
+		self.dicaAmigos.Text = L(`🤝 <b>{n} {if n == 1 then "amigo" else "amigos"} aqui: +{pct}% de renda</b> (até +{max}%)`,
+			`🤝 <b>{n} {if n == 1 then "friend" else "friends"} here: +{pct}% income</b> (up to +{max}%)`)
+	end
 end
 
 function Placar._titulo(self: Placar)
