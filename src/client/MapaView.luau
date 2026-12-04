@@ -2554,12 +2554,28 @@ function MapaView.definirPresencas(self: MapaView, lista: { any })
 				ZIndex = Z.rotulo + 3,
 			}, bola)
 			novo("UIStroke", { Color = c.panel, Thickness = 2 }, nome)
+			-- sem foto (ainda carregando, ou jogador de teste do Studio): a inicial do nome
+			novo("TextLabel", {
+				Name = "Inicial",
+				Size = UDim2.fromScale(1, 1),
+				BackgroundTransparency = 1,
+				Text = string.upper(string.sub(p.n or "?", 1, 1)),
+				FontFace = self.era.fontes.display,
+				TextSize = 20,
+				TextColor3 = c.accent,
+				ZIndex = Z.rotulo + 3,
+				Visible = (p.foto or "") == "",
+			}, bola)
 			m = { bola = bola, atual = alvo, alvo = alvo }
 			eu.presencas[p.u] = m
 		end
 		m.alvo = alvo
 		if p.foto and m.bola.Image ~= p.foto then
 			m.bola.Image = p.foto
+			local ini = m.bola:FindFirstChild("Inicial")
+			if ini then
+				(ini :: TextLabel).Visible = false
+			end
 		end
 	end
 	for u, m in eu.presencas do
