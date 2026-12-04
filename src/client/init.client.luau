@@ -280,7 +280,9 @@ local function metasDoMapa(estado: any): { any }
 	end
 	-- só o primeiro trilho ganha etiqueta (com a mãozinha); depois, os trechos que forem liberando
 	-- piscam no mapa (MapaView) para chamar a atenção
-	if passo and passo.id == "primeiro" and alvoTrecho then
+	-- (no tutorial, os dois primeiros trechos: o funil mostrou 31% saindo no passo de estender a linha
+	-- quando só o trecho piscava e a caixinha "🚂+" chamava mais a atenção)
+	if passo and (passo.id == "primeiro" or passo.id == "segunda") and alvoTrecho then
 		for _, l in livres do
 			if l.t.id == alvoTrecho then
 				addTrecho(l.t, l.custo)
@@ -289,7 +291,21 @@ local function metasDoMapa(estado: any): { any }
 	end
 	-- linhas lotadas (passageiro ficando na plataforma): caixinha "🚂+" em cima da linha; um toque compra
 	-- um trem (se o dinheiro der) ou abre a ficha. As três mais lotadas, para não encher o mapa.
-	if Economia.nivel(estado) < NIVEL_METAS or not estado.tutorial then
+	-- passo da estação: caixinha com a mãozinha em cima da cidade; um toque melhora (ou abre a ficha)
+	if passo and passo.id == "estacao" and passo.alvo and dadosAtual.estacoes[passo.alvo] then
+		local custo = Economia.custoMelhoria(estado, dadosAtual, passo.alvo)
+		if custo then
+			table.insert(metas, {
+				id = "est:" .. passo.alvo,
+				pos = dadosAtual.estacoes[passo.alvo].pos,
+				custo = custo,
+				texto = "🏛️+",
+				mao = true,
+			})
+		end
+	end
+	local emTrecho = passo ~= nil and (passo.id == "primeiro" or passo.id == "segunda")
+	if (Economia.nivel(estado) < NIVEL_METAS or not estado.tutorial) and not emTrecho then
 		local rede = Economia.rede(estado, dadosAtual)
 		local lotadas = {}
 		for _, linha in dadosAtual.linhas do
