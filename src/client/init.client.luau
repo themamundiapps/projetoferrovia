@@ -1342,6 +1342,21 @@ sairVisita = function()
 	end
 end
 
+-- Só no Studio: ReplicatedStorage.TestarVisita:Invoke(userId) visita alguém (até a si mesmo) sem o placar.
+if RunService:IsStudio() then
+	local teste = Instance.new("BindableFunction")
+	teste.Name = "TestarVisita"
+	teste.OnInvoke = function(userId: number?)
+		if userId then
+			visitarRede(userId)
+		else
+			sairVisita()
+		end
+		return visita ~= nil
+	end
+	teste.Parent = ReplicatedStorage
+end
+
 -- Presença: manda o centro da tela a cada segundo e desenha a foto dos outros jogadores no mesmo mapa.
 local fotosPresenca: { [number]: string | boolean } = {}
 local function fotoDe(userId: number): string?
@@ -1377,7 +1392,9 @@ if remotePresenca then
 		local meus = {}
 		if not noMenu then
 			for _, p in lista do
-				if type(p) == "table" and p.u ~= jogador.UserId and p.m == dadosAtual.id then
+				-- (no Studio, o atributo PresencaPropria em workspace mostra a própria foto, para testar sozinho)
+				local proprio = p.u == jogador.UserId and not (RunService:IsStudio() and workspace:GetAttribute("PresencaPropria") == true)
+				if type(p) == "table" and not proprio and p.m == dadosAtual.id then
 					table.insert(meus, { u = p.u, n = p.n, x = p.x, y = p.y, foto = fotoDe(p.u) })
 				end
 			end
