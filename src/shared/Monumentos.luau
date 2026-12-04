@@ -31,7 +31,7 @@ local CUSTO_FASE = {
 Monumentos.lista = {
 	brasil = {
 		{ id = "br_estacao", cidade = "sao_paulo", fase = 1, nome = { pt = "Grande Estação", en = "Grand Station" }, imagem = "rbxassetid://98634711037859" },
-		{ id = "br_viaduto", cidade = "paranapiacaba", fase = 2, nome = { pt = "Viaduto da Serra", en = "Mountain Viaduct" }, imagem = "rbxassetid://91125783563903" },
+		{ id = "br_viaduto", cidade = "paranapiacaba", fase = 2, nome = { pt = "Viaduto da Serra", en = "Mountain Viaduct" }, imagem = "rbxassetid://127053007974781" },
 		{ id = "br_floresta", cidade = "porto_velho", fase = 3, nome = { pt = "Ferrovia na Floresta", en = "Rainforest Railway" }, imagem = "rbxassetid://119356445591093" },
 		{ id = "br_teatro", cidade = "manaus", fase = 4, nome = { pt = "Teatro da Floresta", en = "Rainforest Theatre" }, imagem = "rbxassetid://137061778743665" },
 		{ id = "br_bondinho", cidade = "rio", fase = 5, nome = { pt = "Morros do Bondinho", en = "Cable Car Peaks" }, imagem = "rbxassetid://128074753129047" },
@@ -40,20 +40,20 @@ Monumentos.lista = {
 	},
 	eua = {
 		{ id = "eua_terminal", cidade = "new_york", fase = 1, nome = { pt = "Grande Terminal", en = "Grand Terminal" }, imagem = "rbxassetid://112795194830855" },
-		{ id = "eua_ponte", cidade = "san_francisco", fase = 2, nome = { pt = "Grande Ponte Pênsil", en = "Great Suspension Bridge" }, imagem = "rbxassetid://124515429567126" },
-		{ id = "eua_ponte_arco", cidade = "st_louis", fase = 3, nome = { pt = "Ponte de Arcos sobre o Grande Rio", en = "Great River Arch Bridge" }, imagem = "rbxassetid://108623497615033" },
-		{ id = "eua_represa", cidade = "las_vegas", fase = 4, nome = { pt = "Grande Represa do Desfiladeiro", en = "Great Canyon Dam" }, imagem = "rbxassetid://93384902753066" },
+		{ id = "eua_ponte", cidade = "san_francisco", fase = 2, nome = { pt = "Grande Ponte Pênsil", en = "Great Suspension Bridge" }, imagem = "rbxassetid://136843094481732" },
+		{ id = "eua_ponte_arco", cidade = "st_louis", fase = 3, nome = { pt = "Ponte de Arcos sobre o Grande Rio", en = "Great River Arch Bridge" }, imagem = "rbxassetid://130624808069268" },
+		{ id = "eua_represa", cidade = "las_vegas", fase = 4, nome = { pt = "Grande Represa do Desfiladeiro", en = "Great Canyon Dam" }, imagem = "rbxassetid://90732174083398" },
 		{ id = "eua_arranhaceu", cidade = "chicago", fase = 5, nome = { pt = "Torre do Céu", en = "Sky Tower" }, imagem = "rbxassetid://131525133793460" },
-		{ id = "eua_cremalheira", cidade = "denver", fase = 6, nome = { pt = "Trem de Cremalheira do Pico", en = "Peak Cog Railway" }, imagem = "rbxassetid://129902094230481" },
+		{ id = "eua_cremalheira", cidade = "denver", fase = 6, nome = { pt = "Trem de Cremalheira do Pico", en = "Peak Cog Railway" }, imagem = "rbxassetid://120071371685456" },
 		{ id = "eua_foguete", cidade = "orlando", fase = 7, nome = { pt = "Base de Foguetes", en = "Rocket Launch Site" }, imagem = "rbxassetid://130950352121810" },
 	},
 	europa = {
 		{ id = "eu_galpao", cidade = "london", fase = 1, nome = { pt = "Estação de Ferro e Vidro", en = "Iron and Glass Station" }, imagem = "rbxassetid://135974516184835" },
-		{ id = "eu_viaduto", cidade = "torino", fase = 2, nome = { pt = "Viaduto Alpino", en = "Alpine Viaduct" }, imagem = "rbxassetid://78596740421704" },
-		{ id = "eu_fiorde", cidade = "bergen", fase = 3, nome = { pt = "Ferrovia dos Fiordes", en = "Fjord Railway" }, imagem = "rbxassetid://113598489038921" },
-		{ id = "eu_castelo", cidade = "koblenz", fase = 4, nome = { pt = "Castelo do Rio", en = "River Castle" }, imagem = "rbxassetid://104668099355369" },
+		{ id = "eu_viaduto", cidade = "torino", fase = 2, nome = { pt = "Viaduto Alpino", en = "Alpine Viaduct" }, imagem = "rbxassetid://119611295913725" },
+		{ id = "eu_fiorde", cidade = "bergen", fase = 3, nome = { pt = "Ferrovia dos Fiordes", en = "Fjord Railway" }, imagem = "rbxassetid://121412990358201" },
+		{ id = "eu_castelo", cidade = "koblenz", fase = 4, nome = { pt = "Castelo do Rio", en = "River Castle" }, imagem = "rbxassetid://107366092480490" },
 		{ id = "eu_torre", cidade = "paris", fase = 5, nome = { pt = "Torre de Ferro", en = "Iron Tower" }, imagem = "rbxassetid://79026093135712" },
-		{ id = "eu_ponte_estreito", cidade = "kobenhavn", fase = 6, nome = { pt = "Ponte do Estreito", en = "Strait Bridge" }, imagem = "rbxassetid://116077987655729" },
+		{ id = "eu_ponte_estreito", cidade = "kobenhavn", fase = 6, nome = { pt = "Ponte do Estreito", en = "Strait Bridge" }, imagem = "rbxassetid://135494528400379" },
 		{ id = "eu_tunel", cidade = "lille", fase = 7, nome = { pt = "Túnel sob o Mar", en = "Undersea Tunnel" }, imagem = "rbxassetid://75716113264493" },
 	},
 } :: { [string]: { Monumento } }
