@@ -444,7 +444,7 @@ function Ficha._montar(self: Ficha, id: string, linhas: { any })
 		local lFalta = est:texto("fraco", "", sMon, 6)
 		vivoMonumento = function()
 			local estado = self.estado
-			local bonus = math.round(Economia.BONUS_MONUMENTO * 100)
+			local bonus = math.round((if Economia.MONUMENTOS_GRANDES[mon.id] then Economia.BONUS_MONUMENTO_GRANDE else Economia.BONUS_MONUMENTO) * 100)
 			if Monumentos.construido(estado, mon.id) then
 				desenho.ImageColor3 = Color3.new(1, 1, 1)
 				desenho.ImageTransparency = 0

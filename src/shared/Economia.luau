@@ -353,13 +353,20 @@ end
 
 -- Cada monumento construído soma este tanto na renda do mapa inteiro.
 Economia.BONUS_MONUMENTO = 0.05
+-- As duas últimas obras de cada mapa (fases 6 e 7, depois do mapa completo) dão o dobro.
+Economia.BONUS_MONUMENTO_GRANDE = 0.1
+Economia.MONUMENTOS_GRANDES = {
+	br_estufa = true, br_palacio = true,
+	eua_cremalheira = true, eua_foguete = true,
+	eu_ponte_estreito = true, eu_tunel = true,
+} :: { [string]: boolean }
 
 function Economia.fatorMonumentos(estado: EstadoMapa): number
 	local n = 0
-	for _ in estado.monumentos or {} do
-		n += 1
+	for id in estado.monumentos or {} do
+		n += if Economia.MONUMENTOS_GRANDES[id] then Economia.BONUS_MONUMENTO_GRANDE else Economia.BONUS_MONUMENTO
 	end
-	return 1 + Economia.BONUS_MONUMENTO * n
+	return 1 + n
 end
 
 function Economia.fatorNivel(estado: EstadoMapa): number
