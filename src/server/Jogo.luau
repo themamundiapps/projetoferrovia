@@ -2276,10 +2276,10 @@ local visitantesEnviados: { [Player]: string } = {}
 
 -- Presença: cada cliente conta, a cada segundo, que mapa está vendo e o ponto do centro da tela; o
 -- servidor junta tudo e manda para todo mundo, que desenha a foto de cada jogador nesse ponto.
-local olhares: { [Player]: { m: string, x: number, y: number, t: number } } = {}
+local olhares: { [Player]: { m: string, x: number, y: number, r: number, t: number } } = {}
 local remotePresenca = Instance.new("RemoteEvent")
 remotePresenca.Name = "Presenca"
-remotePresenca.OnServerEvent:Connect(function(jogador: Player, mapaId: any, x: any, y: any)
+remotePresenca.OnServerEvent:Connect(function(jogador: Player, mapaId: any, x: any, y: any, rede: any)
 	if type(mapaId) ~= "string" or not MAPAS[mapaId] or type(x) ~= "number" or type(y) ~= "number" then
 		return
 	end
@@ -2291,7 +2291,9 @@ remotePresenca.OnServerEvent:Connect(function(jogador: Player, mapaId: any, x: a
 	if antes and agora - antes.t < 0.4 then
 		return
 	end
-	olhares[jogador] = { m = mapaId, x = x, y = y, t = agora }
+	-- de quem é a rede que está vendo (a própria, ou a de quem está visitando)
+	local r = if type(rede) == "number" and rede == rede then rede else jogador.UserId
+	olhares[jogador] = { m = mapaId, x = x, y = y, r = r, t = agora } :: any
 end)
 remotePresenca.Parent = pastaRemotes
 Players.PlayerRemoving:Connect(function(jogador: Player)
@@ -2307,7 +2309,7 @@ task.spawn(function()
 		local agora = os.clock()
 		for j, o in olhares do
 			if j.Parent and agora - o.t < 10 then
-				table.insert(lista, { u = j.UserId, n = j.DisplayName, m = o.m, x = o.x, y = o.y })
+				table.insert(lista, { u = j.UserId, n = j.DisplayName, m = o.m, x = o.x, y = o.y, r = (o :: any).r })
 			end
 		end
 		if #lista > 0 then

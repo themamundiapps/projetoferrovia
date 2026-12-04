@@ -1727,6 +1727,10 @@ if RunService:IsStudio() then
 end
 
 -- Presença: manda o centro da tela a cada segundo e desenha a foto dos outros jogadores no mesmo mapa.
+-- de quem é a rede na tela: a própria, ou a de quem está visitando
+local function redeVista(): number
+	return if visita and visita.visita then visita.visita.userId else jogador.UserId
+end
 if remotePresenca then
 	task.spawn(function()
 		while true do
@@ -1734,7 +1738,7 @@ if remotePresenca then
 			if mapa and not noMenu and mapa.raiz.Parent then
 				local centro = (mapa.raiz.AbsoluteSize / 2 - mapa.pan) / mapa.zoom
 				pcall(function()
-					(remotePresenca :: RemoteEvent):FireServer(dadosAtual.id, math.round(centro.X), math.round(centro.Y))
+					(remotePresenca :: RemoteEvent):FireServer(dadosAtual.id, math.round(centro.X), math.round(centro.Y), redeVista())
 				end)
 			end
 		end
@@ -1748,7 +1752,8 @@ if remotePresenca then
 			for _, p in lista do
 				-- (no Studio, o atributo PresencaPropria em workspace mostra a própria foto, para testar sozinho)
 				local proprio = p.u == jogador.UserId and not (RunService:IsStudio() and workspace:GetAttribute("PresencaPropria") == true)
-				if type(p) == "table" and not proprio and p.m == dadosAtual.id then
+				-- só quem está vendo a mesma rede: na sua, quem visita você; numa visita, o dono e os outros visitantes
+				if type(p) == "table" and not proprio and p.m == dadosAtual.id and (p.r or p.u) == redeVista() then
 					table.insert(meus, { u = p.u, n = p.n, x = p.x, y = p.y, foto = fotoDe(p.u) })
 				end
 			end
