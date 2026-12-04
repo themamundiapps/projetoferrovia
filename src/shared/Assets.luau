@@ -377,6 +377,13 @@ Assets.Musicas = {
 -- bossa nova (pedido do Leonardo em 20/11). APM e DistroKid: as duas fontes que o Roblox libera para
 -- todos os criadores usarem de graça.
 -- Faixa que toca primeiro ao entrar no mapa (o "tema"); as outras seguem embaralhadas.
+-- Hora do Rush (meta do servidor): trilha agitada de cinema mudo/perseguição no lugar da do mapa,
+-- enquanto o evento dura (APM).
+Assets.MusicaEvento = {
+	"rbxassetid://1840544835", -- When Comedy Was King (C)
+	"rbxassetid://1840544821", -- When Comedy Was King (D)
+} :: { string }
+
 Assets.TemaMapa = {
 	europa = "rbxassetid://9045765295", -- O Danúbio Azul no piano
 }

@@ -1675,6 +1675,8 @@ if remoteEvento then
 			return
 		end
 		if ev.fase ~= ultimaFaseEvento then
+			-- trilha agitada do aviso até o fim da contagem; o resultado já volta para a do mapa
+			Som.definirEvento(ev.fase == "aviso" or ev.fase == "ativo")
 			if ev.fase == "aviso" then
 				Som.efeito("apito")
 			elseif ev.fase == "ok" then
