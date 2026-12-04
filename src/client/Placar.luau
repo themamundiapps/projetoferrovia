@@ -43,6 +43,7 @@ export type Placar = typeof(setmetatable(
 		vivo: boolean,
 		simbolo: string?,
 		fotos: { [number]: string },
+		dica: TextLabel,
 		aoVisitar: BindableEvent, -- (userId): tocou na linha de outro jogador para visitar a rede dele
 	},
 	Placar
@@ -137,6 +138,23 @@ function Placar.new(tela: ScreenGui, era: any, simbolo: string?): Placar
 		ZIndex = 27,
 	}, corpo)
 	novo("UIListLayout", { SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 2) }, self.lista)
+
+	-- embaixo da lista: ensina que dá para tocar num jogador e ver a rede dele
+	self.dica = novo("TextLabel", {
+		Name = "Dica",
+		LayoutOrder = 2,
+		Size = UDim2.new(1, 0, 0, 0),
+		AutomaticSize = Enum.AutomaticSize.Y,
+		BackgroundTransparency = 1,
+		Text = L("👁 Toque num jogador para visitar a rede dele", "👁 Tap a player to visit their network"),
+		FontFace = f.body,
+		TextSize = 13,
+		TextColor3 = c.inkMuted,
+		TextWrapped = true,
+		TextXAlignment = Enum.TextXAlignment.Left,
+		Visible = false,
+		ZIndex = 28,
+	}, corpo)
 
 	for i = 1, MAX_LINHAS do
 		local linha = novo("Frame", {
@@ -269,6 +287,8 @@ function Placar._titulo(self: Placar)
 	local n = #Players:GetPlayers()
 	local seta = if self.aberto then "-" else "+" -- ▾ e ▸ não existem na fonte da Alta Velocidade
 	self.titulo.Text = `{Emojis.nivel or "🏆"} {Idioma.maiusculas(L("Neste servidor", "On this server"))} ({n})  {seta}`
+	-- só faz sentido com outra pessoa no servidor
+	self.dica.Visible = self.aberto and n >= 2
 end
 
 -- Foto do jogador (rosto), pedida uma vez por jogador.
