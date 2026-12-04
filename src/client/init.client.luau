@@ -470,6 +470,7 @@ end
 local TextChatService = game:GetService("TextChatService")
 local COR_CHAT = "#E8B04A"
 local COR_EQUIPE = "#FF6B5B" -- vermelho da etiqueta [Owner] (Leonardo e Enzo)
+local COR_PODIO_CHAT = { "#F2C230", "#C9D1DC", "#D08A4E" } -- ouro, prata, bronze (Hora do Rush)
 local COR_PIONEIRO = "#5FD17A" -- verde do título Pioneer (primeiros jogadores, até 31/12/2026)
 local function chatSistema(texto: string)
 	task.spawn(function()
@@ -498,7 +499,13 @@ TextChatService.OnIncomingMessage = function(mensagem: TextChatMessage)
 				then `<font color="{COR_PIONEIRO}">[{L("Pioneiro", "Pioneer")}]</font> `
 				else ""
 			local equipe = if Equipe[jogador.UserId] then `<font color="{COR_EQUIPE}"><b>[{L("Dono", "Owner")}]</b></font> ` else ""
-			props.PrefixText = equipe .. pioneiro .. `<font color="{COR_CHAT}">[{titulo}]</font> ` .. mensagem.PrefixText
+			-- pódio da última Hora do Rush: o nome pintado de ouro, prata ou bronze
+			local podio = jogador:GetAttribute("PodioRush")
+			local nomeChat = mensagem.PrefixText
+			if type(podio) == "number" and COR_PODIO_CHAT[podio] then
+				nomeChat = `<font color="{COR_PODIO_CHAT[podio]}">{nomeChat}</font>`
+			end
+			props.PrefixText = equipe .. pioneiro .. `<font color="{COR_CHAT}">[{titulo}]</font> ` .. nomeChat
 		end
 	end
 	return props
@@ -1177,11 +1184,95 @@ Idioma.aoMudarNoRoblox(function(novo: string)
 end)
 remoteEstado.OnClientEvent:Connect(aplicarEstado)
 
+-- ---------------------------------------------------------------- topo (evento, visita, visitantes)
+
+-- Uma tela própria para o que aparece no alto, no centro: o evento do servidor, a faixa da visita e o
+-- aviso de visitantes, empilhados. Fica fora da FerroviaUI porque ela some durante a visita; copia
+-- a escala dela. Com a barra de cima à mostra, começa logo abaixo dela.
+local telaTopo = Instance.new("ScreenGui")
+telaTopo.Name = "Topo"
+telaTopo.ScreenInsets = Enum.ScreenInsets.None
+telaTopo.DisplayOrder = 2
+telaTopo.ResetOnSpawn = false
+telaTopo.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+telaTopo.Parent = playerGui
+local escalaTopo = Instance.new("UIScale")
+escalaTopo.Scale = escalaUI.Scale
+escalaTopo.Parent = telaTopo
+escalaUI:GetPropertyChangedSignal("Scale"):Connect(function()
+	escalaTopo.Scale = escalaUI.Scale
+end)
+local pilhaTopo = Instance.new("Frame")
+pilhaTopo.Name = "Pilha"
+pilhaTopo.AnchorPoint = Vector2.new(0.5, 0)
+pilhaTopo.BackgroundTransparency = 1
+pilhaTopo.Size = UDim2.fromOffset(0, 0)
+pilhaTopo.AutomaticSize = Enum.AutomaticSize.XY
+pilhaTopo.Parent = telaTopo
+do
+	local l = Instance.new("UIListLayout")
+	l.HorizontalAlignment = Enum.HorizontalAlignment.Center
+	l.SortOrder = Enum.SortOrder.LayoutOrder
+	l.Padding = UDim.new(0, 8)
+	l.Parent = pilhaTopo
+end
+-- foto (rosto) de um jogador, pedida uma vez; nil enquanto carrega ou se não tem (teste do Studio)
+local fotosPresenca: { [number]: string | boolean } = {}
+local function fotoDe(userId: number): string?
+	local f = fotosPresenca[userId]
+	if f == nil then
+		fotosPresenca[userId] = false
+		task.spawn(function()
+			local ok, img = pcall(function()
+				return Players:GetUserThumbnailAsync(userId, Enum.ThumbnailType.HeadShot, Enum.ThumbnailSize.Size48x48)
+			end)
+			fotosPresenca[userId] = if ok then img else false
+		end)
+		return nil
+	end
+	return if type(f) == "string" then f else nil
+end
+-- texto sem caixa: claro com contorno escuro, legível sobre o mapa claro ou escuro
+local function textoSolto(txt: string, tamanho: number, fonte: Font, classe: string?): TextLabel
+	local t = Instance.new(classe or "TextLabel") :: TextLabel
+	t.BackgroundTransparency = 1
+	t.Size = UDim2.fromOffset(0, 0)
+	t.AutomaticSize = Enum.AutomaticSize.XY
+	t.RichText = true
+	t.Text = txt
+	t.FontFace = fonte
+	t.TextSize = tamanho
+	t.TextColor3 = Color3.fromRGB(250, 245, 230)
+	t.TextStrokeColor3 = Color3.fromRGB(25, 20, 15)
+	t.TextStrokeTransparency = 0.2
+	return t
+end
+-- acompanha a barra de cima (aparece e some) e empurra o aviso da interface para baixo da pilha
+task.spawn(function()
+	while true do
+		task.wait(0.25)
+		local comBarra = telaUI.Enabled and not noMenu
+		pilhaTopo.Position = UDim2.new(0.5, 0, 0, if comBarra then Estilo.TOPO_TELA + 10 else 14)
+		telaTopo.Enabled = not noMenu
+		if ui and comBarra then
+			local h = 0
+			for _, filho in pilhaTopo:GetChildren() do
+				if filho:IsA("GuiObject") and filho.Visible then
+					h += filho.AbsoluteSize.Y / math.max(0.01, escalaTopo.Scale) + 8
+				end
+			end
+			pcall(function()
+				ui:deslocarTopo(h)
+			end)
+		end
+	end
+end)
+
 -- ---------------------------------------------------------------- visitas e presença
 
 local remoteVisitar = Remotes:WaitForChild("Visitar", 10) :: RemoteFunction?
 local remotePresenca = Remotes:WaitForChild("Presenca", 10) :: RemoteEvent?
-local faixaVisita: ScreenGui? = nil
+local faixaVisita: Frame? = nil
 local cameraAntesDaVisita: { mapa: string, zoom: number, pan: Vector2 }? = nil
 
 -- Enquadra a parte construída da rede (ou o mapa inteiro, se não tem nada).
@@ -1206,43 +1297,37 @@ end
 
 local sairVisita: () -> ()
 
--- Faixa no topo: de quem é a rede e o botão de voltar.
+-- Faixa no topo: de quem é a rede e o botão de voltar. Sem caixa: texto claro com contorno escuro.
 local function mostrarFaixa(v: any)
 	if faixaVisita then
 		faixaVisita:Destroy()
 	end
 	local era = Theme.PorId[v.era] or Theme.PorId.vapor
-	local est = Estilo.new(era)
-	local g = Instance.new("ScreenGui")
-	g.Name = "Visita"
-	g.ResetOnSpawn = false
-	g.IgnoreGuiInset = false
-	g.DisplayOrder = 50
-	local caixa = est:cartao({
-		Name = "Faixa",
-		AnchorPoint = Vector2.new(0.5, 0),
-		Position = UDim2.new(0.5, 0, 0, 12),
-		Size = UDim2.fromOffset(0, 0),
-		AutomaticSize = Enum.AutomaticSize.XY,
-	}, g, true)
-	est:lista(caixa, 12, true)
-	local lista = caixa:FindFirstChildOfClass("UIListLayout")
-	if lista then
-		lista.VerticalAlignment = Enum.VerticalAlignment.Center
-	end
+	local fr = Instance.new("Frame")
+	fr.Name = "Visita"
+	fr.LayoutOrder = 2
+	fr.BackgroundTransparency = 1
+	fr.Size = UDim2.fromOffset(0, 0)
+	fr.AutomaticSize = Enum.AutomaticSize.XY
+	local lista = Instance.new("UIListLayout")
+	lista.HorizontalAlignment = Enum.HorizontalAlignment.Center
+	lista.SortOrder = Enum.SortOrder.LayoutOrder
+	lista.Padding = UDim.new(0, 2)
+	lista.Parent = fr
 	local companhia = if v.nomeCompanhia and v.nomeCompanhia ~= "" then v.nomeCompanhia else Idioma.T("companhia_padrao")
 	local nome = v.visita and v.visita.nome or ""
-	local txt = est:texto("subtitulo", L(`👁 Visitando: {companhia} · {nome}`, `👁 Visiting: {companhia} · {nome}`), caixa, 1)
-	txt.AutomaticSize = Enum.AutomaticSize.X
-	txt.Size = UDim2.fromOffset(0, 24)
-	txt.TextSize = 17
-	local voltar = est:botao("principal", L("Voltar à minha rede", "Back to my network"), caixa, 2)
-	voltar.Size = UDim2.fromOffset(190, 38)
+	local txt = textoSolto(L(`👁 Visitando {companhia}, de {nome}`, `👁 Visiting {companhia}, by {nome}`), 18, era.fontes.display)
+	txt.LayoutOrder = 1
+	txt.Parent = fr
+	local voltar = textoSolto(L("<u>← Voltar à minha rede</u>", "<u>← Back to my network</u>"), 16, era.fontes.body, "TextButton") :: TextButton
+	voltar.LayoutOrder = 2
+	voltar.TextColor3 = Color3.fromRGB(255, 226, 140)
+	voltar.Parent = fr
 	voltar.Activated:Connect(function()
 		sairVisita()
 	end)
-	g.Parent = playerGui
-	faixaVisita = g
+	fr.Parent = pilhaTopo
+	faixaVisita = fr
 end
 
 -- Mostra um pacote de visita (o primeiro ou uma atualização).
@@ -1349,7 +1434,7 @@ end
 
 -- Aviso para o dono: quem está vendo a rede dele agora.
 local remoteVisitantes = Remotes:WaitForChild("Visitantes", 10) :: RemoteEvent?
-local avisoVisitantes: ScreenGui? = nil
+local avisoVisitantes: TextLabel? = nil
 local nomesVisitantes: { string } = {}
 local function mostrarVisitantes()
 	if avisoVisitantes then
@@ -1359,28 +1444,16 @@ local function mostrarVisitantes()
 	if #nomesVisitantes == 0 or noMenu or visita then
 		return
 	end
-	local est = Estilo.new(Theme.PorId[eraAtual] or Theme.PorId.vapor)
-	local g = Instance.new("ScreenGui")
-	g.Name = "Visitantes"
-	g.ResetOnSpawn = false
-	g.DisplayOrder = 5
-	local caixa = est:cartao({
-		Name = "Aviso",
-		AnchorPoint = Vector2.new(0.5, 0),
-		Position = UDim2.new(0.5, 0, 0, 12),
-		Size = UDim2.fromOffset(0, 0),
-		AutomaticSize = Enum.AutomaticSize.XY,
-	}, g)
+	local era = Theme.PorId[eraAtual] or Theme.PorId.vapor
 	local n = #nomesVisitantes
 	local txt = if n == 1
 		then L(`👁 {nomesVisitantes[1]} está vendo sua rede`, `👁 {nomesVisitantes[1]} is viewing your network`)
 		else L(`👁 {n} jogadores estão vendo sua rede`, `👁 {n} players are viewing your network`)
-	local rotulo = est:texto("corpo", txt, caixa, 1)
-	rotulo.AutomaticSize = Enum.AutomaticSize.X
-	rotulo.Size = UDim2.fromOffset(0, 22)
-	rotulo.TextSize = 16
-	g.Parent = playerGui
-	avisoVisitantes = g
+	local rotulo = textoSolto(txt, 16, era.fontes.body)
+	rotulo.Name = "Visitantes"
+	rotulo.LayoutOrder = 3
+	rotulo.Parent = pilhaTopo
+	avisoVisitantes = rotulo
 end
 if remoteVisitantes then
 	remoteVisitantes.OnClientEvent:Connect(function(nomes: any)
@@ -1423,6 +1496,213 @@ if remoteVisitantes then
 	end)
 end
 
+-- ---------------------------------------------------------------- Hora do Rush (meta do servidor)
+
+-- O servidor manda o evento a cada segundo enquanto dura (e o bônus enquanto vale). Painel chamativo no
+-- alto: o que todo mundo precisa fazer junto, a barra, o tempo e o prêmio; no fim, o pódio. Com só o
+-- bônus valendo, vira uma linha discreta.
+local remoteEvento = Remotes:WaitForChild("EventoServidor", 10) :: RemoteEvent?
+local CORES_PODIO = { Color3.fromRGB(242, 194, 48), Color3.fromRGB(201, 209, 220), Color3.fromRGB(208, 138, 78) }
+local MEDALHAS_PODIO = { "🥇", "🥈", "🥉" }
+local painelEvento: GuiObject? = nil
+local chavePainel = "" -- fase + era: muda → monta de novo
+local partesEvento: any = {}
+local ultimaFaseEvento = "espera"
+
+local function relogioTxt(seg: number): string
+	return string.format("%d:%02d", seg // 60, seg % 60)
+end
+local function valorEvento(tipo: string, v: number): string
+	if tipo == "lucro" then
+		return Economia.formatar(v, dadosAtual.simbolo)
+	end
+	return Economia.numero(v)
+end
+
+local function montarPainelEvento(ev: any)
+	if painelEvento then
+		painelEvento:Destroy()
+		painelEvento = nil
+	end
+	partesEvento = {}
+	local era = Theme.PorId[eraAtual] or Theme.PorId.vapor
+	if ev.fase == "espera" then
+		if ev.bonusResta > 0 then
+			-- só o bônus valendo: uma linha, sem caixa
+			local t = textoSolto("", 16, era.fontes.body)
+			t.Name = "Evento"
+			t.LayoutOrder = 1
+			t.TextColor3 = Color3.fromRGB(255, 226, 140)
+			t.Parent = pilhaTopo
+			partesEvento.linha = t
+			painelEvento = t
+		end
+		return
+	end
+	local est = Estilo.new(era)
+	local card = est:cartao({
+		Name = "Evento",
+		LayoutOrder = 1,
+		Size = UDim2.fromOffset(420, 0),
+		AutomaticSize = Enum.AutomaticSize.Y,
+	}, pilhaTopo, true)
+	est:lista(card, 6)
+	local titulo = est:texto("titulo", L("🚂 HORA DO RUSH", "🚂 RUSH HOUR"), card, 1)
+	titulo.TextXAlignment = Enum.TextXAlignment.Center
+	titulo.TextColor3 = est.c.accent
+	local sub = est:texto("rotulo", Idioma.maiusculas(L("Evento do servidor · todo mundo colabora", "Server event · everyone pitches in")), card, 2)
+	sub.TextXAlignment = Enum.TextXAlignment.Center
+	partesEvento.desc = est:texto("corpo", "", card, 3)
+	partesEvento.desc.TextXAlignment = Enum.TextXAlignment.Center
+	if ev.fase == "ativo" then
+		partesEvento.barra = est:barra(card, 4)
+		local linha = Instance.new("Frame")
+		linha.LayoutOrder = 5
+		linha.BackgroundTransparency = 1
+		linha.Size = UDim2.new(1, 0, 0, 22)
+		linha.Parent = card
+		partesEvento.numeros = est:texto("numero", "", linha)
+		partesEvento.relogio = est:texto("numero", "", linha)
+		partesEvento.relogio.TextXAlignment = Enum.TextXAlignment.Right
+		partesEvento.relogio.TextSize = 20
+		partesEvento.relogio.TextColor3 = est.c.accent
+	end
+	partesEvento.premio = est:texto("fraco", "", card, 6)
+	partesEvento.premio.TextXAlignment = Enum.TextXAlignment.Center
+	if ev.fase == "ok" or ev.fase == "falhou" then
+		-- pódio: foto com aro de ouro, prata ou bronze, medalha, nome e quanto ajudou
+		local podio = Instance.new("Frame")
+		podio.Name = "Podio"
+		podio.LayoutOrder = 7
+		podio.BackgroundTransparency = 1
+		podio.Size = UDim2.new(1, 0, 0, 0)
+		podio.AutomaticSize = Enum.AutomaticSize.Y
+		podio.Parent = card
+		local l = Instance.new("UIListLayout")
+		l.SortOrder = Enum.SortOrder.LayoutOrder
+		l.Padding = UDim.new(0, 4)
+		l.Parent = podio
+		partesEvento.podio = {}
+		for i = 1, 3 do
+			local fila = Instance.new("Frame")
+			fila.LayoutOrder = i
+			fila.BackgroundTransparency = 1
+			fila.Size = UDim2.new(1, 0, 0, 34)
+			fila.Visible = false
+			fila.Parent = podio
+			local foto = Instance.new("ImageLabel")
+			foto.Size = UDim2.fromOffset(30, 30)
+			foto.Position = UDim2.fromOffset(34, 2)
+			foto.BackgroundColor3 = est.c.panel
+			foto.Parent = fila
+			local cantos = Instance.new("UICorner")
+			cantos.CornerRadius = UDim.new(1, 0)
+			cantos.Parent = foto
+			local aro = Instance.new("UIStroke")
+			aro.Color = CORES_PODIO[i]
+			aro.Thickness = 3
+			aro.Parent = foto
+			local medalha = Instance.new("TextLabel")
+			medalha.BackgroundTransparency = 1
+			medalha.Size = UDim2.fromOffset(30, 34)
+			medalha.Text = MEDALHAS_PODIO[i]
+			medalha.TextSize = 24
+			medalha.Parent = fila
+			local nome = est:texto("corpo", "", fila)
+			nome.Position = UDim2.fromOffset(74, 0)
+			nome.Size = UDim2.new(1, -74, 1, 0)
+			nome.AutomaticSize = Enum.AutomaticSize.None
+			nome.TextYAlignment = Enum.TextYAlignment.Center
+			partesEvento.podio[i] = { fila = fila, foto = foto, nome = nome }
+		end
+	end
+	painelEvento = card
+end
+
+local function atualizarEvento(ev: any)
+	local chave = `{ev.fase}|{eraAtual}|{if ev.bonusResta > 0 then "b" else ""}`
+	if chave ~= chavePainel then
+		chavePainel = chave
+		montarPainelEvento(ev)
+	end
+	local p = partesEvento
+	local bonusPct = math.round(ev.bonus * 100)
+	local metaTxt = valorEvento(ev.tipo, ev.meta)
+	if p.linha then
+		p.linha.Text = L(`⚡ Hora do Rush: +{bonusPct}% de renda para todos · {relogioTxt(ev.bonusResta)}`,
+			`⚡ Rush Hour: +{bonusPct}% income for everyone · {relogioTxt(ev.bonusResta)}`)
+	end
+	if not p.desc then
+		return
+	end
+	local premio = L(`Prêmio: +{bonusPct}% de renda por {ev.bonusMin} min para todos no servidor`,
+		`Reward: +{bonusPct}% income for {ev.bonusMin} min for everyone on the server`)
+	if ev.fase == "aviso" then
+		p.desc.Text = L(`Começa em <b>{relogioTxt(ev.resta)}</b>. Fiquem por aqui!`, `Starts in <b>{relogioTxt(ev.resta)}</b>. Stick around!`)
+		p.premio.Text = premio
+	elseif ev.fase == "ativo" then
+		p.desc.Text = if ev.tipo == "passageiros"
+			then L(`Juntos, transportem <b>{metaTxt}</b> passageiros`, `Together, carry <b>{metaTxt}</b> passengers`)
+			else L(`Juntos, lucrem <b>{metaTxt}</b>`, `Together, earn <b>{metaTxt}</b>`)
+		local frac = if ev.meta > 0 then math.clamp(ev.progresso / ev.meta, 0, 1) else 0
+		p.barra.Size = UDim2.fromScale(frac, 1)
+		p.numeros.Text = `{valorEvento(ev.tipo, ev.progresso)} / {metaTxt}`
+		p.relogio.Text = `⏱ {relogioTxt(ev.resta)}`
+		p.premio.Text = premio .. L(` · Você: {valorEvento(ev.tipo, ev.meu or 0)}`, ` · You: {valorEvento(ev.tipo, ev.meu or 0)}`)
+	else
+		p.desc.Text = if ev.fase == "ok"
+			then L(`🎉 <b>Meta batida!</b> +{bonusPct}% de renda por {ev.bonusMin} min para todos`, `🎉 <b>Goal reached!</b> +{bonusPct}% income for {ev.bonusMin} min for everyone`)
+			else L("Não deu desta vez. A próxima Hora do Rush vem logo!", "Not this time. The next Rush Hour is coming soon!")
+		p.premio.Text = L(`Quem mais ajudou · você: {valorEvento(ev.tipo, ev.meu or 0)}`, `Top helpers · you: {valorEvento(ev.tipo, ev.meu or 0)}`)
+		for i = 1, 3 do
+			local item = ev.top and ev.top[i]
+			local f = p.podio[i]
+			f.fila.Visible = item ~= nil
+			if item then
+				f.nome.Text = `<b>{item.n}</b>  ·  {valorEvento(ev.tipo, item.v)}`
+				f.nome.TextColor3 = CORES_PODIO[i]:Lerp(Color3.new(0, 0, 0), 0.35)
+				f.foto.Image = fotoDe(item.u) or ""
+			end
+		end
+	end
+end
+
+if remoteEvento then
+	remoteEvento.OnClientEvent:Connect(function(ev: any)
+		if type(ev) ~= "table" or type(ev.fase) ~= "string" then
+			return
+		end
+		if ev.fase ~= ultimaFaseEvento then
+			if ev.fase == "aviso" then
+				Som.efeito("apito")
+			elseif ev.fase == "ok" then
+				Som.efeito("conquista")
+				chatSistema(L(`🚂 Hora do Rush: meta batida! +{math.round(ev.bonus * 100)}% de renda por {ev.bonusMin} min para todos.`,
+					`🚂 Rush Hour: goal reached! +{math.round(ev.bonus * 100)}% income for {ev.bonusMin} min for everyone.`))
+			end
+			ultimaFaseEvento = ev.fase
+		end
+		atualizarEvento(ev)
+	end)
+end
+
+-- Amigos no servidor: avisa quando o bônus sobe.
+local amigosAntes = 0
+local function conferirAmigos(estado: any)
+	local n = estado and estado.loja and estado.loja.amigos or 0
+	if n > amigosAntes and ui and not noMenu then
+		local pct = math.round(Economia.BONUS_AMIGO * math.min(n, Economia.MAX_AMIGOS) * 100)
+		ui:avisar(L(`🤝 Jogando com {n} {if n == 1 then "amigo" else "amigos"}: +{pct}% de renda`,
+			`🤝 Playing with {n} {if n == 1 then "friend" else "friends"}: +{pct}% income`), 5)
+	end
+	amigosAntes = n
+end
+remoteEstado.OnClientEvent:Connect(function(estado: any)
+	if estado and not visita then
+		conferirAmigos(estado)
+	end
+end)
+
 -- Só no Studio: ReplicatedStorage.TestarVisita:Invoke(userId) visita alguém (até a si mesmo) sem o placar.
 if RunService:IsStudio() then
 	local teste = Instance.new("BindableFunction")
@@ -1439,21 +1719,6 @@ if RunService:IsStudio() then
 end
 
 -- Presença: manda o centro da tela a cada segundo e desenha a foto dos outros jogadores no mesmo mapa.
-local fotosPresenca: { [number]: string | boolean } = {}
-local function fotoDe(userId: number): string?
-	local f = fotosPresenca[userId]
-	if f == nil then
-		fotosPresenca[userId] = false
-		task.spawn(function()
-			local ok, img = pcall(function()
-				return Players:GetUserThumbnailAsync(userId, Enum.ThumbnailType.HeadShot, Enum.ThumbnailSize.Size48x48)
-			end)
-			fotosPresenca[userId] = if ok then img else false
-		end)
-		return nil
-	end
-	return if type(f) == "string" then f else nil
-end
 if remotePresenca then
 	task.spawn(function()
 		while true do

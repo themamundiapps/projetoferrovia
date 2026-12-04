@@ -318,9 +318,14 @@ end
 
 -- Bônus de lucro para quem é membro do grupo Hermit Entertainment.
 Economia.BONUS_GRUPO = 0.1
+-- Jogar com amigos no mesmo servidor: +5% de lucro por amigo, até 4 amigos (+20%).
+Economia.BONUS_AMIGO = 0.05
+Economia.MAX_AMIGOS = 4
+-- Meta do servidor batida: todo mundo no servidor ganha isso de lucro por um tempo.
+Economia.BONUS_EVENTO = 0.25
 
 -- Multiplicador da renda das linhas vindo da loja: Lucro em Dobro e Impulso 2x (somam: até ×4),
--- e o bônus do grupo Hermit (+10%).
+-- o bônus do grupo Hermit (+10%), dos amigos no servidor e da meta do servidor batida.
 function Economia.fatorLoja(estado: EstadoMapa): number
 	local loja = estado.loja
 	if not loja then
@@ -335,6 +340,12 @@ function Economia.fatorLoja(estado: EstadoMapa): number
 	end
 	if loja.grupo then
 		f *= 1 + Economia.BONUS_GRUPO
+	end
+	if loja.amigos and loja.amigos > 0 then
+		f *= 1 + Economia.BONUS_AMIGO * math.min(loja.amigos, Economia.MAX_AMIGOS)
+	end
+	if loja.servidorAte and loja.servidorAte > Economia.relogio() then
+		f *= 1 + Economia.BONUS_EVENTO
 	end
 	return f
 end

@@ -867,6 +867,9 @@ local function sanearLoja(salvo: any): SaveLoja
 end
 
 -- Copia o que importa para a renda e para a interface para dentro do estado de cada mapa.
+-- Meta do servidor batida: até quando (os.time) todo mundo no servidor ganha Economia.BONUS_EVENTO.
+local bonusServidorAte = 0
+
 local function aplicarLoja(s: Sessao)
 	local l = s.loja
 	for _, e in s.mapas do
@@ -880,6 +883,8 @@ local function aplicarLoja(s: Sessao)
 			pinturas = l.passes.pinturas == true,
 			estudosGuardados = l.estudosGuardados,
 			grupo = s.grupo,
+			amigos = (s :: any).amigos or 0,
+			servidorAte = if bonusServidorAte > os.time() then bonusServidorAte else nil,
 		}
 	end
 	s.jogador:SetAttribute("Pinturas", l.passes.pinturas == true)
@@ -2330,6 +2335,271 @@ task.spawn(function()
 	end
 end)
 
+-- ---------------------------------------------------------------- amigos no servidor
+
+-- Quantos amigos (no Roblox) cada jogador tem neste servidor; vira bônus de lucro (Economia.BONUS_AMIGO).
+local amizades: { [string]: boolean } = {}
+local function saoAmigos(a: Player, b: Player): boolean
+	local chave = if a.UserId < b.UserId then `{a.UserId}:{b.UserId}` else `{b.UserId}:{a.UserId}`
+	local v = amizades[chave]
+	if v == nil then
+		local ok, r = pcall(function()
+			return a:IsFriendsWith(b.UserId)
+		end)
+		v = ok and r == true
+		if ok then
+			amizades[chave] = v
+		end
+	end
+	return v :: boolean
+end
+local function contarAmigos()
+	local lista = Players:GetPlayers()
+	for _, j in lista do
+		local s = sessoes[j]
+		if s and s.carregado then
+			local n = 0
+			for _, outro in lista do
+				if outro ~= j and outro.Parent and saoAmigos(j, outro) then
+					n += 1
+				end
+			end
+			if ((s :: any).amigos or 0) ~= n then
+				(s :: any).amigos = n
+				aplicarLoja(s)
+			end
+		end
+	end
+end
+Players.PlayerAdded:Connect(function()
+	task.wait(8) -- depois de carregar o save
+	contarAmigos()
+end)
+Players.PlayerRemoving:Connect(function()
+	task.defer(contarAmigos)
+end)
+task.spawn(function()
+	while true do
+		task.wait(30) -- quem acabou de carregar, ou ficou amigo agora
+		contarAmigos()
+	end
+end)
+
+-- ---------------------------------------------------------------- meta do servidor
+
+-- De tempos em tempos o servidor inteiro ganha uma meta para bater junto em 5 minutos (passageiros ou
+-- lucro somados de todo mundo). Batida, todos ganham Economia.BONUS_EVENTO de lucro por 15 minutos,
+-- inclusive quem entrar durante o bônus. A meta sai da soma do ritmo de quem está no servidor:
+-- quem fica jogando até o fim bate; quem constrói e compra trens bate com folga.
+local EVENTO_INTERVALO = 20 * 60
+local EVENTO_PRIMEIRO = 6 * 60 -- o primeiro sai uns minutos depois do servidor abrir
+local EVENTO_AVISO = 30 -- "começa em 0:30"
+local EVENTO_DURACAO = 5 * 60
+local EVENTO_BONUS = 15 * 60
+local EVENTO_RESULTADO = 10 -- quanto tempo a faixa de resultado fica
+local EVENTO_FATOR_META = 0.9
+
+local evento = {
+	fase = "espera", -- espera | aviso | ativo | ok | falhou
+	tipo = "passageiros",
+	meta = 0,
+	progresso = 0,
+	fimEm = os.clock() + EVENTO_PRIMEIRO, -- quando a fase atual acaba
+	contrib = {} :: { [Player]: number },
+}
+local remoteEvento = Instance.new("RemoteEvent")
+remoteEvento.Name = "EventoServidor"
+remoteEvento.Parent = pastaRemotes
+
+-- ritmo (por segundo) de passageiros ou lucro de um jogador agora
+local function ritmoEvento(s: Sessao, tipo: string): number
+	local e = s.mapas[s.mapaAtual]
+	local ctx = Metas.contexto(e, MAPAS[s.mapaAtual])
+	if tipo == "passageiros" then
+		return ctx.passageirosDia / Metas.SEGUNDOS_POR_DIA
+	end
+	return math.max(0, ctx.balanco.lucro)
+end
+
+local function arredondarMeta(x: number): number
+	if x <= 0 then
+		return 0
+	end
+	local base = 10 ^ math.max(0, math.floor(math.log10(x)) - 1)
+	return math.ceil(x / base) * base
+end
+
+local function pacoteEvento(): any
+	local nomes = {}
+	local ordem = {}
+	for j, v in evento.contrib do
+		if j.Parent and v > 0 then
+			table.insert(ordem, { j = j, v = v })
+		end
+	end
+	table.sort(ordem, function(a, b)
+		return a.v > b.v
+	end)
+	for i = 1, math.min(3, #ordem) do
+		table.insert(nomes, { u = ordem[i].j.UserId, n = ordem[i].j.DisplayName, v = ordem[i].v })
+	end
+	return {
+		fase = evento.fase,
+		tipo = evento.tipo,
+		meta = evento.meta,
+		progresso = evento.progresso,
+		resta = math.max(0, math.ceil(evento.fimEm - os.clock())),
+		bonusResta = math.max(0, bonusServidorAte - os.time()),
+		bonus = Economia.BONUS_EVENTO,
+		bonusMin = EVENTO_BONUS // 60,
+		top = nomes,
+		participantes = #ordem,
+	}
+end
+
+local function enviarEvento(jogador: Player?)
+	local p = pacoteEvento()
+	for j, v in evento.contrib do
+		if not j.Parent then
+			evento.contrib[j] = nil
+		end
+	end
+	if jogador then
+		p.meu = evento.contrib[jogador] or 0
+		remoteEvento:FireClient(jogador, p)
+		return
+	end
+	for _, j in Players:GetPlayers() do
+		p.meu = evento.contrib[j] or 0
+		remoteEvento:FireClient(j, p)
+	end
+end
+
+-- chamado pela renda a cada segundo, para cada jogador
+local function contarEvento(s: Sessao, ctx: any, lucro: number, dt: number)
+	if evento.fase ~= "ativo" then
+		return
+	end
+	local v = if evento.tipo == "passageiros" then ctx.passageirosDia / Metas.SEGUNDOS_POR_DIA * dt else math.max(0, lucro) * dt
+	if v > 0 then
+		evento.progresso += v
+		evento.contrib[s.jogador] = (evento.contrib[s.jogador] or 0) + v
+	end
+end
+
+-- só no Studio: ServerStorage.EventoAgora:Invoke() começa um evento já (para testar)
+if RunService:IsStudio() then
+	local f = Instance.new("BindableFunction")
+	f.Name = "EventoAgora"
+	f.OnInvoke = function(fator: number?)
+		evento.fase = "espera"
+		evento.fimEm = os.clock()
+		if fator then
+			EVENTO_FATOR_META = fator
+		end
+		return true
+	end
+	f.Parent = ServerStorage
+end
+
+-- Os 3 que mais ajudaram no último evento ficam com o atributo PodioRush (1, 2, 3) até o próximo
+-- resultado: o chat pinta o nome deles de ouro, prata e bronze.
+local function marcarPodio()
+	for _, j in Players:GetPlayers() do
+		j:SetAttribute("PodioRush", nil)
+	end
+	local ordem = {}
+	for j, v in evento.contrib do
+		if j.Parent and v > 0 then
+			table.insert(ordem, { j = j, v = v })
+		end
+	end
+	table.sort(ordem, function(a, b)
+		return a.v > b.v
+	end)
+	for i = 1, math.min(3, #ordem) do
+		ordem[i].j:SetAttribute("PodioRush", i)
+	end
+end
+
+local faseEnviada = "espera"
+task.spawn(function()
+	while true do
+		task.wait(1)
+		local agora = os.clock()
+		local ativos = {}
+		for _, s in sessoes do
+			if s.carregado and s.jogador.Parent then
+				table.insert(ativos, s)
+			end
+		end
+		if evento.fase == "espera" then
+			if agora >= evento.fimEm then
+				if #ativos == 0 then
+					evento.fimEm = agora + 60
+				else
+					evento.fase = "aviso"
+					evento.tipo = if math.random() < 0.5 then "passageiros" else "lucro"
+					evento.fimEm = agora + EVENTO_AVISO
+				end
+			end
+		elseif evento.fase == "aviso" then
+			if agora >= evento.fimEm then
+				local soma = 0
+				for _, s in ativos do
+					soma += ritmoEvento(s, evento.tipo)
+				end
+				evento.meta = arredondarMeta(soma * EVENTO_DURACAO * EVENTO_FATOR_META)
+				if evento.meta <= 0 then
+					-- ninguém com rede andando ainda: tenta de novo daqui a pouco
+					evento.fase = "espera"
+					evento.fimEm = agora + 5 * 60
+				else
+					evento.fase = "ativo"
+					evento.progresso = 0
+					evento.contrib = {}
+					evento.fimEm = agora + EVENTO_DURACAO
+				end
+			end
+		elseif evento.fase == "ativo" then
+			if evento.progresso >= evento.meta or agora >= evento.fimEm then
+				marcarPodio()
+			end
+			if evento.progresso >= evento.meta then
+				evento.fase = "ok"
+				evento.fimEm = agora + EVENTO_RESULTADO
+				bonusServidorAte = os.time() + EVENTO_BONUS
+				for _, s in ativos do
+					aplicarLoja(s)
+				end
+			elseif agora >= evento.fimEm then
+				evento.fase = "falhou"
+				evento.fimEm = agora + EVENTO_RESULTADO
+			end
+		elseif agora >= evento.fimEm then -- ok | falhou: volta a esperar
+			evento.fase = "espera"
+			evento.fimEm = agora + EVENTO_INTERVALO - EVENTO_AVISO - EVENTO_DURACAO
+		end
+		-- o bônus acabou: tira de todos
+		if bonusServidorAte > 0 and os.time() >= bonusServidorAte then
+			bonusServidorAte = 0
+			for _, s in ativos do
+				aplicarLoja(s)
+			end
+		end
+		if evento.fase ~= "espera" or bonusServidorAte > 0 or faseEnviada ~= evento.fase then
+			faseEnviada = evento.fase
+			enviarEvento(nil)
+		end
+	end
+end)
+Players.PlayerAdded:Connect(function(j: Player)
+	task.wait(5)
+	if j.Parent then
+		enviarEvento(j)
+	end
+end)
+
 -- ---------------------------------------------------------------- renda e autosave
 
 task.spawn(function()
@@ -2351,6 +2621,7 @@ task.spawn(function()
 				-- 1 minuto de verdade = 1 dia da ferrovia
 				Metas.contar(e, "lucro", math.max(0, lucro) * dt)
 				Metas.contar(e, "passageiros", ctx.passageirosDia / Metas.SEGUNDOS_POR_DIA * dt)
+				contarEvento(s, ctx, lucro, dt)
 				local resultado = Metas.avancarContrato(e, dados, ctx, dt)
 				if resultado then
 					encerrarContrato(s, e, resultado == "cumprido")

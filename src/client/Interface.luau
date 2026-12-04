@@ -543,6 +543,13 @@ function Interface.destruir(self: Interface)
 	self.aoFechar:Destroy()
 end
 
+-- O aviso e as conquistas dos outros descem quando algo ocupa o topo, embaixo da barra (o evento
+-- do servidor, o aviso de visitantes): `px` é a altura do que está lá.
+function Interface.deslocarTopo(self: Interface, px: number)
+	self.aviso.Position = UDim2.new(0.5, 0, 0, Estilo.TOPO_TELA + 14 + px)
+	self.feed.Position = UDim2.new(0.5, 0, 0, Estilo.TOPO_TELA + 46 + px)
+end
+
 function Interface.avisar(self: Interface, msg: string, segundos: number?)
 	self.lblAviso.Text = msg
 	self.aviso.Visible = true
