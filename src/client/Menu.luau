@@ -42,7 +42,7 @@ local ABAS = {
 	{ id = "projetos", nome = { pt = "Gabinete", en = "Cabinet" }, emoji = "gabinete" },
 	{ id = "metas", nome = { pt = "Contratos", en = "Contracts" }, emoji = "contratos" },
 	{ id = "jornal", nome = { pt = "Jornal", en = "Newspaper" }, emoji = "jornal" },
-	{ id = "tarifas", nome = { pt = "Tarifas", en = "Fares" }, emoji = "tarifas" },
+	-- (a aba Tarifas saiu em 04/12/2026: quase ninguém usava; o código dela continua aqui embaixo, sem botão)
 	{ id = "companhia", nome = { pt = "Companhia", en = "Company" }, emoji = "companhia" },
 	{ id = "loja", nome = { pt = "Loja", en = "Shop" }, emoji = "loja" },
 	{ id = "ajustes", nome = { pt = "Ajustes", en = "Settings" }, emoji = "configuracoes" },

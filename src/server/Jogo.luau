@@ -333,7 +333,9 @@ local function sanear(salvo: any): EstadoMapa
 		end
 	end
 	e.tutorial = salvo.tutorial == true
-	e.tarifas = Tarifas.sanear(salvo.tarifas)
+	-- a aba Tarifas saiu (04/12/2026): todo mundo volta ao preço normal e sem serviço de bordo, que é a
+	-- economia neutra (fatores = 1). O que estava salvo é ignorado.
+	e.tarifas = Tarifas.padrao()
 	-- monumentos: só ids que existem em algum mapa; o valor é o horário da construção
 	if type(salvo.monumentos) == "table" then
 		for k, v in salvo.monumentos do
@@ -1511,6 +1513,9 @@ end
 
 -- Tarifas: muda o preço de uma classe (args.classe = 1 a 3, args.preco = 0,5 a 2).
 function Acoes.definirTarifa(s: Sessao, args: any): (boolean, string?)
+	if true then
+		return false, L("As tarifas não existem mais.", "Fares no longer exist.")
+	end
 	if type(args) ~= "table" or type(args.classe) ~= "number" or type(args.preco) ~= "number" or args.preco ~= args.preco then
 		return false, L("Pedido inválido.", "Invalid request.")
 	end
@@ -1527,6 +1532,9 @@ end
 
 -- Tarifas: contrata ou dispensa um serviço de bordo (args.id).
 function Acoes.alternarServico(s: Sessao, args: any): (boolean, string?)
+	if true then
+		return false, L("As tarifas não existem mais.", "Fares no longer exist.")
+	end
 	if type(args) ~= "table" or type(args.id) ~= "string" then
 		return false, L("Pedido inválido.", "Invalid request.")
 	end

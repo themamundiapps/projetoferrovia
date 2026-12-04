@@ -7,6 +7,14 @@ export type Novidade = { data: string, titulo: Texto, texto: Texto }
 
 local Novidades: { Novidade } = {
 	{
+		data = "2026-12-04",
+		titulo = { pt = "Tutorial mais claro e menu mais simples", en = "Clearer tutorial and a simpler menu" },
+		texto = {
+			pt = "O tutorial agora aponta cada passo com a mãozinha, inclusive o segundo trilho e a melhoria da estação. A aba Tarifas saiu: as passagens ficam no preço normal para todo mundo. Fumaça e rastros dos trens não ficam mais soltos pelo mapa ao dar zoom.",
+			en = "The tutorial now points out every step with the hand, including the second track and the station upgrade. The Fares tab is gone: tickets stay at the normal price for everyone. Train smoke and trails no longer get left behind on the map when zooming.",
+		},
+	},
+	{
 		data = "2026-12-03",
 		titulo = { pt = "Versão 0.1.4: ferrovias novas em cada era", en = "Version 0.1.4: new railways in every era" },
 		texto = {
