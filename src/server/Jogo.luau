@@ -1747,6 +1747,30 @@ function Acoes.rebirth(s: Sessao, args: any): (boolean, string?)
 	return true, L(`Rebirth {s.rebirths}! Agora você ganha +{pct}% de lucro para sempre.`, `Rebirth {s.rebirths}! You now earn +{pct}% profit forever.`)
 end
 
+-- só no Studio: ServerStorage.CompletarMapas:Invoke() completa os três mapas de todo mundo (para testar o rebirth)
+if RunService:IsStudio() then
+	local f = Instance.new("BindableFunction")
+	f.Name = "CompletarMapas"
+	f.OnInvoke = function()
+		for _, s in sessoes do
+			for id, dados in MAPAS do
+				local e = s.mapas[id]
+				if e then
+					for _, linha in dados.linhas do
+						for _, t in linha.trechos do
+							e.trechos[t.id] = if t.alternativas then t.alternativas[1].id else "padrao"
+						end
+						e.trens[linha.id] = math.max(e.trens[linha.id] or 0, 1)
+					end
+				end
+			end
+			enviarEstado(s)
+		end
+		return true
+	end
+	f.Parent = ServerStorage
+end
+
 function Acoes.tutorial(s: Sessao, args: any): (boolean, string?)
 	local dados = MAPAS[s.mapaAtual]
 	local e = s.mapas[s.mapaAtual]
