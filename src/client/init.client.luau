@@ -1739,7 +1739,9 @@ if remoteEvento then
 			if ev.fase == "aviso" then
 				Som.efeito("apito")
 			elseif ev.fase == "ok" then
-				Celebracao.chuvaConfete()
+				Celebracao.chuvaConfete(ev.resta or 30, function()
+					Som.efeito("canhao")
+				end)
 				chatSistema(L(`🚂 Hora do Rush: meta batida! +{math.round(ev.bonus * 100)}% de renda por {ev.bonusMin} min para todos.`,
 					`🚂 Rush Hour: goal reached! +{math.round(ev.bonus * 100)}% income for {ev.bonusMin} min for everyone.`))
 			end

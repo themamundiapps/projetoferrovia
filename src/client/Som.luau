@@ -35,10 +35,12 @@ local geracao = 0 -- muda a cada troca de era: faixas antigas não puxam a próx
 -- volume próprio de cada efeito (1 = o do grupo): as vinhetas da APM são gravadas bem mais altas
 local VOLUME_EFEITO: { [string]: number } = {
 	conquista = 0.35,
+	canhao = 0.7,
 }
 -- efeitos que cortam (com fade) depois de alguns segundos: quem deixa o jogo de fundo não leva susto
 local DURACAO_MAX: { [string]: number } = {
 	conquista = 2.5,
+	canhao = 1.2,
 }
 
 -- efeitos ficam pré-carregados (um Sound por nome, reaproveitado)

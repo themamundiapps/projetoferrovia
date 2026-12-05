@@ -219,9 +219,12 @@ local function proxima()
 	end)
 end
 
--- Chuva de confete pela tela toda (Hora do Rush batida): dois canhões nos cantos de baixo atiram para
--- cima e para o meio, e o confete cai balançando. Não pega cliques; some sozinho.
-function Celebracao.chuvaConfete()
+-- Canhões de confete (Hora do Rush batida): um canhão de bronze em cada canto de baixo atira confete
+-- para cima e para o meio da tela, em salvas, por `duracao` segundos (o tempo do pódio). O confete cai
+-- balançando como papel. Não pega cliques. `aoAtirar` toca o som de cada tiro.
+local chuvaAtiva = 0 -- muda a cada chuva nova: a anterior para de atirar
+function Celebracao.chuvaConfete(duracao: number?, aoAtirar: (() -> ())?)
+	local dur = duracao or 30
 	local t = garantirTela()
 	local RunService = game:GetService("RunService")
 	-- a tela pode ter acabado de nascer (AbsoluteSize ainda zero): usa o tamanho da janela
@@ -230,72 +233,196 @@ function Celebracao.chuvaConfete()
 		local cam = workspace.CurrentCamera
 		tam = if cam then cam.ViewportSize else Vector2.new(1280, 720)
 	end
+	chuvaAtiva += 1
+	local minha = chuvaAtiva
+	local antiga = t:FindFirstChild("Confete")
+	if antiga then
+		antiga:Destroy()
+	end
 	local camada = novo("Frame", {
 		Name = "Confete",
 		Size = UDim2.fromScale(1, 1),
 		BackgroundTransparency = 1,
 		Interactable = false,
 	}, t)
-	local pecas = {}
 	local escala = math.clamp(tam.Y / 700, 0.6, 1.4)
 	local GRAV = 1400 * escala
-	local function soltar(x: number, y: number, dirX: number, quantos: number)
+
+	-- os canhões: cano de bronze inclinado para o meio, roda de madeira; entram deslizando de fora
+	local BRONZE = Color3.fromRGB(176, 120, 52)
+	local canhoes = {}
+	for lado = 1, 2 do
+		local dir = if lado == 1 then 1 else -1
+		local base = novo("Frame", {
+			Name = "Canhao" .. lado,
+			AnchorPoint = Vector2.new(0.5, 1),
+			Size = UDim2.fromOffset(90 * escala, 70 * escala),
+			Position = UDim2.new(if lado == 1 then 0 else 1, -dir * 90 * escala, 1, 0),
+			BackgroundTransparency = 1,
+			ZIndex = 5,
+		}, camada)
+		local cano = novo("Frame", {
+			Name = "Cano",
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.fromScale(0.5, 0.55),
+			Size = UDim2.fromOffset(78 * escala, 26 * escala),
+			BackgroundColor3 = BRONZE,
+			BorderSizePixel = 0,
+			Rotation = if lado == 1 then -55 else -125,
+			ZIndex = 5,
+		}, base)
+		novo("UICorner", { CornerRadius = UDim.new(0.45, 0) }, cano)
+		novo("UIStroke", { Color = Color3.fromRGB(90, 56, 20), Thickness = 2 }, cano)
+		novo("UIGradient", {
+			Rotation = 90,
+			Color = ColorSequence.new(Color3.fromRGB(235, 190, 110), Color3.fromRGB(120, 76, 28)),
+		}, cano)
+		-- boca do cano (anel mais escuro na ponta)
+		novo("Frame", {
+			AnchorPoint = Vector2.new(1, 0.5),
+			Position = UDim2.fromScale(1, 0.5),
+			Size = UDim2.new(0, 10 * escala, 1, 6 * escala),
+			BackgroundColor3 = Color3.fromRGB(110, 70, 26),
+			BorderSizePixel = 0,
+			ZIndex = 6,
+		}, cano)
+		local roda = novo("Frame", {
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.fromScale(0.5, 0.78),
+			Size = UDim2.fromOffset(40 * escala, 40 * escala),
+			BackgroundColor3 = Color3.fromRGB(120, 72, 36),
+			BorderSizePixel = 0,
+			ZIndex = 7,
+		}, base)
+		novo("UICorner", { CornerRadius = UDim.new(1, 0) }, roda)
+		novo("UIStroke", { Color = Color3.fromRGB(60, 34, 14), Thickness = 3 }, roda)
+		novo("Frame", { -- cubo da roda
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.fromScale(0.5, 0.5),
+			Size = UDim2.fromScale(0.3, 0.3),
+			BackgroundColor3 = BRONZE,
+			BorderSizePixel = 0,
+			ZIndex = 8,
+		}, roda)
+		local xFinal = if lado == 1 then 70 * escala else tam.X - 70 * escala
+		tween(base, 0.5, { Position = UDim2.new(0, xFinal, 1, 0) }, Enum.EasingStyle.Back)
+		canhoes[lado] = { base = base, cano = cano, x = xFinal, dir = dir }
+	end
+
+	local pecas = {}
+	local inicio = os.clock()
+	local function soltar(lado: number, quantos: number)
+		local cn = canhoes[lado]
+		-- boca do cano: um pouco acima e para dentro da base
+		local x = cn.x + cn.dir * 34 * escala
+		local y = tam.Y - 62 * escala
+		-- coice: o canhão recua e volta
+		cn.base.Position = UDim2.new(0, cn.x - cn.dir * 10 * escala, 1, 4 * escala)
+		tween(cn.base, 0.35, { Position = UDim2.new(0, cn.x, 1, 0) }, Enum.EasingStyle.Quad)
+		-- fumaça na boca
+		local fumaca = novo("Frame", {
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.fromOffset(x, y),
+			Size = UDim2.fromOffset(20 * escala, 20 * escala),
+			BackgroundColor3 = Color3.fromRGB(245, 240, 225),
+			BackgroundTransparency = 0.2,
+			BorderSizePixel = 0,
+			ZIndex = 9,
+		}, camada)
+		novo("UICorner", { CornerRadius = UDim.new(1, 0) }, fumaca)
+		tween(fumaca, 0.6, { Size = UDim2.fromOffset(90 * escala, 90 * escala), BackgroundTransparency = 1 }, Enum.EasingStyle.Quad)
+		task.delay(0.65, function()
+			fumaca:Destroy()
+		end)
 		for _ = 1, quantos do
 			local w = math.random(12, 20) * escala
 			local c = novo("Frame", {
 				AnchorPoint = Vector2.new(0.5, 0.5),
+				Position = UDim2.fromOffset(x, y),
 				Size = UDim2.fromOffset(w, w * 0.55),
 				BackgroundColor3 = CORES_CONFETE[math.random(#CORES_CONFETE)],
 				BorderSizePixel = 0,
 				Rotation = math.random(0, 360),
 			}, camada)
-			-- sobe até 55-95% da altura da tela (velocidade calculada pela altura, vale em qualquer
-			-- janela) e anda para o meio
+			-- sobe até 55-95% da altura da tela (velocidade calculada pela altura) e anda para o meio
 			local altura = tam.Y * (0.55 + math.random() * 0.4)
-			local vy = math.sqrt(2 * GRAV * altura)
-			c.Position = UDim2.fromOffset(x, y)
 			table.insert(pecas, {
 				f = c,
+				w = w,
 				x = x,
 				y = y,
-				vx = tam.X * (0.35 + math.random() * 0.75) * dirX,
-				vy = -vy,
+				vx = tam.X * (0.35 + math.random() * 0.75) * cn.dir,
+				vy = -math.sqrt(2 * GRAV * altura),
 				giro = math.random(-400, 400),
 				fase = math.random() * 6.28,
+				nasceu = os.clock(),
 			})
 		end
+		if aoAtirar then
+			aoAtirar()
+		end
 	end
-	-- duas rajadas de cada canhão
-	soltar(0, tam.Y, 1, 90)
-	soltar(tam.X, tam.Y, -1, 90)
-	task.delay(0.35, function()
-		if camada.Parent then
-			soltar(0, tam.Y, 1, 60)
-			soltar(tam.X, tam.Y, -1, 60)
+
+	-- salvas: esquerda, direita, as duas... a cada ~1,6 s até o fim
+	task.spawn(function()
+		task.wait(0.5) -- os canhões chegam
+		local i = 0
+		while minha == chuvaAtiva and camada.Parent and os.clock() - inicio < dur - 1 do
+			i += 1
+			local qual = i % 3
+			if qual == 1 or qual == 0 then
+				soltar(1, 45)
+			end
+			if qual == 2 or qual == 0 then
+				soltar(2, 45)
+			end
+			task.wait(1.6)
 		end
 	end)
-	local inicio = os.clock()
+
+	local saindo = false
 	local con
 	con = RunService.RenderStepped:Connect(function(dt: number)
-		local vida = os.clock() - inicio
+		local agora = os.clock()
+		local vivas = {}
 		for _, p in pecas do
-			-- gravidade e resistência do ar: sobe rápido, depois cai devagar balançando
-			p.vy = math.min(p.vy + GRAV * dt, 170 * escala)
-			p.vx *= (1 - 1.2 * dt)
-			p.fase += dt * 5
-			p.x += (p.vx + math.sin(p.fase) * 40) * dt
-			p.y += p.vy * dt
-			p.f.Position = UDim2.fromOffset(p.x, p.y)
-			p.f.Rotation += p.giro * dt
-			-- vira de lado (efeito de papel girando)
-			p.f.Size = UDim2.fromOffset(p.f.Size.X.Offset, math.abs(math.cos(p.fase)) * p.f.Size.X.Offset * 0.55 + 1)
-			if vida > 6 then
-				p.f.BackgroundTransparency = math.min(1, (vida - 6) / 1.5)
+			local vida = agora - p.nasceu
+			if vida < 7 then
+				-- gravidade e resistência do ar: sobe rápido, depois cai devagar balançando
+				p.vy = math.min(p.vy + GRAV * dt, 170 * escala)
+				p.vx *= (1 - 1.2 * dt)
+				p.fase += dt * 5
+				p.x += (p.vx + math.sin(p.fase) * 40) * dt
+				p.y += p.vy * dt
+				p.f.Position = UDim2.fromOffset(p.x, p.y)
+				p.f.Rotation += p.giro * dt
+				-- vira de lado (efeito de papel girando)
+				p.f.Size = UDim2.fromOffset(p.w, math.abs(math.cos(p.fase)) * p.w * 0.55 + 1)
+				if vida > 5.5 then
+					p.f.BackgroundTransparency = math.min(1, (vida - 5.5) / 1.5)
+				end
+				if p.y < tam.Y + 40 then
+					table.insert(vivas, p)
+				else
+					p.f:Destroy()
+				end
+			else
+				p.f:Destroy()
 			end
 		end
-		if vida > 7.5 then
+		pecas = vivas
+		local passou = agora - inicio
+		if passou > dur and not saindo then
+			saindo = true
+			for lado, cn in canhoes do
+				tween(cn.base, 0.5, { Position = UDim2.new(if lado == 1 then 0 else 1, -cn.dir * 90 * escala, 1, 0) }, Enum.EasingStyle.Quad)
+			end
+		end
+		if (passou > dur + 7) or minha ~= chuvaAtiva then
 			con:Disconnect()
-			camada:Destroy()
+			if camada.Parent then
+				camada:Destroy()
+			end
 		end
 	end)
 end

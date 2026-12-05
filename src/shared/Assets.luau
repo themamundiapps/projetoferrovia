@@ -480,6 +480,7 @@ Assets.Sons = {
 	era = "rbxassetid://9119628070", -- apito a vapor (o mesmo da compra de trem): era nova; o Leonardo preferiu à vinheta
 	jornal = "rbxassetid://9118835414", -- páginas virando (Pro Sound Effects)
 	erro = "rbxasset://sounds/switch.wav", -- embutido
+	canhao = "rbxassetid://9114361763", -- Explosion Oxyacetylene Gas 1: estouro de morteiro (Pro Sound Effects); corta em 1,2 s
 } :: { [string]: string }
 
 -- Locomotivas de lado no mapa (frente para a direita, 256x112): base, camada pintada com a cor da
