@@ -2399,7 +2399,10 @@ local EVENTO_AVISO = 30 -- "começa em 0:30"
 local EVENTO_DURACAO = 5 * 60
 local EVENTO_BONUS = 15 * 60
 local EVENTO_RESULTADO = 30 -- quanto tempo o pódio (ou o "não deu") fica na tela
-local EVENTO_FATOR_META = 0.9
+-- Meta = ritmo somado de quem está no servidor × 5 min × este fator. Com 0,97, quem só fica jogando
+-- parado bate a meta lá pelos 10 s finais; quem constrói ou compra trens durante bate com uns 30 s
+-- sobrando; quem sai no meio pode fazer o servidor perder. Médio para difícil, de propósito.
+local EVENTO_FATOR_META = 0.97
 
 local evento = {
 	fase = "espera", -- espera | aviso | ativo | ok | falhou
