@@ -1721,9 +1721,11 @@ if remoteEvento then
 			return
 		end
 		if ev.fase ~= ultimaFaseEvento then
-			-- trilha agitada do aviso até o fim da contagem; meta batida: Ode à Alegria por uns 30 s
-			if ev.fase == "aviso" or ev.fase == "ativo" then
-				Som.definirEvento("rush")
+			-- Valquírias no aviso, Guilherme Tell na contagem; meta batida: Ode à Alegria por uns 30 s
+			if ev.fase == "aviso" then
+				Som.definirEvento("aviso") -- Valquírias nos 30 s antes
+			elseif ev.fase == "ativo" then
+				Som.definirEvento("rush") -- Guilherme Tell na contagem
 			elseif ev.fase == "ok" then
 				Som.definirEvento("vitoria")
 				task.delay(32, function()

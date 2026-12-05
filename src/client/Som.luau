@@ -73,11 +73,13 @@ end
 -- Playlist que toca agora: a do mapa (a mesma em todas as eras) ou, sem ela, a da era.
 local mapaAtual = "eua"
 local noMenu = true -- o jogo abre no menu inicial, que tem a trilha dele
-local emEvento: string? = nil -- Hora do Rush: "rush" (durante) ou "vitoria" (meta batida), no lugar do mapa
+local emEvento: string? = nil -- Hora do Rush: "aviso", "rush" (durante) ou "vitoria" (meta batida), no lugar do mapa
 local function listaAtual(): { string }?
 	local musicas = (Assets :: any).MusicasMapa
 	if emEvento and not noMenu then
-		return if emEvento == "vitoria" then (Assets :: any).MusicaVitoria else (Assets :: any).MusicaEvento
+		return if emEvento == "vitoria" then (Assets :: any).MusicaVitoria
+			elseif emEvento == "aviso" then (Assets :: any).MusicaAviso
+			else (Assets :: any).MusicaEvento
 	end
 	if noMenu and musicas.menu then
 		return musicas.menu
@@ -180,7 +182,7 @@ function Som.definirMenu(aberto: boolean)
 	proxima()
 end
 
--- Hora do Rush: "rush" (durante), "vitoria" (meta batida) ou nil (trilha do mapa). Troca na hora, com fade.
+-- Hora do Rush: "aviso" (começa em...), "rush" (durante), "vitoria" (meta batida) ou nil (trilha do mapa). Troca na hora, com fade.
 function Som.definirEvento(modo: string?)
 	if modo == emEvento then
 		return
