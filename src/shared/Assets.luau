@@ -386,8 +386,9 @@ Assets.MusicaAviso = { -- os 30 s de "começa em...": o final de Guilherme Tell 
 	"rbxassetid://1839902553", -- William Tell Overture Finale (Rossini, banda de metais)
 } :: { string }
 Assets.MusicaVitoria = {
-	"rbxassetid://78508056925287", -- Freude, schöner Götterfunken (Ode à Alegria cantada; DistroKid)
-	-- reserva, só orquestra: "rbxassetid://1846418194" (Beethoven's Ode To Joy, APM)
+	"rbxassetid://1836280076", -- Symphony #9 - Finale "Ode To Joy" (APM, 57 s; escolhida pelo Leonardo)
+	-- reservas: "rbxassetid://78508056925287" (Freude, schöner Götterfunken, cantada; DistroKid)
+	-- e "rbxassetid://1846418194" (Beethoven's Ode To Joy, só orquestra; APM)
 } :: { string }
 
 Assets.TemaMapa = {
