@@ -2502,6 +2502,54 @@ local function contarEvento(s: Sessao, ctx: any, lucro: number, dt: number)
 	end
 end
 
+-- Comando da equipe no chat (Leonardo e Enzo, shared/Equipe): "/rush" começa uma Hora do Rush com o
+-- aviso de 30 s; "/rush agora" pula o aviso. Só quando não há evento rodando. Para os outros jogadores
+-- o comando não faz nada (e a mensagem não aparece no chat).
+do
+	local TextChatService = game:GetService("TextChatService")
+	local cmd = Instance.new("TextChatCommand")
+	cmd.Name = "ComandoRush"
+	cmd.PrimaryAlias = "/rush"
+	cmd.Triggered:Connect(function(origem: TextSource, texto: string)
+		local j = Players:GetPlayerByUserId(origem.UserId)
+		if not j or not Equipe[j.UserId] then
+			return
+		end
+		if evento.fase ~= "espera" then
+			return -- já tem evento rodando (ou o pódio na tela)
+		end
+		local temAlguem = false
+		for _, s in sessoes do
+			if s.carregado then
+				temAlguem = true
+			end
+		end
+		if not temAlguem then
+			return
+		end
+		if string.find(string.lower(texto), "agora", 1, true) or string.find(string.lower(texto), "now", 1, true) then
+			-- sem aviso: calcula a meta e já começa a contagem
+			evento.tipo = if math.random() < 0.5 then "passageiros" else "lucro"
+			local soma = 0
+			for _, s in sessoes do
+				if s.carregado and s.jogador.Parent then
+					soma += ritmoEvento(s, evento.tipo)
+				end
+			end
+			evento.meta = arredondarMeta(soma * EVENTO_DURACAO * EVENTO_FATOR_META)
+			if evento.meta > 0 then
+				evento.fase = "ativo"
+				evento.progresso = 0
+				evento.contrib = {}
+				evento.fimEm = os.clock() + EVENTO_DURACAO
+				return
+			end
+		end
+		evento.fimEm = os.clock() -- a espera acaba agora: vem o aviso de 30 s
+	end)
+	cmd.Parent = TextChatService
+end
+
 -- só no Studio: ServerStorage.EventoAgora:Invoke() começa um evento já (para testar)
 if RunService:IsStudio() then
 	local f = Instance.new("BindableFunction")
