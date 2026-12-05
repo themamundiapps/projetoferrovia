@@ -378,13 +378,14 @@ Assets.Musicas = {
 -- todos os criadores usarem de graça.
 -- Faixa que toca primeiro ao entrar no mapa (o "tema"); as outras seguem embaralhadas.
 -- Hora do Rush (meta do servidor): clássicos agitados no lugar da trilha do mapa enquanto o evento dura,
--- e a Ode à Alegria quando a meta é batida (gravações da APM; as obras são de domínio público).
+-- e a Ode à Alegria quando a meta é batida (APM e DistroKid; as obras são de domínio público).
 Assets.MusicaEvento = {
 	"rbxassetid://1839902553", -- William Tell Overture Finale (Rossini, banda de metais)
 	"rbxassetid://1844280119", -- Ride Of The Valkyries (Wagner)
 } :: { string }
 Assets.MusicaVitoria = {
-	"rbxassetid://1846418194", -- Beethoven's Ode To Joy
+	"rbxassetid://78508056925287", -- Freude, schöner Götterfunken (Ode à Alegria cantada; DistroKid)
+	-- reserva, só orquestra: "rbxassetid://1846418194" (Beethoven's Ode To Joy, APM)
 } :: { string }
 
 Assets.TemaMapa = {
