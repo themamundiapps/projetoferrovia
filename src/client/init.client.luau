@@ -1117,7 +1117,25 @@ local function aplicarEstado(estado: any)
 		mostrarPresente()
 	end
 	local primeiro = ultimoEstado == nil
+	-- rebirth: tudo voltou ao começo (outra era, talvez outro mapa); remonta direto, sem a vinheta de era nova
+	local renasceu = not primeiro and (estado.rebirths or 0) > ((ultimoEstado :: any).rebirths or 0)
 	ultimoEstado = estado
+	if renasceu then
+		task.defer(function()
+			if inicio.aberto and ultimoEstado then
+				inicio:montar(ultimoEstado, Theme.PorId[ultimoEstado.era] or Theme.PorId.vapor, dadosAtual)
+			end
+			local pct = math.round(Economia.BONUS_REBIRTH * (estado.rebirths or 0) * 100)
+			Som.efeito("conquista")
+			Celebracao.mostrar({
+				emoji = "🔁",
+				titulo = "REBIRTH!",
+				sub = L(`+{pct}% de lucro para sempre`, `+{pct}% profit forever`),
+				grande = true,
+				fonte = fonteComemoracao(),
+			})
+		end)
+	end
 	if trocandoEra then
 		return -- a vinheta está escura; o estado mais novo é aplicado quando ela remontar a tela
 	end
@@ -1135,8 +1153,8 @@ local function aplicarEstado(estado: any)
 	end
 	Som.musica(estado.era) -- a música só começa com a era do save (não toca o Vapor antes)
 	if estado.era ~= eraAtual then
-		if primeiro or not eraAtual then
-			-- entrando num save que já está noutra era: monta direto, sem vinheta
+		if primeiro or not eraAtual or renasceu then
+			-- entrando num save que já está noutra era (ou depois do rebirth): monta direto, sem vinheta
 			montar(estado.era)
 			avisarEventos(estado)
 		else

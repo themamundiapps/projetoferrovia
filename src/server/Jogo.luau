@@ -100,6 +100,7 @@ type Sessao = {
 	diario: { dia: number, seq: number }, -- recompensa diária: último dia (UTC) coletado e posição na sequência (1 a 7)
 	offline: { seg: number, max: number }, -- tempo fora do mapa aberto e o limite do cofre offline
 	grupo: boolean, -- membro do grupo Hermit (consultado ao entrar e quando o jogador pede pelo menu)
+	rebirths: number, -- quantas vezes recomeçou do zero depois de completar os três mapas
 	ultimoGrupo: number, -- os.clock() da última consulta pedida pelo jogador
 }
 
@@ -480,6 +481,17 @@ local function mapaLiberado(s: Sessao, id: string): (boolean, string?)
 	return primeiro == nil, primeiro
 end
 
+-- Rebirth: só com os três mapas completos de verdade (todas as linhas, inclusive as das eras).
+local function podeRebirth(s: Sessao): boolean
+	for id, dados in MAPAS do
+		local em = s.mapas[id]
+		if not em or Economia.linhasCompletas(em, dados) < #dados.linhas then
+			return false
+		end
+	end
+	return true
+end
+
 local function pacoteEstado(s: Sessao, renda: number?): any
 	local dados = MAPAS[s.mapaAtual]
 	local e = s.mapas[s.mapaAtual]
@@ -499,6 +511,8 @@ local function pacoteEstado(s: Sessao, renda: number?): any
 	return {
 		mapa = s.mapaAtual,
 		progressoMapas = progressoMapas,
+		rebirths = s.rebirths,
+		podeRebirth = podeRebirth(s),
 		dinheiro = e.dinheiro,
 		renda = renda or Economia.rendaTotal(e, dados),
 		xp = e.xp,
@@ -834,7 +848,7 @@ local function salvar(s: Sessao): boolean
 			s.loja.recibos[id] = nil
 		end
 	end
-	return Persistencia.salvar(s.jogador.UserId, { versao = VERSAO_SAVE, mapas = mapas, loja = s.loja, mapaAtual = s.mapaAtual, pioneiro = s.pioneiro, funil = s.funil, diario = s.diario })
+	return Persistencia.salvar(s.jogador.UserId, { versao = VERSAO_SAVE, mapas = mapas, loja = s.loja, mapaAtual = s.mapaAtual, pioneiro = s.pioneiro, rebirths = s.rebirths, funil = s.funil, diario = s.diario })
 end
 
 -- ---------------------------------------------------------------- loja (ver Loja.luau)
@@ -884,6 +898,7 @@ local function aplicarLoja(s: Sessao)
 			estudosGuardados = l.estudosGuardados,
 			grupo = s.grupo,
 			amigos = (s :: any).amigos or 0,
+			rebirths = s.rebirths,
 			servidorAte = if bonusServidorAte > os.time() then bonusServidorAte else nil,
 		}
 	end
@@ -1696,6 +1711,42 @@ function Acoes.verificarGrupo(s: Sessao, _args: any): (boolean, string?)
 	return true, L("Bônus do grupo ativo!", "Group bonus active!")
 end
 
+-- Rebirth: com os três mapas completos, tudo volta ao começo (dinheiro, trilhos, trens, estações, eras,
+-- monumentos, níveis, conquistas e pesquisas dos três mapas) e o jogador ganha Economia.BONUS_REBIRTH
+-- de lucro para sempre. Ficam: compras da loja, nome das companhias, título Pioneer, prêmio diário.
+-- O tutorial não se repete.
+function Acoes.rebirth(s: Sessao, args: any): (boolean, string?)
+	if type(args) ~= "table" or args.confirmar ~= true then
+		return false, L("Confirme o rebirth.", "Confirm the rebirth.")
+	end
+	if not podeRebirth(s) then
+		return false, L("Complete os três mapas para fazer o rebirth.", "Complete all three maps to rebirth.")
+	end
+	s.rebirths += 1
+	for id in MAPAS do
+		local antigo = s.mapas[id]
+		local e = sanear(nil)
+		e.tutorial = true -- o tutorial não se repete; o prêmio dele entra direto no caixa
+		e.dinheiro += Metas.PREMIO_TUTORIAL
+		if antigo and antigo.nomeCompanhia then
+			e.nomeCompanhia = antigo.nomeCompanhia
+		end
+		e.ultimoTick = os.time()
+		s.mapas[id] = e
+	end
+	s.mapaAtual = MAPA_PADRAO
+	s.eventos = {}
+	table.insert(s.eventos, { tipo = "rebirth", n = s.rebirths })
+	s.proximaNoticia = 0
+	s.proximaDecisao = 0
+	s.jogador:SetAttribute("Rebirths", s.rebirths)
+	aplicarLoja(s)
+	atualizarPlacar(s, nil)
+	task.spawn(salvar, s)
+	local pct = math.round(Economia.BONUS_REBIRTH * s.rebirths * 100)
+	return true, L(`Rebirth {s.rebirths}! Agora você ganha +{pct}% de lucro para sempre.`, `Rebirth {s.rebirths}! You now earn +{pct}% profit forever.`)
+end
+
 function Acoes.tutorial(s: Sessao, args: any): (boolean, string?)
 	local dados = MAPAS[s.mapaAtual]
 	local e = s.mapas[s.mapaAtual]
@@ -1784,6 +1835,7 @@ local function aoEntrar(jogador: Player)
 		proximoGerente = 0,
 		pontosRanking = -1,
 		pioneiro = false,
+		rebirths = 0,
 		funil = -1,
 		diario = { dia = 0, seq = 0 },
 		offline = { seg = 0, max = 0 },
@@ -1798,6 +1850,10 @@ local function aoEntrar(jogador: Player)
 	s.podeSalvar = ok and Persistencia.disponivel()
 	s.loja = sanearLoja(if type(salvo) == "table" then salvo.loja else nil)
 	s.pioneiro = (type(salvo) == "table" and salvo.pioneiro == true) or os.time() < FIM_PIONEIRO
+	if type(salvo) == "table" and type(salvo.rebirths) == "number" and salvo.rebirths == salvo.rebirths then
+		s.rebirths = math.clamp(math.floor(salvo.rebirths), 0, 1000)
+	end
+	jogador:SetAttribute("Rebirths", s.rebirths)
 	-- funil: continua de onde parou; quem nunca construiu nada entra agora; quem já jogava fica de fora
 	if type(salvo) == "table" and type(salvo.funil) == "number" then
 		s.funil = salvo.funil
@@ -2106,7 +2162,8 @@ end
 -- A pontuação do jogador soma as companhias dos três mapas (nível e linhas completas).
 local function pontosRanking(s: Sessao): (number, string)
 	local nivel, linhas, era = totaisConta(s)
-	return nivel * 1000 + math.min(linhas, 999), era
+	-- cada rebirth vale mais que qualquer progresso numa volta só: quem renasceu fica na frente
+	return s.rebirths * 1000000 + nivel * 1000 + math.min(linhas, 999), era
 end
 
 local function atualizarRanking()

@@ -35,6 +35,7 @@ export type Inicio = typeof(setmetatable(
 		escala: UIScale,
 		conteudo: Frame,
 		aoJogar: BindableEvent,
+		aoRebirth: BindableEvent, -- o rebirth deu certo no servidor (o init remonta o menu e comemora)
 		aberto: boolean,
 		conexoes: { RBXScriptConnection },
 		_medir: (boolean?) -> (),
@@ -90,6 +91,7 @@ function Inicio.new(playerGui: Instance): Inicio
 		escala = escala,
 		conteudo = nil :: any,
 		aoJogar = Instance.new("BindableEvent"),
+		aoRebirth = Instance.new("BindableEvent"),
 		aberto = true,
 		conexoes = {},
 		_medir = function() end,
@@ -292,12 +294,13 @@ function Inicio.montar(self: Inicio, estado: any, era: any, dados: any)
 
 	-- novidades
 	self:_cartaoGrupo(est, coluna, estado, 7)
+	self:_cartaoRebirth(est, coluna, estado, 8)
 
-	local rotuloNov = est:texto("rotulo", Idioma.maiusculas(L("Novidades", "What's new")), coluna, 8)
+	local rotuloNov = est:texto("rotulo", Idioma.maiusculas(L("Novidades", "What's new")), coluna, 9)
 	rotuloNov.TextSize = 14
 	local caixa = est:cartao({
 		Name = "Novidades",
-		LayoutOrder = 9,
+		LayoutOrder = 10,
 		Size = UDim2.new(1, 0, 0, 0),
 		AutomaticSize = Enum.AutomaticSize.Y,
 	}, coluna)
@@ -643,6 +646,94 @@ function Inicio._cartaoGrupo(self: Inicio, est: any, coluna: Instance, estado: a
 		))
 		botao.Text = L("Já entrei", "I joined")
 		task.wait(1)
+		ocupado = false
+		if botao.Parent then
+			est:habilitar(botao, true)
+		end
+	end)
+end
+
+-- Rebirth: aparece quando o jogador já completou algum mapa (ou já fez rebirth). Com os três mapas
+-- completos, o botão pede confirmação duas vezes, porque tudo volta ao começo.
+function Inicio._cartaoRebirth(self: Inicio, est: any, coluna: Instance, estado: any, ordem: number)
+	if not estado then
+		return
+	end
+	local feitos = estado.rebirths or 0
+	local completos = 0
+	for _, prog in estado.progressoMapas or {} do
+		if prog.total and prog.total > 0 and prog.linhas >= prog.total then
+			completos += 1
+		end
+	end
+	if feitos == 0 and completos == 0 then
+		return
+	end
+	local cada = math.round(Economia.BONUS_REBIRTH * 100)
+	local cartao = est:cartao({
+		Name = "Rebirth",
+		LayoutOrder = ordem,
+		Size = UDim2.new(1, 0, 0, 0),
+		AutomaticSize = Enum.AutomaticSize.Y,
+	}, coluna, estado.podeRebirth == true)
+	est:lista(cartao, 8, true)
+	local lista = cartao:FindFirstChildOfClass("UIListLayout")
+	if lista then
+		lista.VerticalAlignment = Enum.VerticalAlignment.Center
+	end
+	local textos = novo("Frame", {
+		Name = "Textos",
+		LayoutOrder = 1,
+		Size = UDim2.new(1, if estado.podeRebirth then -150 else 0, 0, 0),
+		AutomaticSize = Enum.AutomaticSize.Y,
+		BackgroundTransparency = 1,
+	}, cartao)
+	est:lista(textos, 2)
+	local titulo = if feitos > 0
+		then L(`🔁 Rebirth · {feitos} {if feitos == 1 then "feito" else "feitos"} · +{cada * feitos}% de lucro`, `🔁 Rebirth · {feitos} done · +{cada * feitos}% profit`)
+		else "🔁 Rebirth"
+	est:texto("subtitulo", titulo, textos, 1).TextSize = 17
+	local corpo = est:texto("fraco", if estado.podeRebirth
+		then L(`Você completou os três mapas! Recomece tudo do zero e ganhe +{cada}% de lucro para sempre.`,
+			`You completed all three maps! Start over from scratch and earn +{cada}% profit forever.`)
+		else L(`Complete os três mapas ({completos}/3) para recomeçar do zero e ganhar +{cada}% de lucro para sempre.`,
+			`Complete all three maps ({completos}/3) to start over from scratch and earn +{cada}% profit forever.`), textos, 2)
+	corpo.TextSize = 13
+	if not estado.podeRebirth then
+		return
+	end
+	local botao = est:botao("principal", L("Fazer rebirth", "Rebirth"), cartao, 2)
+	botao.Name = "FazerRebirth"
+	botao.Size = UDim2.fromOffset(140, 40)
+	local confirmando = false
+	local ocupado = false
+	botao.Activated:Connect(function()
+		if ocupado or not self.aberto then
+			return
+		end
+		if not confirmando then
+			-- primeiro toque: explica o que se perde e pede o segundo toque
+			confirmando = true
+			corpo.Text = L("Tem certeza? Dinheiro, trilhos, trens, eras, monumentos e conquistas dos três mapas voltam ao começo. As compras da loja continuam.",
+				"Are you sure? Money, tracks, trains, eras, monuments and achievements on all three maps go back to the start. Store purchases stay.")
+			botao.Text = L("Confirmar", "Confirm")
+			return
+		end
+		ocupado = true
+		est:habilitar(botao, false)
+		local remotes = ReplicatedStorage:FindFirstChild("Remotes")
+		local acao = remotes and remotes:FindFirstChild("Acao")
+		local ok, resposta = false, nil
+		if acao then
+			ok, resposta = pcall(function()
+				return (acao :: RemoteFunction):InvokeServer("rebirth", { confirmar = true })
+			end)
+		end
+		if ok and type(resposta) == "table" and resposta.ok then
+			self.aoRebirth:Fire(resposta.mensagem)
+			return
+		end
+		corpo.Text = if ok and type(resposta) == "table" and type(resposta.erro) == "string" then resposta.erro else L("Não deu agora. Tente de novo.", "Couldn't do it now. Try again.")
 		ocupado = false
 		if botao.Parent then
 			est:habilitar(botao, true)

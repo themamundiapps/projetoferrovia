@@ -323,9 +323,12 @@ Economia.BONUS_AMIGO = 0.05
 Economia.MAX_AMIGOS = 4
 -- Meta do servidor batida: todo mundo no servidor ganha isso de lucro por um tempo.
 Economia.BONUS_EVENTO = 0.25
+-- Rebirth: depois de completar os três mapas, o jogador pode recomeçar tudo do zero e ganha +25% de
+-- lucro para sempre a cada rebirth (somam: 2 rebirths = +50%).
+Economia.BONUS_REBIRTH = 0.25
 
 -- Multiplicador da renda das linhas vindo da loja: Lucro em Dobro e Impulso 2x (somam: até ×4),
--- o bônus do grupo Hermit (+10%), dos amigos no servidor e da meta do servidor batida.
+-- o bônus do grupo Hermit (+10%), dos amigos no servidor, da meta do servidor batida e dos rebirths.
 function Economia.fatorLoja(estado: EstadoMapa): number
 	local loja = estado.loja
 	if not loja then
@@ -346,6 +349,9 @@ function Economia.fatorLoja(estado: EstadoMapa): number
 	end
 	if loja.servidorAte and loja.servidorAte > Economia.relogio() then
 		f *= 1 + Economia.BONUS_EVENTO
+	end
+	if loja.rebirths and loja.rebirths > 0 then
+		f *= 1 + Economia.BONUS_REBIRTH * loja.rebirths
 	end
 	return f
 end
