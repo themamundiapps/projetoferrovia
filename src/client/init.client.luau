@@ -1721,12 +1721,22 @@ if remoteEvento then
 			return
 		end
 		if ev.fase ~= ultimaFaseEvento then
-			-- trilha agitada do aviso até o fim da contagem; o resultado já volta para a do mapa
-			Som.definirEvento(ev.fase == "aviso" or ev.fase == "ativo")
+			-- trilha agitada do aviso até o fim da contagem; meta batida: Ode à Alegria por uns 30 s
+			if ev.fase == "aviso" or ev.fase == "ativo" then
+				Som.definirEvento("rush")
+			elseif ev.fase == "ok" then
+				Som.definirEvento("vitoria")
+				task.delay(32, function()
+					if ultimaFaseEvento ~= "aviso" and ultimaFaseEvento ~= "ativo" then
+						Som.definirEvento(nil)
+					end
+				end)
+			elseif ultimaFaseEvento ~= "ok" then -- depois da vitória, a Ode termina sozinha (acima)
+				Som.definirEvento(nil)
+			end
 			if ev.fase == "aviso" then
 				Som.efeito("apito")
 			elseif ev.fase == "ok" then
-				Som.efeito("conquista")
 				chatSistema(L(`🚂 Hora do Rush: meta batida! +{math.round(ev.bonus * 100)}% de renda por {ev.bonusMin} min para todos.`,
 					`🚂 Rush Hour: goal reached! +{math.round(ev.bonus * 100)}% income for {ev.bonusMin} min for everyone.`))
 			end
