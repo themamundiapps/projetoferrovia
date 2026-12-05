@@ -2494,6 +2494,7 @@ local evento = {
 	progresso = 0,
 	fimEm = os.clock() + EVENTO_PRIMEIRO, -- quando a fase atual acaba
 	contrib = {} :: { [Player]: number },
+	ritmos = {} :: { [Player]: number }, -- ritmo de cada um quando a meta foi calculada (para descontar quem sai)
 }
 local remoteEvento = Instance.new("RemoteEvent")
 remoteEvento.Name = "EventoServidor"
@@ -2516,6 +2517,30 @@ local function arredondarMeta(x: number): number
 	local base = 10 ^ math.max(0, math.floor(math.log10(x)) - 1)
 	return math.ceil(x / base) * base
 end
+
+-- Meta a partir do ritmo de quem está no servidor agora; guarda o ritmo de cada um para, se alguém
+-- sair no meio, a meta encolher a parte que ele ainda faria (senão quem fica perde por culpa de quem saiu).
+local function calcularMeta(): number
+	local soma = 0
+	evento.ritmos = {}
+	for _, s in sessoes do
+		if s.carregado and s.jogador.Parent then
+			local r = ritmoEvento(s, evento.tipo)
+			evento.ritmos[s.jogador] = r
+			soma += r
+		end
+	end
+	return arredondarMeta(soma * EVENTO_DURACAO * EVENTO_FATOR_META)
+end
+
+Players.PlayerRemoving:Connect(function(j: Player)
+	local r = evento.ritmos[j]
+	evento.ritmos[j] = nil
+	if evento.fase == "ativo" and r and r > 0 then
+		local resta = math.max(0, evento.fimEm - os.clock())
+		evento.meta = math.max(1, arredondarMeta(evento.meta - r * resta * EVENTO_FATOR_META))
+	end
+end)
 
 local function pacoteEvento(): any
 	local nomes = {}
@@ -2613,13 +2638,7 @@ do
 		if string.find(string.lower(texto), "agora", 1, true) or string.find(string.lower(texto), "now", 1, true) then
 			-- sem aviso: calcula a meta e já começa a contagem
 			evento.tipo = if math.random() < 0.5 then "passageiros" else "lucro"
-			local soma = 0
-			for _, s in sessoes do
-				if s.carregado and s.jogador.Parent then
-					soma += ritmoEvento(s, evento.tipo)
-				end
-			end
-			evento.meta = arredondarMeta(soma * EVENTO_DURACAO * EVENTO_FATOR_META)
+			evento.meta = calcularMeta()
 			if evento.meta > 0 then
 				evento.fase = "ativo"
 				evento.progresso = 0
@@ -2702,11 +2721,7 @@ task.spawn(function()
 			end
 		elseif evento.fase == "aviso" then
 			if agora >= evento.fimEm then
-				local soma = 0
-				for _, s in ativos do
-					soma += ritmoEvento(s, evento.tipo)
-				end
-				evento.meta = arredondarMeta(soma * EVENTO_DURACAO * EVENTO_FATOR_META)
+				evento.meta = calcularMeta()
 				if evento.meta <= 0 then
 					-- ninguém com rede andando ainda: tenta de novo daqui a pouco
 					evento.fase = "espera"
