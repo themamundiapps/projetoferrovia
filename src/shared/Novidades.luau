@@ -7,19 +7,11 @@ export type Novidade = { data: string, titulo: Texto, texto: Texto }
 
 local Novidades: { Novidade } = {
 	{
-		data = "2026-12-05",
-		titulo = { pt = "Versão 0.1.6: Rebirth", en = "Version 0.1.6: Rebirth" },
-		texto = {
-			pt = "Completou os três mapas? Faça o Rebirth no menu inicial: tudo volta ao começo e você ganha +25% de lucro para sempre a cada rebirth. Os rebirths aparecem no ranking global e no placar do servidor. A música da Hora do Rush agora continua quando você abre o menu.",
-			en = "Completed all three maps? Rebirth from the main menu: everything goes back to the start and you earn +25% profit forever with every rebirth. Rebirths show on the global leaderboard and the server board. The Rush Hour music now keeps playing when you open the menu.",
-		},
-	},
-	{
 		data = "2026-12-04",
-		titulo = { pt = "Versão 0.1.5: Hora do Rush e visitas", en = "Version 0.1.5: Rush Hour and visits" },
+		titulo = { pt = "Versão 0.1.5: Hora do Rush, visitas e Rebirth", en = "Version 0.1.5: Rush Hour, visits and Rebirth" },
 		texto = {
-			pt = "Hora do Rush: de tempos em tempos o servidor inteiro ganha uma meta para bater junto em 5 minutos. Batida, todos ganham +25% de renda por 15 minutos, e os 3 que mais ajudaram vão para o pódio. Toque num jogador do placar para visitar a rede dele. Jogar com amigos no mesmo servidor dá +5% de renda por amigo.",
-			en = "Rush Hour: every now and then the whole server gets a goal to hit together in 5 minutes. Hit it and everyone gets +25% income for 15 minutes, and the top 3 helpers make the podium. Tap a player on the board to visit their network. Playing with friends on the same server gives +5% income per friend.",
+			pt = "Hora do Rush: de tempos em tempos o servidor inteiro ganha uma meta para bater junto em 5 minutos. Batida, todos ganham +25% de renda por 15 minutos, e os 3 que mais ajudaram vão para o pódio. Toque num jogador do placar para visitar a rede dele. Jogar com amigos no mesmo servidor dá +5% de renda por amigo. Completou os três mapas? Faça o Rebirth no menu inicial: tudo volta ao começo e você ganha +25% de lucro para sempre.",
+			en = "Rush Hour: every now and then the whole server gets a goal to hit together in 5 minutes. Hit it and everyone gets +25% income for 15 minutes, and the top 3 helpers make the podium. Tap a player on the board to visit their network. Playing with friends on the same server gives +5% income per friend. Completed all three maps? Rebirth from the main menu: everything goes back to the start and you earn +25% profit forever.",
 		},
 	},
 	{
