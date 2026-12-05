@@ -8,6 +8,14 @@ export type Novidade = { data: string, titulo: Texto, texto: Texto }
 local Novidades: { Novidade } = {
 	{
 		data = "2026-12-04",
+		titulo = { pt = "Versão 0.1.5: Hora do Rush e visitas", en = "Version 0.1.5: Rush Hour and visits" },
+		texto = {
+			pt = "Hora do Rush: de tempos em tempos o servidor inteiro ganha uma meta para bater junto em 5 minutos. Batida, todos ganham +25% de renda por 15 minutos, e os 3 que mais ajudaram vão para o pódio. Toque num jogador do placar para visitar a rede dele. Jogar com amigos no mesmo servidor dá +5% de renda por amigo.",
+			en = "Rush Hour: every now and then the whole server gets a goal to hit together in 5 minutes. Hit it and everyone gets +25% income for 15 minutes, and the top 3 helpers make the podium. Tap a player on the board to visit their network. Playing with friends on the same server gives +5% income per friend.",
+		},
+	},
+	{
+		data = "2026-12-04",
 		titulo = { pt = "Sete monumentos por mapa", en = "Seven monuments per map" },
 		texto = {
 			pt = "Cada mapa agora tem sete monumentos: os novos abrem na Era Elétrica, na Alta Velocidade e depois do mapa completo, e os dois últimos dão +10% de renda cada. O tutorial aponta cada passo com a mãozinha. A aba Tarifas saiu: as passagens ficam no preço normal para todo mundo.",
