@@ -78,7 +78,7 @@ local noMenu = true -- o jogo abre no menu inicial, que tem a trilha dele
 local emEvento: string? = nil -- Hora do Rush: "aviso", "rush" (durante) ou "vitoria" (meta batida), no lugar do mapa
 local function listaAtual(): { string }?
 	local musicas = (Assets :: any).MusicasMapa
-	if emEvento and not noMenu then
+	if emEvento then -- a Hora do Rush toca até no menu inicial
 		return if emEvento == "vitoria" then (Assets :: any).MusicaVitoria
 			elseif emEvento == "aviso" then (Assets :: any).MusicaAviso
 			else (Assets :: any).MusicaEvento
@@ -180,6 +180,9 @@ function Som.definirMenu(aberto: boolean)
 		return
 	end
 	noMenu = aberto
+	if emEvento then
+		return -- Hora do Rush tocando: abrir ou fechar o menu não corta a música do evento
+	end
 	fila = {}
 	pararMusica()
 	proxima()
@@ -192,10 +195,8 @@ function Som.definirEvento(modo: string?)
 	end
 	emEvento = modo
 	fila = {}
-	if not noMenu then
-		pararMusica()
-		proxima()
-	end
+	pararMusica()
+	proxima()
 end
 
 function Som.musica(eraId: string)
