@@ -2398,7 +2398,7 @@ local EVENTO_PRIMEIRO = 6 * 60 -- o primeiro sai uns minutos depois do servidor 
 local EVENTO_AVISO = 30 -- "começa em 0:30"
 local EVENTO_DURACAO = 5 * 60
 local EVENTO_BONUS = 15 * 60
-local EVENTO_RESULTADO = 10 -- quanto tempo a faixa de resultado fica
+local EVENTO_RESULTADO = 30 -- quanto tempo o pódio (ou o "não deu") fica na tela
 local EVENTO_FATOR_META = 0.9
 
 local evento = {

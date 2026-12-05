@@ -391,6 +391,11 @@ Assets.MusicaVitoria = {
 	-- e "rbxassetid://1846418194" (Beethoven's Ode To Joy, só orquestra; APM)
 } :: { string }
 
+-- Volume de faixas específicas (1 = normal); a Ode foi gravada mais baixa que as outras.
+Assets.VolumeMusica = {
+	["rbxassetid://1836280076"] = 2,
+} :: { [string]: number }
+
 Assets.TemaMapa = {
 	europa = "rbxassetid://9045765295", -- O Danúbio Azul no piano
 }

@@ -107,7 +107,8 @@ local function proxima()
 	s.Volume = 0
 	s.Parent = grupoMusica
 	s:Play()
-	TweenService:Create(s, TweenInfo.new(FADE), { Volume = 1 }):Play()
+	local vol = ((Assets :: any).VolumeMusica or {})[id] or 1
+	TweenService:Create(s, TweenInfo.new(FADE), { Volume = vol }):Play()
 	tocando = s
 	local minha = geracao
 	-- faixa que não carrega (tirada do ar, sem permissão) não pode travar a playlist: pula
