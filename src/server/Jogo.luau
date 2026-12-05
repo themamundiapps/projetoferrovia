@@ -2503,10 +2503,21 @@ end
 if RunService:IsStudio() then
 	local f = Instance.new("BindableFunction")
 	f.Name = "EventoAgora"
-	f.OnInvoke = function(fator: number?)
+	-- :Invoke(fator) começa com aviso; :Invoke("podio") pula direto para a contagem com meta mínima
+	-- (bate no segundo seguinte: confete, Ode e pódio na hora)
+	f.OnInvoke = function(fator: any)
+		if fator == "podio" then
+			evento.fase = "ativo"
+			evento.tipo = "lucro"
+			evento.meta = 1
+			evento.progresso = 0
+			evento.contrib = {}
+			evento.fimEm = os.clock() + EVENTO_DURACAO
+			return true
+		end
 		evento.fase = "espera"
 		evento.fimEm = os.clock()
-		if fator then
+		if type(fator) == "number" then
 			EVENTO_FATOR_META = fator
 		end
 		return true
