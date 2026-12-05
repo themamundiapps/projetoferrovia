@@ -219,6 +219,81 @@ local function proxima()
 	end)
 end
 
+-- Chuva de confete pela tela toda (Hora do Rush batida): dois canhões nos cantos de baixo atiram para
+-- cima e para o meio, e o confete cai balançando. Não pega cliques; some sozinho.
+function Celebracao.chuvaConfete()
+	local t = garantirTela()
+	local RunService = game:GetService("RunService")
+	local tam = t.AbsoluteSize
+	if tam.X <= 0 then
+		return
+	end
+	local camada = novo("Frame", {
+		Name = "Confete",
+		Size = UDim2.fromScale(1, 1),
+		BackgroundTransparency = 1,
+		Interactable = false,
+	}, t)
+	local pecas = {}
+	local escala = math.clamp(tam.Y / 700, 0.6, 1.4)
+	local function soltar(x: number, y: number, dirX: number, quantos: number)
+		for _ = 1, quantos do
+			local w = math.random(8, 14) * escala
+			local c = novo("Frame", {
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				Size = UDim2.fromOffset(w, w * 0.55),
+				BackgroundColor3 = CORES_CONFETE[math.random(#CORES_CONFETE)],
+				BorderSizePixel = 0,
+				Rotation = math.random(0, 360),
+			}, camada)
+			local ang = math.rad(math.random(55, 80))
+			local vel = math.random(650, 1050) * escala
+			table.insert(pecas, {
+				f = c,
+				x = x,
+				y = y,
+				vx = math.cos(ang) * vel * dirX + math.random(-60, 60),
+				vy = -math.sin(ang) * vel,
+				giro = math.random(-400, 400),
+				fase = math.random() * 6.28,
+			})
+		end
+	end
+	-- duas rajadas de cada canhão
+	soltar(0, tam.Y, 1, 70)
+	soltar(tam.X, tam.Y, -1, 70)
+	task.delay(0.35, function()
+		if camada.Parent then
+			soltar(0, tam.Y, 1, 40)
+			soltar(tam.X, tam.Y, -1, 40)
+		end
+	end)
+	local inicio = os.clock()
+	local con
+	con = RunService.RenderStepped:Connect(function(dt: number)
+		local vida = os.clock() - inicio
+		for _, p in pecas do
+			-- gravidade e resistência do ar: sobe rápido, depois cai devagar balançando
+			p.vy = math.min(p.vy + 1400 * escala * dt, 160 * escala)
+			p.vx *= (1 - 1.6 * dt)
+			p.fase += dt * 5
+			p.x += (p.vx + math.sin(p.fase) * 40) * dt
+			p.y += p.vy * dt
+			p.f.Position = UDim2.fromOffset(p.x, p.y)
+			p.f.Rotation += p.giro * dt
+			-- vira de lado (efeito de papel girando)
+			p.f.Size = UDim2.fromOffset(p.f.Size.X.Offset, math.abs(math.cos(p.fase)) * p.f.Size.X.Offset * 0.55 + 1)
+			if vida > 4.5 then
+				p.f.BackgroundTransparency = math.min(1, (vida - 4.5) / 1.5)
+			end
+		end
+		if vida > 6 then
+			con:Disconnect()
+			camada:Destroy()
+		end
+	end)
+end
+
 function Celebracao.mostrar(p: Pedido)
 	-- fila longa (várias conquistas de uma vez): as pequenas são puladas, o aviso em texto continua
 	if not p.grande and #fila >= 2 then
