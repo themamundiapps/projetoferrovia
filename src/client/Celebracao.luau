@@ -224,9 +224,11 @@ end
 function Celebracao.chuvaConfete()
 	local t = garantirTela()
 	local RunService = game:GetService("RunService")
+	-- a tela pode ter acabado de nascer (AbsoluteSize ainda zero): usa o tamanho da janela
 	local tam = t.AbsoluteSize
-	if tam.X <= 0 then
-		return
+	if tam.X <= 0 or tam.Y <= 0 then
+		local cam = workspace.CurrentCamera
+		tam = if cam then cam.ViewportSize else Vector2.new(1280, 720)
 	end
 	local camada = novo("Frame", {
 		Name = "Confete",
