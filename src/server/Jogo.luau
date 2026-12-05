@@ -2466,13 +2466,23 @@ local function enviarEvento(jogador: Player?)
 			evento.contrib[j] = nil
 		end
 	end
-	if jogador then
-		p.meu = evento.contrib[jogador] or 0
-		remoteEvento:FireClient(jogador, p)
-		return
+	-- posição de cada um (para "você ficou em 5º")
+	local ordem = {}
+	for j, v in evento.contrib do
+		if v > 0 then
+			table.insert(ordem, { j = j, v = v })
+		end
 	end
-	for _, j in Players:GetPlayers() do
+	table.sort(ordem, function(a, b)
+		return a.v > b.v
+	end)
+	local posicao = {}
+	for i, item in ordem do
+		posicao[item.j] = i
+	end
+	for _, j in (if jogador then { jogador } else Players:GetPlayers()) do
 		p.meu = evento.contrib[j] or 0
+		p.minhaPos = posicao[j] or 0
 		remoteEvento:FireClient(j, p)
 	end
 end

@@ -470,7 +470,7 @@ end
 local TextChatService = game:GetService("TextChatService")
 local COR_CHAT = "#E8B04A"
 local COR_EQUIPE = "#FF6B5B" -- vermelho da etiqueta [Owner] (Leonardo e Enzo)
-local COR_PODIO_CHAT = { "#F2C230", "#C9D1DC", "#D08A4E" } -- ouro, prata, bronze (Hora do Rush)
+local COR_PODIO_CHAT = { "#F2C230", "#9AA3AF", "#C4783A" } -- ouro, prata, bronze (Hora do Rush)
 local COR_PIONEIRO = "#5FD17A" -- verde do título Pioneer (primeiros jogadores, até 31/12/2026)
 local function chatSistema(texto: string)
 	task.spawn(function()
@@ -1504,7 +1504,7 @@ end
 -- alto: o que todo mundo precisa fazer junto, a barra, o tempo e o prêmio; no fim, o pódio. Com só o
 -- bônus valendo, vira uma linha discreta.
 local remoteEvento = Remotes:WaitForChild("EventoServidor", 10) :: RemoteEvent?
-local CORES_PODIO = { Color3.fromRGB(242, 194, 48), Color3.fromRGB(201, 209, 220), Color3.fromRGB(208, 138, 78) }
+local CORES_PODIO = { Color3.fromRGB(242, 194, 48), Color3.fromRGB(150, 158, 170), Color3.fromRGB(196, 120, 58) }
 local MEDALHAS_PODIO = { "🥇", "🥈", "🥉" }
 local painelEvento: GuiObject? = nil
 local chavePainel = "" -- fase + era: muda → monta de novo
@@ -1572,51 +1572,88 @@ local function montarPainelEvento(ev: any)
 	partesEvento.premio = est:texto("fraco", "", card, 6)
 	partesEvento.premio.TextXAlignment = Enum.TextXAlignment.Center
 	if ev.fase == "ok" or ev.fase == "falhou" then
-		-- pódio: foto com aro de ouro, prata ou bronze, medalha, nome e quanto ajudou
+		-- pódio de verdade: 2º à esquerda, 1º no meio (mais alto, foto maior), 3º à direita. Cada um com a
+		-- foto de aro de ouro, prata ou bronze, a medalha, o nome, quanto ajudou e a fatia do total.
 		local podio = Instance.new("Frame")
 		podio.Name = "Podio"
 		podio.LayoutOrder = 7
 		podio.BackgroundTransparency = 1
-		podio.Size = UDim2.new(1, 0, 0, 0)
-		podio.AutomaticSize = Enum.AutomaticSize.Y
+		podio.Size = UDim2.new(1, 0, 0, 150)
 		podio.Parent = card
-		local l = Instance.new("UIListLayout")
-		l.SortOrder = Enum.SortOrder.LayoutOrder
-		l.Padding = UDim.new(0, 4)
-		l.Parent = podio
 		partesEvento.podio = {}
+		local ORDEM_X = { 0.5, 0.17, 0.83 } -- centro de cada coluna (1º, 2º, 3º)
+		local DEGRAU = { 46, 30, 18 } -- altura do degrau
+		local FOTO = { 52, 42, 42 }
 		for i = 1, 3 do
-			local fila = Instance.new("Frame")
-			fila.LayoutOrder = i
-			fila.BackgroundTransparency = 1
-			fila.Size = UDim2.new(1, 0, 0, 34)
-			fila.Visible = false
-			fila.Parent = podio
+			local col = Instance.new("Frame")
+			col.Name = "Lugar" .. i
+			col.AnchorPoint = Vector2.new(0.5, 1)
+			col.Position = UDim2.fromScale(ORDEM_X[i], 1)
+			col.Size = UDim2.new(0.32, 0, 1, 0)
+			col.BackgroundTransparency = 1
+			col.Visible = false
+			col.Parent = podio
+			-- degrau
+			local degrau = Instance.new("Frame")
+			degrau.AnchorPoint = Vector2.new(0.5, 1)
+			degrau.Position = UDim2.fromScale(0.5, 1)
+			degrau.Size = UDim2.new(0.9, 0, 0, DEGRAU[i])
+			degrau.BackgroundColor3 = CORES_PODIO[i]
+			degrau.BackgroundTransparency = 0.35
+			degrau.BorderSizePixel = 0
+			degrau.Parent = col
+			local cd = Instance.new("UICorner")
+			cd.CornerRadius = UDim.new(0, 4)
+			cd.Parent = degrau
+			local pct = est:texto("numero", "", degrau)
+			pct.Size = UDim2.fromScale(1, 1)
+			pct.AutomaticSize = Enum.AutomaticSize.None
+			pct.TextXAlignment = Enum.TextXAlignment.Center
+			pct.TextYAlignment = Enum.TextYAlignment.Center
+			pct.TextSize = 14
+			-- valor e nome acima do degrau
+			local valor = est:texto("fraco", "", col)
+			valor.AnchorPoint = Vector2.new(0.5, 1)
+			valor.Position = UDim2.new(0.5, 0, 1, -DEGRAU[i] - 2)
+			valor.Size = UDim2.new(1, 0, 0, 16)
+			valor.AutomaticSize = Enum.AutomaticSize.None
+			valor.TextXAlignment = Enum.TextXAlignment.Center
+			valor.TextSize = 13
+			local nome = est:texto("corpo", "", col)
+			nome.AnchorPoint = Vector2.new(0.5, 1)
+			nome.Position = UDim2.new(0.5, 0, 1, -DEGRAU[i] - 18)
+			nome.Size = UDim2.new(1, 0, 0, 18)
+			nome.AutomaticSize = Enum.AutomaticSize.None
+			nome.TextXAlignment = Enum.TextXAlignment.Center
+			nome.TextTruncate = Enum.TextTruncate.AtEnd
+			nome.TextWrapped = false
+			nome.TextSize = if i == 1 then 16 else 14
+			-- foto com aro e a medalha no canto
 			local foto = Instance.new("ImageLabel")
-			foto.Size = UDim2.fromOffset(30, 30)
-			foto.Position = UDim2.fromOffset(34, 2)
+			foto.AnchorPoint = Vector2.new(0.5, 1)
+			foto.Position = UDim2.new(0.5, 0, 1, -DEGRAU[i] - 40)
+			foto.Size = UDim2.fromOffset(FOTO[i], FOTO[i])
 			foto.BackgroundColor3 = est.c.panel
-			foto.Parent = fila
+			foto.Parent = col
 			local cantos = Instance.new("UICorner")
 			cantos.CornerRadius = UDim.new(1, 0)
 			cantos.Parent = foto
 			local aro = Instance.new("UIStroke")
 			aro.Color = CORES_PODIO[i]
-			aro.Thickness = 3
+			aro.Thickness = if i == 1 then 4 else 3
 			aro.Parent = foto
 			local medalha = Instance.new("TextLabel")
+			medalha.AnchorPoint = Vector2.new(0.5, 0.5)
+			medalha.Position = UDim2.fromScale(0.92, 0.85)
+			medalha.Size = UDim2.fromOffset(24, 24)
 			medalha.BackgroundTransparency = 1
-			medalha.Size = UDim2.fromOffset(30, 34)
 			medalha.Text = MEDALHAS_PODIO[i]
-			medalha.TextSize = 24
-			medalha.Parent = fila
-			local nome = est:texto("corpo", "", fila)
-			nome.Position = UDim2.fromOffset(74, 0)
-			nome.Size = UDim2.new(1, -74, 1, 0)
-			nome.AutomaticSize = Enum.AutomaticSize.None
-			nome.TextYAlignment = Enum.TextYAlignment.Center
-			partesEvento.podio[i] = { fila = fila, foto = foto, nome = nome }
+			medalha.TextSize = if i == 1 then 24 else 20
+			medalha.Parent = foto
+			partesEvento.podio[i] = { fila = col, foto = foto, nome = nome, valor = valor, pct = pct }
 		end
+		partesEvento.minhaPos = est:texto("fraco", "", card, 8)
+		partesEvento.minhaPos.TextXAlignment = Enum.TextXAlignment.Center
 	end
 	painelEvento = card
 end
@@ -1655,17 +1692,26 @@ local function atualizarEvento(ev: any)
 		p.desc.Text = if ev.fase == "ok"
 			then L(`🎉 <b>Meta batida!</b> +{bonusPct}% de renda por {ev.bonusMin} min para todos`, `🎉 <b>Goal reached!</b> +{bonusPct}% income for {ev.bonusMin} min for everyone`)
 			else L("Não deu desta vez. A próxima Hora do Rush vem logo!", "Not this time. The next Rush Hour is coming soon!")
-		p.premio.Text = L(`Quem mais ajudou · você: {valorEvento(ev.tipo, ev.meu or 0)}`, `Top helpers · you: {valorEvento(ev.tipo, ev.meu or 0)}`)
+		p.premio.Text = if ev.participantes > 0
+			then L(`{ev.participantes} {if ev.participantes == 1 then "jogador ajudou" else "jogadores ajudaram"} · total {valorEvento(ev.tipo, ev.progresso)} de {metaTxt}`,
+				`{ev.participantes} {if ev.participantes == 1 then "player helped" else "players helped"} · total {valorEvento(ev.tipo, ev.progresso)} of {metaTxt}`)
+			else ""
 		for i = 1, 3 do
 			local item = ev.top and ev.top[i]
 			local f = p.podio[i]
 			f.fila.Visible = item ~= nil
 			if item then
-				f.nome.Text = `<b>{item.n}</b>  ·  {valorEvento(ev.tipo, item.v)}`
-				f.nome.TextColor3 = CORES_PODIO[i]:Lerp(Color3.new(0, 0, 0), 0.35)
+				f.nome.Text = `<b>{item.n}</b>`
+				f.valor.Text = valorEvento(ev.tipo, item.v)
+				f.pct.Text = if ev.progresso > 0 then `{math.round(item.v / ev.progresso * 100)}%` else ""
 				f.foto.Image = fotoDe(item.u) or ""
 			end
 		end
+		local pos = ev.minhaPos or 0
+		p.minhaPos.Text = if pos > 3
+			then L(`Você ficou em {pos}º, com {valorEvento(ev.tipo, ev.meu or 0)}`, `You placed #{pos} with {valorEvento(ev.tipo, ev.meu or 0)}`)
+			elseif pos >= 1 then L(`Você ficou em {pos}º lugar!`, `You placed #{pos}!`)
+			else L("Você não participou desta vez.", "You didn't take part this time.")
 	end
 end
 
