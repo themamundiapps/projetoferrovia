@@ -492,6 +492,11 @@ function Inicio.montar(self: Inicio, estado: any, era: any, dados: any)
 						l.prego.Position = UDim2.fromOffset(66 + larg + 4, 3)
 					end)
 				end
+				-- rebirths na frente do título: "🔁 2 · Barão"
+				local reb = tonumber(item.rebirths) or 0
+				if reb > 0 then
+					titulo = `<b>🔁 {reb}</b> · ` .. titulo
+				end
 				if Equipe[item.userId] then
 					titulo = `<font color="#B8382B"><b>{L("Dono", "Owner")}</b></font> · ` .. titulo
 				end

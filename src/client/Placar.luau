@@ -381,7 +381,9 @@ function Placar.atualizar(self: Placar)
 		-- a linha do próprio jogador ganha um fundo leve
 		l.frame.BackgroundTransparency = if eu then 0.8 else 1
 		l.userId = item.jogador.UserId
-		l.nome.Text = item.jogador.DisplayName .. (if item.pinturas then " ✨" else "") .. (if eu then "" else " 👁")
+		local reb = item.jogador:GetAttribute("Rebirths")
+		l.nome.Text = item.jogador.DisplayName .. (if type(reb) == "number" and reb > 0 then ` 🔁{reb}` else "")
+			.. (if item.pinturas then " ✨" else "") .. (if eu then "" else " 👁")
 		local companhia = if item.companhia ~= "" then item.companhia else Idioma.T("companhia_padrao")
 		local mapa = NOMES_MAPA[item.mapa]
 		l.companhia.Text = if mapa then `{L(mapa.pt, mapa.en)} · {companhia}` else companhia

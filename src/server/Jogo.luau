@@ -2281,7 +2281,9 @@ local function atualizarRanking()
 			table.insert(lista, {
 				userId = id,
 				nome = nomes[id] or "?",
-				nivel = item.value // 1000,
+				-- pontos = rebirths × 1.000.000 + nível × 1000 + linhas (pontosRanking)
+				rebirths = item.value // 1000000,
+				nivel = (item.value % 1000000) // 1000,
 				linhas = item.value % 1000,
 				era = if type(p.era) == "string" then p.era else "vapor",
 				pioneiro = p.pioneiro == true,
