@@ -223,7 +223,7 @@ function Ficha._montar(self: Ficha, id: string, linhas: { any })
 	local cabecalho = novo("Frame", {
 		Name = "Cabecalho",
 		LayoutOrder = 1,
-		Size = UDim2.new(1, -30, 0, 0), -- espaço para o X
+		Size = UDim2.new(1, -44, 0, 0), -- espaço para o botão de fechar
 		AutomaticSize = Enum.AutomaticSize.Y,
 		BackgroundTransparency = 1,
 		ZIndex = 31,

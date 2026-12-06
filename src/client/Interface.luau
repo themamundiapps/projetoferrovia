@@ -405,6 +405,9 @@ function Interface.new(tela: ScreenGui, era: any, dados: any)
 	end
 	self.lblCabecalho = texto(1, f.label, 13, c.inkMuted)
 	self.lblTitulo = texto(2, f.display, 24, c.ink)
+	-- cabeçalho e título não passam por baixo do botão de fechar (redondo, no canto de cima)
+	self.lblCabecalho.Size = UDim2.new(1, -40, 0, 0)
+	self.lblTitulo.Size = UDim2.new(1, -40, 0, 0)
 	self.lblDetalhes = texto(3, f.body, 16, c.ink)
 	self.lblDetalhes.LineHeight = 1.25
 
