@@ -492,18 +492,7 @@ function Interface.new(tela: ScreenGui, era: any, dados: any)
 	self.lblDetalhes.LineHeight = 1.25
 	self.lblTrens.LineHeight = 1.2
 
-	self.btnFechar = novo("TextButton", {
-		Name = "Fechar",
-		AnchorPoint = Vector2.new(1, 0),
-		Position = UDim2.new(1, -6, 0, 6),
-		Size = UDim2.fromOffset(32, 32),
-		BackgroundTransparency = 1,
-		Text = "X",
-		FontFace = f.body,
-		TextSize = 20,
-		TextColor3 = c.inkMuted,
-		ZIndex = 33,
-	}, painel)
+	self.btnFechar = est:botaoFechar(painel, 33)
 
 	self.btnConstruir.Activated:Connect(function()
 		if self.estacaoAberta then

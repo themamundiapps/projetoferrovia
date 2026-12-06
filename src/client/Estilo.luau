@@ -816,6 +816,28 @@ function Estilo.botao(self: Estilo, tipo: TipoBotao, txt: string, pai: Instance,
 	return b
 end
 
+-- Botão de fechar dos painéis: redondo, na cor de destaque da era, com o X claro e borda,
+-- bem visível sobre o ornamento do canto (antes era um "X" pequeno e apagado).
+function Estilo.botaoFechar(self: Estilo, pai: Instance, z: number?): TextButton
+	local c, f = self.c, self.f
+	local b = novo("TextButton", {
+		Name = "Fechar",
+		AnchorPoint = Vector2.new(1, 0),
+		Position = UDim2.new(1, -8, 0, 8),
+		Size = UDim2.fromOffset(42, 42),
+		BackgroundColor3 = c.accent,
+		Text = "X",
+		FontFace = Font.new(f.display.Family, Enum.FontWeight.Bold),
+		TextSize = 22,
+		TextColor3 = c.onAccent,
+		AutoButtonColor = true,
+		ZIndex = z or 36,
+	}, pai)
+	novo("UICorner", { CornerRadius = UDim.new(1, 0) }, b)
+	novo("UIStroke", { Color = c.onAccent, Thickness = 2, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, b)
+	return b
+end
+
 -- Liga/desliga a aparência de um botão (sem dinheiro, travado...).
 function Estilo.habilitar(_self: Estilo, b: TextButton, sim: boolean)
 	b.Active = sim

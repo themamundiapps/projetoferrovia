@@ -91,18 +91,7 @@ function Ficha.new(tela: ScreenGui, era: any, dados: any): Ficha
 	local lista = est:lista(rolagem, 10)
 	self.rolagem = rolagem
 
-	local fechar = novo("TextButton", {
-		Name = "Fechar",
-		AnchorPoint = Vector2.new(1, 0),
-		Position = UDim2.new(1, -6, 0, 6),
-		Size = UDim2.fromOffset(36, 36),
-		BackgroundTransparency = 1,
-		Text = "X",
-		FontFace = est.f.body,
-		TextSize = 20,
-		TextColor3 = est.c.inkMuted,
-		ZIndex = 36,
-	}, painel)
+	local fechar = est:botaoFechar(painel, 36)
 	fechar.Activated:Connect(function()
 		self:fechar()
 	end)
