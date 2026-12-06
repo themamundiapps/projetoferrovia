@@ -305,7 +305,27 @@ function Interface.new(tela: ScreenGui, era: any, dados: any)
 		ZIndex = 30,
 	}, hud)
 	novo("UIPadding", { PaddingLeft = UDim.new(0, Estilo.MARGEM_LATERAL) }, linhaEra)
+	novo("UIListLayout", { SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 12) }, linhaEra)
 	self.linhaEra = linhaEra
+	-- carga do dia (0.1.6): etiqueta embaixo do botão da era
+	self.chipCarga = novo("TextLabel", {
+		Name = "CargaDoDia",
+		LayoutOrder = 2,
+		Size = UDim2.fromOffset(0, 30),
+		AutomaticSize = Enum.AutomaticSize.X,
+		BackgroundColor3 = Color3.fromRGB(24, 20, 16),
+		BackgroundTransparency = 0.2,
+		Text = "",
+		RichText = true,
+		FontFace = f.body,
+		TextSize = 15,
+		TextColor3 = Color3.fromRGB(255, 240, 210),
+		Visible = false,
+		ZIndex = 32,
+	}, linhaEra)
+	novo("UICorner", { CornerRadius = UDim.new(1, 0) }, self.chipCarga)
+	novo("UIStroke", { Color = Color3.fromRGB(120, 200, 110), Thickness = 2, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, self.chipCarga)
+	novo("UIPadding", { PaddingLeft = UDim.new(0, 12), PaddingRight = UDim.new(0, 12) }, self.chipCarga)
 	self.btnEra = est:botao("principal", "", linhaEra, 1)
 	self.btnEra.Name = "BtnEra"
 	self.btnEra.Size = UDim2.fromOffset(300, 0)
@@ -677,7 +697,7 @@ function Interface.atualizarEstado(self: Interface, estado: any)
 	if proxima and liberada and eraProx then
 		local custoEra = Economia.custoEra(proxima, self.dados)
 		local podePagar = estado.dinheiro >= custoEra
-		self.linhaEra.Visible = true
+		self.btnEra.Visible = true
 		local fator = math.round(proxima.multiplicador / Economia.multiplicadorEra(estado))
 		local emoji = (Emojis :: any)["era_" .. proxima.id] or Emojis.era_diesel
 		if podePagar then
@@ -698,7 +718,7 @@ function Interface.atualizarEstado(self: Interface, estado: any)
 		-- ainda trancada (e só depois do tutorial, para não distrair o começo): mostra o que falta (antes o botão só aparecia já liberado e ninguém sabia como chegar lá)
 		local feitas = Economia.linhasCompletas(estado, self.dados)
 		local meta = Economia.metaEra(proxima, self.dados)
-		self.linhaEra.Visible = true
+		self.btnEra.Visible = true
 		self.btnEra.Text = L(
 			`{Emojis.cadeado or "🔒"} <b>{eraProx.nome}</b>\nComplete {meta} linhas para liberar · {feitas}/{meta}`,
 			`{Emojis.cadeado or "🔒"} <b>{eraProx.nome}</b>\nComplete {meta} lines to unlock · {feitas}/{meta}`
@@ -706,8 +726,29 @@ function Interface.atualizarEstado(self: Interface, estado: any)
 		self.barraEra.Size = UDim2.fromScale(math.clamp(feitas / math.max(meta, 1), 0, 1), 1)
 		Estilo.new(self.era):habilitar(self.btnEra, false)
 	else
-		self.linhaEra.Visible = false
+		self.btnEra.Visible = false
 	end
+	-- carga do dia: aparece para todo mundo; diz se a sua rede já leva essa carga a um porto
+	local cargaDia = Economia.cargaDoDia(self.dados)
+	local infoCarga = cargaDia and (Economia.CARGAS :: any)[cargaDia.alvo]
+	if cargaDia and infoCarga and estado.tutorial then
+		local nome = Idioma.t(infoCarga.nomes) or infoCarga.nome
+		local emoji = (Emojis :: any)[infoCarga.emoji] or "📦"
+		local pct = math.round((cargaDia.mult - 1) * 100)
+		local resta = Metas.relogio(math.max(0, cargaDia.fim - Economia.relogio()))
+		local leva = false
+		for _, lista in Economia.cargasPorLinha(estado, self.dados) do
+			for _, info in lista do
+				leva = leva or (info.carga == cargaDia.alvo and info.conectada)
+			end
+		end
+		local dica = if leva then L(" · sua rede leva ✅", " · your network carries it ✅") else L(" · ligue ao porto", " · connect it to a port")
+		self.chipCarga.Text = L(`📈 <b>{emoji} {nome} em alta: +{pct}%</b> · {resta}{dica}`, `📈 <b>{emoji} {nome} in demand: +{pct}%</b> · {resta}{dica}`)
+		self.chipCarga.Visible = true
+	else
+		self.chipCarga.Visible = false
+	end
+	self.linhaEra.Visible = self.btnEra.Visible or self.chipCarga.Visible
 	-- renda offline: agora é a janela "Enquanto você esteve fora" (Ausencia.luau), aberta ao entrar no mapa
 	if self.trechoAberto then
 		self:_preencher()

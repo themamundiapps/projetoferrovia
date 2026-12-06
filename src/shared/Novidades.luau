@@ -7,6 +7,14 @@ export type Novidade = { data: string, titulo: Texto, texto: Texto }
 
 local Novidades: { Novidade } = {
 	{
+		data = "2026-12-07",
+		titulo = { pt = "Versão 0.1.6: eventos no mapa e carga do dia", en = "Version 0.1.6: map events and cargo of the day" },
+		texto = {
+			pt = "Agora coisas acontecem no seu mapa: protestos com cartazes, greves, locomotivas quebradas, passageiros ilustres e festas nas cidades. Toque no desenho e decida o que fazer. A cada 3 horas uma carga fica em alta e rende +50% nas linhas que a levam a um porto. Ao voltar, uma tabela mostra quanto cada mapa rendeu enquanto você esteve fora. A Era Diesel ficou mais barata e o botão da era mostra quanto falta.",
+			en = "Things now happen on your map: protests with signs, strikes, broken-down locomotives, distinguished passengers and city festivals. Tap the drawing and decide what to do. Every 3 hours one cargo is in demand and earns +50% on lines carrying it to a port. When you come back, a table shows how much each map earned while you were away. The Diesel Era is cheaper and the era button shows how much is left.",
+		},
+	},
+	{
 		data = "2026-12-04",
 		titulo = { pt = "Versão 0.1.5: Hora do Rush, visitas e Rebirth", en = "Version 0.1.5: Rush Hour, visits and Rebirth" },
 		texto = {

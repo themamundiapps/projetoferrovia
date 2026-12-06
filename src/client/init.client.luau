@@ -32,6 +32,8 @@ local Tutorial = require(script:WaitForChild("Tutorial"))
 local Decisao = require(script:WaitForChild("Decisao"))
 local Diario = require(script:WaitForChild("Diario"))
 local Ausencia = require(script:WaitForChild("Ausencia"))
+local IncidenteCard = require(script:WaitForChild("IncidenteCard"))
+local Incidentes = require(Shared:WaitForChild("Incidentes"))
 local Celebracao = require(script:WaitForChild("Celebracao"))
 local Estilo = require(script:WaitForChild("Estilo"))
 local Ficha = require(script:WaitForChild("Ficha"))
@@ -214,6 +216,7 @@ local tutorial: any = nil
 local noMenu = true
 local passoVisto: string? = nil -- último passo do tutorial já mostrado no mapa
 local decisao: any = nil
+local incidenteCard: any = nil
 local diario: any = nil
 local ficha: any = nil
 local placar: any = nil
@@ -458,12 +461,33 @@ local function aplicarNaTela(estado: any)
 	end
 	mapa:definirMonumentos(sitMonumentos)
 	if visita then
+		mapa:definirIncidente(nil)
 		return -- visitando: a interface (escondida) continua com o estado do próprio jogador
+	end
+	do
+		-- evento no mapa (protesto, greve...): desenhado na cidade ou no meio da linha
+		local inc = estado.incidente
+		local def = inc and Incidentes.achar(inc.id)
+		if inc and def and not noMenu then
+			local placas = {}
+			for _, p in def.placas or {} do
+				table.insert(placas, if Idioma.atual == "en" then p.en else p.pt)
+			end
+			mapa:definirIncidente({
+				chave = `{inc.id}:{inc.em}`,
+				visual = def.visual,
+				pos = Incidentes.posicao(def, inc.alvo, estado, dadosAtual),
+				placas = placas,
+			})
+		else
+			mapa:definirIncidente(nil)
+		end
 	end
 	ui:atualizarEstado(estado)
 	menu:atualizarEstado(estado)
 	tutorial:atualizarEstado(estado)
 	decisao:atualizarEstado(estado)
+	incidenteCard:atualizarEstado(estado)
 	diario:atualizarEstado(estado)
 	ficha:atualizarEstado(estado)
 end
@@ -561,7 +585,12 @@ end
 local function avisarEventos(estado: any)
 	local simbolo = dadosAtual.simbolo
 	for _, ev in estado.eventos or {} do
-		if ev.tipo == "contrato" and ev.cumprido then
+		if ev.tipo == "incidente" then
+			local def = Incidentes.achar(ev.id)
+			if def then
+				ui:enfileirar(L(`{def.emoji} Algo está acontecendo no mapa! Toque no desenho para decidir.`, `{def.emoji} Something is happening on the map! Tap the drawing to decide.`), 5)
+			end
+		elseif ev.tipo == "contrato" and ev.cumprido then
 			Som.efeito("premio")
 			ui:enfileirar(L(`{Emojis.contratos} Contrato cumprido! Prêmio: {Economia.formatar(ev.premio, simbolo)}`, `{Emojis.contratos} Contract completed! Reward: {Economia.formatar(ev.premio, simbolo)}`), 5)
 		elseif ev.tipo == "contrato" then
@@ -705,6 +734,7 @@ local function montar(eraId: string, mapaNovo: boolean?)
 		menu:destruir()
 		tutorial:destruir()
 		decisao:destruir()
+		incidenteCard:destruir()
 		diario:destruir()
 		mapa:destruir()
 	end
@@ -741,6 +771,7 @@ local function montar(eraId: string, mapaNovo: boolean?)
 	menu = Menu.new(telaUI, era, dadosAtual)
 	tutorial = Tutorial.new(telaUI, era, dadosAtual)
 	decisao = Decisao.new(telaUI, era, dadosAtual)
+	incidenteCard = IncidenteCard.new(telaUI, era, dadosAtual)
 	diario = Diario.new(telaUI, era)
 	ficha = Ficha.new(telaUI, era, dadosAtual)
 	-- ranking dos jogadores do servidor (canto de cima à direita); some quando o painel do trecho abre ali
@@ -838,6 +869,11 @@ local function montar(eraId: string, mapaNovo: boolean?)
 	end))
 	table.insert(conexoesTela, tutorial.aoAgir.Event:Connect(agir))
 	table.insert(conexoesTela, decisao.aoAgir.Event:Connect(agir))
+	table.insert(conexoesTela, incidenteCard.aoAgir.Event:Connect(agir))
+	table.insert(conexoesTela, mapa.aoIncidente.Event:Connect(function()
+		Som.efeito("clique")
+		incidenteCard:abrir()
+	end))
 	table.insert(conexoesTela, diario.aoAgir.Event:Connect(agir))
 	table.insert(conexoesTela, tutorial.aoAcao.Event:Connect(function(acao: string, alvo: string?)
 		if acao == "linha" and alvo then

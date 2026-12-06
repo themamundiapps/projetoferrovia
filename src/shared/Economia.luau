@@ -844,6 +844,43 @@ function Economia.eventosAtivos(estado: EstadoMapa): { EventoAtivo }
 	return lista
 end
 
+-- Carga do dia (0.1.6): a cada 3 horas uma das cargas do mapa fica em alta (+50% nas linhas que a levam
+-- a um porto). É igual para todos os jogadores (sai do relógio e do mapa), então não precisa ser salva.
+Economia.CARGA_DIA_SEGUNDOS = 3 * 60 * 60
+Economia.CARGA_DIA_MULT = 1.5
+local cacheCargasMapa: { [string]: { string } } = {}
+function Economia.cargaDoDia(dados: any, agora: number?): EventoAtivo?
+	if not dados or not dados.estacoes then
+		return nil
+	end
+	local lista = cacheCargasMapa[dados.id or ""]
+	if not lista then
+		local vistas: { [string]: boolean } = {}
+		lista = {}
+		for _, e in dados.estacoes do
+			if e.produz and Economia.CARGAS[e.produz] and not vistas[e.produz] then
+				vistas[e.produz] = true
+				table.insert(lista, e.produz)
+			end
+		end
+		table.sort(lista)
+		cacheCargasMapa[dados.id or ""] = lista
+	end
+	if #lista == 0 then
+		return nil
+	end
+	local t = agora or Economia.relogio()
+	local bloco = t // Economia.CARGA_DIA_SEGUNDOS
+	-- cada mapa começa num ponto diferente da lista; blocos seguidos nunca repetem a carga
+	local deslocamento = 0
+	for i = 1, #(dados.id or "") do
+		deslocamento += string.byte(dados.id, i)
+	end
+	local carga = lista[(bloco + deslocamento) % #lista + 1]
+	local inicio = bloco * Economia.CARGA_DIA_SEGUNDOS
+	return { id = "cargaDia", tipo = "carga", alvo = carga, mult = Economia.CARGA_DIA_MULT, inicio = inicio, fim = inicio + Economia.CARGA_DIA_SEGUNDOS }
+end
+
 -- Multiplicador de receita que os eventos em vigor dão a uma linha.
 function Economia.fatorEventosLinha(estado: EstadoMapa, dados: any, linha: any, cargas: { InfoCarga }?, eventos: { EventoAtivo }?): number
 	local fator = 1
@@ -1157,6 +1194,10 @@ function Economia.balanco(estado: EstadoMapa, dados: any, semLoja: boolean?): Ba
 	local eventos = Economia.eventosAtivos(estado)
 	for _, ev in Economia.efeitosDecisoes(estado) do
 		table.insert(eventos, ev)
+	end
+	local cargaDia = Economia.cargaDoDia(dados)
+	if cargaDia then
+		table.insert(eventos, cargaDia)
 	end
 	local fatorManut = Economia.fatorEventosManutencao(estado, eventos)
 	local b: Balanco = { receita = 0, manutencao = 0, lucro = 0, satisfacao = satisfacao, linhas = {} }

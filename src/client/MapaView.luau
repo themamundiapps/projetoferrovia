@@ -149,6 +149,7 @@ export type MapaView = typeof(setmetatable(
 		aoMudarCamera: BindableEvent,
 		aoTocar: BindableEvent,
 		aoMeta: BindableEvent,
+		aoIncidente: BindableEvent,
 		metas: { [string]: any },
 		rendaLinha: { [string]: number },
 		moedas: boolean,
@@ -288,6 +289,7 @@ function MapaView.new(pai: Instance, mapa: any, dados: any, era: any): MapaView
 		aoMudarCamera = Instance.new("BindableEvent"),
 		aoTocar = Instance.new("BindableEvent"),
 		aoMeta = Instance.new("BindableEvent"), -- (id da meta) tocou numa etiqueta de meta
+		aoIncidente = Instance.new("BindableEvent"), -- tocou no acontecimento desenhado no mapa
 		metas = {},
 		rendaLinha = {},
 		moedas = false,
@@ -2597,6 +2599,187 @@ function MapaView.definirPresencas(self: MapaView, lista: { any })
 	end
 end
 
+-- ---------------------------------------------------------------- eventos no mapa (0.1.6)
+
+-- Desenha o acontecimento em cima da cidade ou da linha: cartazes balançando em mãozinhas (protesto,
+-- greve), fumaça e chave inglesa (locomotiva quebrada), cartola com brilhos (passageiro ilustre) ou
+-- balões (festa). Tamanho fixo na tela, como as fotos de presença. Tocar dispara aoIncidente.
+-- info: { chave, visual, pos (coordenadas do mapa), placas = { texto } } ou nil para apagar.
+function MapaView.definirIncidente(self: MapaView, info: any)
+	local eu = self :: any
+	if info and eu.incidente and eu.incidente.chave == info.chave then
+		return
+	end
+	if eu.incidente then
+		eu.incidente.raiz:Destroy()
+		eu.incidente = nil
+	end
+	if not info or not info.pos then
+		return
+	end
+	local c = self.era.cores
+	local zBase = Z.rotulo + 6
+	local raiz = novo("TextButton", {
+		Name = "Incidente",
+		AnchorPoint = Vector2.new(0.5, 1),
+		Size = UDim2.fromOffset(230, 110),
+		BackgroundTransparency = 1,
+		Text = "",
+		AutoButtonColor = false,
+		ZIndex = zBase,
+	}, self.conteudo) :: TextButton
+	local escala = novo("UIScale", { Scale = 0.2 }, raiz) :: UIScale
+	TweenService:Create(escala, TweenInfo.new(0.45, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
+	-- partes animadas: { obj, base (UDim2), fase, tipo }
+	local partes: { any } = {}
+	local function emoji(txt: string, x: number, y: number, tam: number, anim: string, fase: number, z: number?): TextLabel
+		local l = novo("TextLabel", {
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.new(0.5, x, 1, y),
+			Size = UDim2.fromOffset(tam + 6, tam + 6),
+			BackgroundTransparency = 1,
+			Text = txt,
+			TextSize = tam,
+			ZIndex = zBase + (z or 2),
+		}, raiz) :: TextLabel
+		table.insert(partes, { obj = l, x = x, y = y, fase = fase, anim = anim })
+		return l
+	end
+	local function placa(texto: string, x: number, fase: number, cor: Color3)
+		-- cabo + cartaz + mão: tudo num quadro que balança junto
+		local q = novo("Frame", {
+			AnchorPoint = Vector2.new(0.5, 1),
+			Position = UDim2.new(0.5, x, 1, -2),
+			Size = UDim2.fromOffset(74, 70),
+			BackgroundTransparency = 1,
+			ZIndex = zBase,
+		}, raiz) :: Frame
+		novo("Frame", {
+			Name = "Cabo",
+			AnchorPoint = Vector2.new(0.5, 1),
+			Position = UDim2.new(0.5, 0, 1, -10),
+			Size = UDim2.fromOffset(4, 40),
+			BackgroundColor3 = Color3.fromRGB(122, 84, 48),
+			BorderSizePixel = 0,
+			ZIndex = zBase + 1,
+		}, q)
+		local cartaz = novo("TextLabel", {
+			Name = "Cartaz",
+			AnchorPoint = Vector2.new(0.5, 0),
+			Position = UDim2.new(0.5, 0, 0, 0),
+			Size = UDim2.fromOffset(74, 32),
+			BackgroundColor3 = cor,
+			Text = texto,
+			TextWrapped = true,
+			TextScaled = true,
+			FontFace = Font.new("rbxasset://fonts/families/Bangers.json"),
+			TextColor3 = Color3.fromRGB(30, 22, 18),
+			ZIndex = zBase + 2,
+		}, q) :: TextLabel
+		novo("UICorner", { CornerRadius = UDim.new(0, 4) }, cartaz)
+		novo("UIStroke", { Color = Color3.fromRGB(40, 28, 20), Thickness = 2, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, cartaz)
+		novo("UIPadding", { PaddingLeft = UDim.new(0, 3), PaddingRight = UDim.new(0, 3), PaddingTop = UDim.new(0, 2), PaddingBottom = UDim.new(0, 2) }, cartaz)
+		novo("TextLabel", {
+			Name = "Mao",
+			AnchorPoint = Vector2.new(0.5, 1),
+			Position = UDim2.new(0.5, 0, 1, 0),
+			Size = UDim2.fromOffset(24, 24),
+			BackgroundTransparency = 1,
+			Text = "✊",
+			TextSize = 20,
+			ZIndex = zBase + 3,
+		}, q)
+		table.insert(partes, { obj = q, x = x, y = -2, fase = fase, anim = "placa" })
+	end
+	local v = info.visual
+	if v == "protesto" or v == "greve" then
+		local cores = if v == "greve"
+			then { Color3.fromRGB(235, 90, 70), Color3.fromRGB(250, 235, 200), Color3.fromRGB(235, 90, 70) }
+			else { Color3.fromRGB(250, 235, 200), Color3.fromRGB(255, 214, 90), Color3.fromRGB(250, 235, 200) }
+		local placas = info.placas or {}
+		local n = math.max(1, #placas)
+		for i, x in { -76, 0, 76 } do
+			placa(placas[(i - 1) % n + 1] or "!", x, i * 1.7, cores[i])
+		end
+	elseif v == "quebra" then
+		emoji("🚂", 0, -22, 34, "tremer", 0, 2)
+		for i = 1, 3 do
+			emoji("💨", -6 + i * 6, -40, 22, "fumaca", i * 0.9, 1)
+		end
+		emoji("🔧", 30, -48, 22, "pular", 0.5, 3)
+	elseif v == "vip" then
+		emoji("🎩", 0, -30, 40, "flutuar", 0, 2)
+		for i, p in { Vector2.new(-34, -54), Vector2.new(32, -60), Vector2.new(-22, -12), Vector2.new(30, -18) } do
+			emoji("✨", p.X, p.Y, 18, "brilho", i * 0.8, 3)
+		end
+	elseif v == "festa" then
+		emoji("🎉", 0, -24, 34, "flutuar", 0, 3)
+		for i, x in { -40, -14, 16, 42 } do
+			emoji("🎈", x, -62 + (i % 2) * 10, 24, "balao", i * 1.1, 2)
+		end
+	end
+	-- selo "toque aqui" em cima: um ponto de exclamação que pulsa, na cor de destaque da era
+	local selo = novo("TextLabel", {
+		Name = "Selo",
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.new(0.5, 0, 0, 2),
+		Size = UDim2.fromOffset(26, 26),
+		BackgroundColor3 = c.accent,
+		Text = "!",
+		FontFace = self.era.fontes.display,
+		TextSize = 20,
+		TextColor3 = Color3.new(1, 1, 1),
+		ZIndex = zBase + 5,
+	}, raiz) :: TextLabel
+	novo("UICorner", { CornerRadius = UDim.new(1, 0) }, selo)
+	novo("UIStroke", { Color = Color3.new(1, 1, 1), Thickness = 2, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, selo)
+	local pulso = novo("UIScale", {}, selo) :: UIScale
+	TweenService:Create(pulso, TweenInfo.new(0.5, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { Scale = 1.25 }):Play()
+	raiz.Activated:Connect(function()
+		self.aoIncidente:Fire()
+	end)
+	local inicio = os.clock()
+	local conexao = RunService.RenderStepped:Connect(function()
+		local z = self.zoom
+		local p = info.pos * z
+		raiz.Position = UDim2.fromOffset(math.round(p.X), math.round(p.Y - 6))
+		local t = os.clock() - inicio
+		for _, pt in partes do
+			local a, f = pt.anim, t * 2 + pt.fase
+			local obj = pt.obj
+			if a == "placa" then
+				-- sobe e desce e inclina, cada cartaz no seu ritmo
+				obj.Position = UDim2.new(0.5, pt.x, 1, pt.y - math.abs(math.sin(f * 1.6)) * 10)
+				obj.Rotation = math.sin(f * 1.3) * 9
+			elseif a == "tremer" then
+				obj.Position = UDim2.new(0.5, pt.x + math.sin(t * 40) * 1.5, 1, pt.y)
+			elseif a == "fumaca" then
+				local u = (t * 0.6 + pt.fase) % 1
+				obj.Position = UDim2.new(0.5, pt.x + math.sin(u * 6) * 6, 1, pt.y - u * 40)
+				obj.TextTransparency = u
+				obj.Rotation = u * 40
+			elseif a == "pular" then
+				obj.Position = UDim2.new(0.5, pt.x, 1, pt.y - math.abs(math.sin(f * 1.4)) * 8)
+				obj.Rotation = math.sin(f * 2.8) * 25
+			elseif a == "flutuar" then
+				obj.Position = UDim2.new(0.5, pt.x, 1, pt.y + math.sin(f) * 4)
+			elseif a == "brilho" then
+				obj.TextTransparency = 0.5 + 0.5 * math.sin(f * 2.2)
+				obj.Rotation = t * 60
+			elseif a == "balao" then
+				obj.Position = UDim2.new(0.5, pt.x + math.sin(f * 0.8) * 4, 1, pt.y + math.sin(f) * 6)
+				obj.Rotation = math.sin(f * 0.8) * 10
+			end
+		end
+	end)
+	table.insert(self.conexoes, conexao)
+	eu.incidente = { chave = info.chave, raiz = raiz, conexao = conexao }
+	local original = raiz.Destroying:Connect(function()
+		conexao:Disconnect()
+	end)
+	local _ = original
+end
+
 function MapaView.destruir(self: MapaView)
 	for _, c in self.conexoes do
 		c:Disconnect()
@@ -2604,6 +2787,7 @@ function MapaView.destruir(self: MapaView)
 	self.aoMudarCamera:Destroy()
 	self.aoTocar:Destroy()
 	self.aoMeta:Destroy()
+	self.aoIncidente:Destroy()
 	self.raiz:Destroy()
 end
 

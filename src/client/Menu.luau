@@ -19,6 +19,7 @@ local Assets = require(Shared:WaitForChild("Assets"))
 local Creditos = require(Shared:WaitForChild("Creditos"))
 local Tarifas = require(Shared:WaitForChild("Tarifas"))
 local Decisoes = require(Shared:WaitForChild("Decisoes"))
+local Incidentes = require(Shared:WaitForChild("Incidentes"))
 local Loja = require(Shared:WaitForChild("Loja"))
 local Estilo = require(script.Parent:WaitForChild("Estilo"))
 
@@ -1323,7 +1324,10 @@ function Menu._abaJornal(self: Menu)
 	end
 	for i, ev in efeitos do
 		local def = Decisoes.acharDecisao(ev.id)
-		local nome = if def then (Decisoes.textos(def, ev.tipo, ev.alvo, dados, Idioma.atual)) else ev.id
+		local inc = if def then nil else Incidentes.achar(ev.id)
+		local nome = if def then (Decisoes.textos(def, ev.tipo, ev.alvo, dados, Idioma.atual))
+			elseif inc then `{inc.emoji} {(Incidentes.textos(inc, ev.alvo or "", dados, Idioma.atual))}`
+			else ev.id
 		local bom = (ev.mult > 1) ~= (ev.tipo == "manutencao")
 		local l = t(notas, 1 + i, "", f.body, 12, if bom then c.positive else c.negative)
 		local function atualizar()

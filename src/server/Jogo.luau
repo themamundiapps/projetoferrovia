@@ -21,6 +21,7 @@ local Metas = require(Shared:WaitForChild("Metas"))
 local Jornal = require(Shared:WaitForChild("Jornal"))
 local Tarifas = require(Shared:WaitForChild("Tarifas"))
 local Decisoes = require(Shared:WaitForChild("Decisoes"))
+local Incidentes = require(Shared:WaitForChild("Incidentes"))
 local Loja = require(Shared:WaitForChild("Loja"))
 local Monumentos = require(Shared:WaitForChild("Monumentos"))
 local DadosBrasil = require(Shared:WaitForChild("Dados"):WaitForChild("Brasil"))
@@ -526,6 +527,13 @@ local function pacoteEstado(s: Sessao, renda: number?): any
 		tutorial = e.tutorial,
 		nomeCompanhia = e.nomeCompanhia,
 		decisoes = e.decisoes,
+		incidente = (function()
+			local inc = (s :: any).incidente
+			if inc and inc.mapa == s.mapaAtual and inc.ate > os.time() then
+				return { id = inc.id, alvo = inc.alvo, em = inc.em, ate = inc.ate }
+			end
+			return nil
+		end)(),
 		tarifas = e.tarifas,
 		monumentos = e.monumentos,
 		jornal = e.jornal,
@@ -799,6 +807,25 @@ local function atualizarMetas(s: Sessao, e: EstadoMapa, dados: any, ctx: Metas.C
 			if def then
 				e.decisoes.pendente = { id = def.id, tipo = tipo, alvo = alvo, em = agora }
 				table.insert(s.eventos, { tipo = "decisao", id = def.id })
+			end
+		end
+	end
+	-- eventos no mapa: um de cada vez; some sozinho se ninguém tocar; só depois do tutorial
+	local inc = (s :: any).incidente
+	if inc and (inc.ate <= agora or inc.mapa ~= s.mapaAtual) then
+		(s :: any).incidente = nil
+		inc = nil
+	end
+	if not inc and e.tutorial and trechos >= Incidentes.TRECHOS_MINIMOS then
+		local prox = (s :: any).proximoIncidente or 0
+		if prox == 0 then
+			(s :: any).proximoIncidente = agora + Incidentes.PRIMEIRO
+		elseif agora >= prox then
+			(s :: any).proximoIncidente = agora + s.rng:NextInteger(Incidentes.INTERVALO_MIN, Incidentes.INTERVALO_MAX)
+			local def, alvo = Incidentes.sortear(e, dados, s.rng)
+			if def and alvo then
+				(s :: any).incidente = { id = def.id, alvo = alvo, mapa = s.mapaAtual, em = agora, ate = agora + Incidentes.DURACAO }
+				table.insert(s.eventos, { tipo = "incidente", id = def.id })
 			end
 		end
 	end
@@ -1483,6 +1510,56 @@ function Acoes.resolverEvento(s: Sessao, args: any): (boolean, string?)
 	return false, L("Esse acontecimento já passou.", "That event is already over.")
 end
 
+-- Eventos no mapa: escolhe uma das opções do acontecimento que está no mapa (args.opcao = índice).
+function Acoes.incidente(s: Sessao, args: any): (boolean, string?)
+	if type(args) ~= "table" or type(args.opcao) ~= "number" then
+		return false, L("Pedido inválido.", "Invalid request.")
+	end
+	local dados = MAPAS[s.mapaAtual]
+	local e = s.mapas[s.mapaAtual]
+	local inc = (s :: any).incidente
+	local def = inc and Incidentes.achar(inc.id)
+	if not inc or not def or inc.mapa ~= s.mapaAtual or inc.ate <= os.time() then
+		return false, L("Esse acontecimento já passou.", "That event is already over.")
+	end
+	local op = def.opcoes[math.floor(args.opcao)]
+	if not op then
+		return false, L("Pedido inválido.", "Invalid request.")
+	end
+	local lucro = Economia.rendaTotal(e, dados)
+	local custo = Decisoes.custo(e, lucro, op)
+	if e.dinheiro < custo then
+		return false, L("Dinheiro insuficiente para essa escolha.", "Not enough money for that choice.")
+	end
+	local r = Decisoes.resolver(op, e, lucro, s.rng)
+	e.dinheiro = math.max(0, e.dinheiro + r.dinheiro)
+	local agora = os.time()
+	for _, m in r.mods do
+		table.insert(e.decisoes.efeitos, {
+			id = def.id,
+			tipo = m.tipo,
+			alvo = if m.tipo == def.alvo then inc.alvo else nil,
+			mult = m.mult,
+			inicio = agora,
+			fim = agora + m.min * 60,
+		})
+	end
+	-- no máximo 8 efeitos guardados (o save também corta em 8): os mais antigos saem
+	while #e.decisoes.efeitos > 8 do
+		table.remove(e.decisoes.efeitos, 1)
+	end
+	if r.xp > 0 then
+		ganharXp(s, e, r.xp)
+	end
+	(s :: any).incidente = nil
+	if r.sorteOk == true then
+		return true, L("Deu certo!", "It worked!")
+	elseif r.sorteOk == false then
+		return true, L("Não deu certo desta vez.", "It didn't work this time.")
+	end
+	return true, nil
+end
+
 -- Decisões: escolhe uma das opções da decisão pendente (args.opcao = índice).
 local TIPOS_COM_ALVO = { linha = true, cidade = true, regiao = true, carga = true }
 function Acoes.escolherDecisao(s: Sessao, args: any): (boolean, string?)
@@ -2060,6 +2137,21 @@ if RunService:IsStudio() then
 			local e = s.mapas[s.mapaAtual]
 			if comando == "dinheiro" then
 				e.dinheiro += tonumber(valor) or 0
+			elseif comando == "incidente" then
+				-- valor: id do catálogo (ex. "inc_protesto") ou nil para sortear
+				local def, alvo = Incidentes.sortear(e, MAPAS[s.mapaAtual], s.rng)
+				if type(valor) == "string" and Incidentes.achar(valor) then
+					for _ = 1, 50 do
+						if def and def.id == valor then
+							break
+						end
+						def, alvo = Incidentes.sortear(e, MAPAS[s.mapaAtual], s.rng)
+					end
+				end
+				if def and alvo then
+					(s :: any).incidente = { id = def.id, alvo = alvo, mapa = s.mapaAtual, em = os.time(), ate = os.time() + Incidentes.DURACAO }
+					table.insert(s.eventos, { tipo = "incidente", id = def.id })
+				end
 			elseif comando == "zerar" then
 				s.mapas[s.mapaAtual] = Economia.estadoNovo()
 			elseif comando == "pesquisas" then
