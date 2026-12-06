@@ -816,10 +816,8 @@ function Estilo.botao(self: Estilo, tipo: TipoBotao, txt: string, pai: Instance,
 	return b
 end
 
--- Botão de fechar dos painéis: redondo, laranja-tijolo com o X creme e borda, igual em todas as eras
--- (o Leonardo aprovou o da Era do Diesel), bem visível sobre o ornamento do canto.
-local FECHAR_FUNDO = Color3.fromHex("#B8471F")
-local FECHAR_X = Color3.fromHex("#FFF8EC")
+-- Botão de fechar dos painéis: o mesmo formato em todas as eras (redondo, cheio, X grosso, aro claro),
+-- na cor de destaque de cada era (vinho, laranja, vermelho, ciano), bem visível sobre o canto.
 function Estilo.botaoFechar(self: Estilo, pai: Instance, z: number?): TextButton
 	local c, f = self.c, self.f
 	local b = novo("TextButton", {
@@ -827,16 +825,16 @@ function Estilo.botaoFechar(self: Estilo, pai: Instance, z: number?): TextButton
 		AnchorPoint = Vector2.new(1, 0),
 		Position = UDim2.new(1, -8, 0, 8),
 		Size = UDim2.fromOffset(42, 42),
-		BackgroundColor3 = FECHAR_FUNDO,
+		BackgroundColor3 = c.accent,
 		Text = "X",
 		FontFace = Font.new(f.display.Family, Enum.FontWeight.Bold),
 		TextSize = 22,
-		TextColor3 = FECHAR_X,
+		TextColor3 = c.onAccent,
 		AutoButtonColor = true,
 		ZIndex = z or 36,
 	}, pai)
 	novo("UICorner", { CornerRadius = UDim.new(1, 0) }, b)
-	novo("UIStroke", { Color = FECHAR_X, Thickness = 2, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, b)
+	novo("UIStroke", { Color = Color3.new(1, 1, 1), Transparency = 0.15, Thickness = 2, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, b)
 	return b
 end
 
