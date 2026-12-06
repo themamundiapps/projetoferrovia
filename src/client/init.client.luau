@@ -31,6 +31,7 @@ local Menu = require(script:WaitForChild("Menu"))
 local Tutorial = require(script:WaitForChild("Tutorial"))
 local Decisao = require(script:WaitForChild("Decisao"))
 local Diario = require(script:WaitForChild("Diario"))
+local Ausencia = require(script:WaitForChild("Ausencia"))
 local Celebracao = require(script:WaitForChild("Celebracao"))
 local Estilo = require(script:WaitForChild("Estilo"))
 local Ficha = require(script:WaitForChild("Ficha"))
@@ -981,6 +982,35 @@ local function mostrarPresente()
 	end)
 end
 
+-- Renda offline: o resumo chega no primeiro estado (ainda no menu) e a tabelinha abre ao entrar no mapa.
+-- A recompensa diária espera esta janela fechar para não aparecerem as duas juntas.
+local offlinePendente: { any }? = nil
+local function mostrarAusencia()
+	local resumo = offlinePendente
+	if not resumo or noMenu then
+		return
+	end
+	offlinePendente = nil
+	if diario then
+		diario.esperarAte = math.huge
+		diario:_mostrar()
+	end
+	task.delay(0.6, function()
+		Som.efeito("premio")
+		Ausencia.mostrar(telaUI, Theme.PorId[eraAtual] or Theme.PorId.vapor, resumo, function()
+			Som.efeito("compra")
+			if diario then
+				diario.esperarAte = os.clock() + 1.5
+				task.delay(1.6, function()
+					if diario and diario.caixa.Parent then
+						diario:_mostrar()
+					end
+				end)
+			end
+		end)
+	end)
+end
+
 local function iniciarPasseio()
 	if passeio then
 		return
@@ -1039,6 +1069,7 @@ inicio.aoJogar.Event:Connect(function(mapaId: string)
 	inicio:fechar()
 	noMenu = false
 	mostrarPresente()
+	mostrarAusencia()
 	if ultimoEstado and mapa then
 		aplicarNaTela(ultimoEstado)
 	end
@@ -1111,8 +1142,15 @@ local function aplicarEstado(estado: any)
 		if estado.presenteUpdate and estado.presenteUpdate > 0 then
 			presentePendente = estado.presenteUpdate
 		end
+		if type(estado.offlineResumo) == "table" and #estado.offlineResumo > 0 then
+			offlinePendente = estado.offlineResumo
+		end
 		ultimoEstado = estado
 		return
+	end
+	if type(estado.offlineResumo) == "table" and #estado.offlineResumo > 0 then
+		offlinePendente = estado.offlineResumo
+		mostrarAusencia()
 	end
 	if estado.presenteUpdate and estado.presenteUpdate > 0 then
 		presentePendente = estado.presenteUpdate

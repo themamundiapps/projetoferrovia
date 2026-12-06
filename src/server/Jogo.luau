@@ -537,6 +537,7 @@ local function pacoteEstado(s: Sessao, renda: number?): any
 		projetos = e.projetos,
 		agora = os.time(),
 		ganhoOffline = s.ganhoOffline,
+		offlineResumo = (s :: any).offlineResumo,
 		presenteUpdate = s.presenteUpdate,
 		offline = s.offline,
 		diario = (function()
@@ -700,6 +701,8 @@ local function enviarEstado(s: Sessao, renda: number?)
 	if s.carregado then
 		remoteEstado:FireClient(s.jogador, pacoteEstado(s, renda))
 		s.ganhoOffline = 0 -- só avisa uma vez
+		local sa: any = s
+		sa.offlineResumo = nil
 		s.presenteUpdate = nil
 		s.eventos = {}
 	end
@@ -1958,6 +1961,25 @@ local function aoEntrar(jogador: Player)
 			local ganho = math.max(-e.dinheiro, Economia.rendaTotal(e, dados) * decorrido)
 			loja.impulsoAte = impulso
 			e.dinheiro += ganho
+			if ganho > 0.5 then
+				-- resumo de todos os mapas para a janela "Enquanto você esteve fora" (aparece ao entrar no mapa)
+				local trens = 0
+				for _, n in e.trens do
+					trens += n
+				end
+				local resumo = (s :: any).offlineResumo or {}
+				table.insert(resumo, {
+					mapa = id,
+					nome = NOMES_MAPA[id] or { pt = id, en = id },
+					simbolo = Economia.moedaDe(dados, e),
+					ganho = ganho,
+					seg = math.max(0, os.time() - e.ultimoTick),
+					max = Economia.offlineMaximo(e),
+					trens = trens,
+					atual = id == s.mapaAtual,
+				});
+				(s :: any).offlineResumo = resumo
+			end
 			if id == s.mapaAtual then
 				s.ganhoOffline = ganho
 				s.offline = { seg = math.max(0, os.time() - e.ultimoTick), max = Economia.offlineMaximo(e) }
