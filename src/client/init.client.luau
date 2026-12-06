@@ -636,14 +636,15 @@ local function agir(tipo: string, args: any)
 		end
 		if tipo == "diario" then
 			Celebracao.mostrar({ emoji = Emojis.presente, titulo = L("RECOMPENSA!", "REWARD!"), sub = tostring(resposta.mensagem or ""), grande = true, fonte = fonteComemoracao() })
-		elseif tipo == "tutorial" and not (args and args.pular) then
+		elseif (tipo == "tutorial" and not (args and args.pular))
+			or (tipo == "aceitarContrato" and type(resposta.mensagem) == "string" and string.find(resposta.mensagem, "Tutorial", 1, true)) then
 			-- fim do tutorial: comemoração grande com o prêmio
 			Som.efeito("premio")
 			Celebracao.mostrar({
 				emoji = Emojis.presente,
 				titulo = L("TUTORIAL COMPLETO!", "TUTORIAL COMPLETE!"),
 				sub = `+ {Economia.formatar(Metas.PREMIO_TUTORIAL, dadosAtual.simbolo)}`,
-				detalhe = L("Agora é com você. Boa viagem!", "Now it's up to you. Have a good trip!"),
+				detalhe = L("Agora é com você: complete linhas para liberar as próximas!", "Now it's up to you: complete lines to unlock the next ones!"),
 				grande = true,
 				fonte = fonteComemoracao(),
 			})

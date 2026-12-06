@@ -1384,6 +1384,17 @@ function Acoes.aceitarContrato(s: Sessao, args: any): (boolean, string?)
 			table.remove(e.ofertas, i)
 			oferta.progresso, oferta.decorrido = 0, 0
 			e.contrato = oferta
+			-- O contrato era o último passo do tutorial: conclui sozinho, sem pedir mais um clique
+			-- (no funil, 1 em cada 4 jogadores parava no botão "Concluir").
+			local dados = MAPAS[s.mapaAtual]
+			local passo = if not e.tutorial and dados then Metas.passoTutorial(e, dados) else nil
+			if passo and passo.id == "fim" then
+				e.tutorial = true
+				e.dinheiro += Metas.PREMIO_TUTORIAL
+				ganharXp(s, e, Metas.XP.tutorial)
+				local premio = Economia.formatar(Metas.PREMIO_TUTORIAL, Economia.moedaDe(dados, e))
+				return true, L(`Contrato assinado! Tutorial concluído: + {premio}. Complete linhas para liberar as próximas.`, `Contract signed! Tutorial complete: + {premio}. Complete lines to unlock the next ones.`)
+			end
 			return true, L("Contrato assinado. O prazo já está correndo!", "Contract signed. The clock is running!")
 		end
 	end
