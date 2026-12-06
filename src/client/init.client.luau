@@ -39,6 +39,7 @@ local Inicio = require(script:WaitForChild("Inicio"))
 local Vinheta = require(script:WaitForChild("Vinheta"))
 local Placar = require(script:WaitForChild("Placar"))
 local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
 
 -- nomes das eras, das cargas e dos níveis de estação no idioma do jogador
 Economia.traduzir(Idioma.atual)
@@ -1540,6 +1541,162 @@ local function valorEvento(tipo: string, v: number): string
 	return Economia.numero(v)
 end
 
+-- Barra da Hora do Rush: grossa, com o preenchimento em degradê (dourado → laranja → verde perto do
+-- fim), um brilho que passa por ela sem parar, a porcentagem no meio, marcas de 25/50/75% e uma
+-- locomotiva andando na ponta. Acima de 85% ela pulsa. Devolve o preenchimento (o Size muda a fração).
+local animBarraRush: RBXScriptConnection? = nil
+local function barraRush(pai: Instance, ordem: number): Frame
+	if animBarraRush then
+		animBarraRush:Disconnect()
+		animBarraRush = nil
+	end
+	local caixa = Instance.new("Frame")
+	caixa.Name = "BarraRush"
+	caixa.LayoutOrder = ordem
+	caixa.Size = UDim2.new(1, 0, 0, 34)
+	caixa.BackgroundTransparency = 1
+	caixa.Parent = pai
+	local escala = Instance.new("UIScale")
+	escala.Parent = caixa
+	local fundo = Instance.new("Frame")
+	fundo.Name = "Fundo"
+	fundo.AnchorPoint = Vector2.new(0.5, 0.5)
+	fundo.Position = UDim2.fromScale(0.5, 0.5)
+	fundo.Size = UDim2.new(1, -16, 0, 26)
+	fundo.BackgroundColor3 = Color3.fromRGB(38, 26, 20)
+	fundo.ClipsDescendants = true
+	fundo.ZIndex = 33
+	fundo.Parent = caixa
+	local cf = Instance.new("UICorner")
+	cf.CornerRadius = UDim.new(1, 0)
+	cf.Parent = fundo
+	local borda = Instance.new("UIStroke")
+	borda.Color = Color3.fromRGB(255, 214, 120)
+	borda.Thickness = 2
+	borda.Parent = fundo
+	local cheio = Instance.new("Frame")
+	cheio.Name = "Cheio"
+	cheio.Size = UDim2.fromScale(0, 1)
+	cheio.BackgroundColor3 = Color3.new(1, 1, 1)
+	cheio.BorderSizePixel = 0
+	cheio.ClipsDescendants = true
+	cheio.ZIndex = 34
+	cheio.Parent = fundo
+	local cc = Instance.new("UICorner")
+	cc.CornerRadius = UDim.new(1, 0)
+	cc.Parent = cheio
+	local cor = Instance.new("UIGradient")
+	cor.Color = ColorSequence.new({
+		ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 196, 60)),
+		ColorSequenceKeypoint.new(0.6, Color3.fromRGB(255, 132, 40)),
+		ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 90, 40)),
+	})
+	cor.Parent = cheio
+	-- faixa de brilho que corre por dentro do preenchimento
+	local brilhoB = Instance.new("Frame")
+	brilhoB.Name = "Brilho"
+	brilhoB.AnchorPoint = Vector2.new(0.5, 0)
+	brilhoB.Size = UDim2.new(0, 70, 1, 0)
+	brilhoB.BackgroundColor3 = Color3.new(1, 1, 1)
+	brilhoB.BorderSizePixel = 0
+	brilhoB.ZIndex = 35
+	brilhoB.Parent = cheio
+	local gb = Instance.new("UIGradient")
+	gb.Rotation = 20
+	gb.Transparency = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 1),
+		NumberSequenceKeypoint.new(0.5, 0.35),
+		NumberSequenceKeypoint.new(1, 1),
+	})
+	gb.Parent = brilhoB
+	-- reflexo fixo na metade de cima (cara de vidro)
+	local vidro = Instance.new("Frame")
+	vidro.Size = UDim2.new(1, 0, 0.45, 0)
+	vidro.BackgroundColor3 = Color3.new(1, 1, 1)
+	vidro.BackgroundTransparency = 0.75
+	vidro.BorderSizePixel = 0
+	vidro.ZIndex = 35
+	vidro.Parent = cheio
+	-- marcas de 25/50/75%
+	for _, m in { 0.25, 0.5, 0.75 } do
+		local marca = Instance.new("Frame")
+		marca.AnchorPoint = Vector2.new(0.5, 0.5)
+		marca.Position = UDim2.fromScale(m, 0.5)
+		marca.Size = UDim2.new(0, 2, 0.55, 0)
+		marca.BackgroundColor3 = Color3.new(1, 1, 1)
+		marca.BackgroundTransparency = 0.6
+		marca.BorderSizePixel = 0
+		marca.ZIndex = 36
+		marca.Parent = fundo
+	end
+	-- porcentagem no meio
+	local pct = Instance.new("TextLabel")
+	pct.Name = "Pct"
+	pct.Size = UDim2.fromScale(1, 1)
+	pct.BackgroundTransparency = 1
+	pct.Text = "0%"
+	pct.FontFace = Font.new("rbxasset://fonts/families/GothamSSm.json", Enum.FontWeight.Heavy)
+	pct.TextSize = 17
+	pct.TextColor3 = Color3.new(1, 1, 1)
+	pct.TextStrokeTransparency = 0.3
+	pct.ZIndex = 37
+	pct.Parent = fundo
+	-- locomotiva na ponta do preenchimento (fora do recorte, para não ser cortada)
+	local loco = Instance.new("TextLabel")
+	loco.Name = "Loco"
+	loco.AnchorPoint = Vector2.new(0.5, 0.5)
+	loco.Size = UDim2.fromOffset(34, 34)
+	loco.BackgroundTransparency = 1
+	loco.Text = "🚂"
+	loco.TextSize = 26
+	loco.ZIndex = 38
+	loco.Parent = caixa
+	-- faíscas na ponta
+	local faisca = Instance.new("Frame")
+	faisca.AnchorPoint = Vector2.new(0.5, 0.5)
+	faisca.Size = UDim2.fromOffset(18, 18)
+	faisca.BackgroundColor3 = Color3.fromRGB(255, 240, 180)
+	faisca.BackgroundTransparency = 0.3
+	faisca.ZIndex = 37
+	faisca.Parent = caixa
+	local cfa = Instance.new("UICorner")
+	cfa.CornerRadius = UDim.new(1, 0)
+	cfa.Parent = faisca
+	local t0 = os.clock()
+	animBarraRush = RunService.RenderStepped:Connect(function()
+		if not caixa.Parent then
+			if animBarraRush then
+				animBarraRush:Disconnect()
+				animBarraRush = nil
+			end
+			return
+		end
+		local t = os.clock() - t0
+		local frac = cheio.Size.X.Scale
+		-- brilho correndo
+		brilhoB.Position = UDim2.new((t * 0.6) % 1.4 - 0.2, 0, 0, 0)
+		-- verde quando está quase
+		local verde = math.clamp((frac - 0.75) / 0.25, 0, 1)
+		cor.Color = ColorSequence.new({
+			ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 196, 60):Lerp(Color3.fromRGB(120, 230, 90), verde)),
+			ColorSequenceKeypoint.new(0.6, Color3.fromRGB(255, 132, 40):Lerp(Color3.fromRGB(70, 210, 90), verde)),
+			ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 90, 40):Lerp(Color3.fromRGB(40, 190, 80), verde)),
+		})
+		pct.Text = `{math.floor(frac * 100)}%`
+		-- locomotiva e faísca na ponta, balançando
+		local larg = fundo.AbsoluteSize.X / math.max(0.01, escala.Scale)
+		local x = 8 + larg * frac
+		loco.Position = UDim2.new(0, x, 0.5, -16 + math.sin(t * 12) * 1.5)
+		faisca.Position = UDim2.new(0, x - 6, 0.5, 4)
+		faisca.Size = UDim2.fromOffset(12 + math.sin(t * 20) * 5, 12 + math.sin(t * 20) * 5)
+		faisca.Visible = frac > 0.01
+		-- pulso acima de 85%
+		escala.Scale = if frac > 0.85 then 1 + 0.03 * math.abs(math.sin(t * 6)) else 1
+		borda.Color = if frac > 0.85 then Color3.fromRGB(255, 240, 160):Lerp(Color3.new(1, 1, 1), math.abs(math.sin(t * 6))) else Color3.fromRGB(255, 214, 120)
+	end)
+	return cheio
+end
+
 local function montarPainelEvento(ev: any)
 	if painelEvento then
 		painelEvento:Destroy()
@@ -1576,7 +1733,7 @@ local function montarPainelEvento(ev: any)
 	partesEvento.desc = est:texto("corpo", "", card, 3)
 	partesEvento.desc.TextXAlignment = Enum.TextXAlignment.Center
 	if ev.fase == "ativo" then
-		partesEvento.barra = est:barra(card, 4)
+		partesEvento.barra = barraRush(card, 4)
 		local linha = Instance.new("Frame")
 		linha.LayoutOrder = 5
 		linha.BackgroundTransparency = 1
@@ -1703,7 +1860,7 @@ local function atualizarEvento(ev: any)
 			then L(`Juntos, transportem <b>{metaTxt}</b> passageiros`, `Together, carry <b>{metaTxt}</b> passengers`)
 			else L(`Juntos, lucrem <b>{metaTxt}</b>`, `Together, earn <b>{metaTxt}</b>`)
 		local frac = if ev.meta > 0 then math.clamp(ev.progresso / ev.meta, 0, 1) else 0
-		p.barra.Size = UDim2.fromScale(frac, 1)
+		TweenService:Create(p.barra, TweenInfo.new(0.8, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Size = UDim2.fromScale(frac, 1) }):Play()
 		p.numeros.Text = `{valorEvento(ev.tipo, ev.progresso)} / {metaTxt}`
 		p.relogio.Text = `⏱ {relogioTxt(ev.resta)}`
 		p.premio.Text = premio .. L(` · Você: {valorEvento(ev.tipo, ev.meu or 0)}`, ` · You: {valorEvento(ev.tipo, ev.meu or 0)}`)
