@@ -89,6 +89,13 @@ local function listaAtual(): { string }?
 	return musicas[mapaAtual] or (eraAtual and Assets.Musicas[eraAtual])
 end
 
+-- Retomar de onde parou: ao trocar de playlist (menu ↔ mapa, evento ↔ mapa), a faixa que tocava
+-- fica guardada com a posição; voltando para aquela playlist em até 10 min, ela continua dali
+-- (com fade) em vez de recomeçar do zero.
+local listaTocando: { string }? = nil
+local retomar: { [any]: { id: string, pos: number, quando: number } } = {}
+local RETOMAR_ATE = 600
+
 local function proxima()
 	if conexaoFim then
 		conexaoFim:Disconnect()
@@ -98,16 +105,33 @@ local function proxima()
 	if not musicaLigada or not lista or #lista == 0 then
 		return
 	end
-	if #fila == 0 then
-		fila = embaralhar(lista)
+	local guardada = retomar[lista]
+	retomar[lista] = nil
+	local id: string
+	local posInicial = 0
+	if guardada and os.clock() - guardada.quando < RETOMAR_ATE and table.find(lista, guardada.id) then
+		id = guardada.id
+		posInicial = guardada.pos
+		local i = table.find(fila, id)
+		if i then
+			table.remove(fila, i)
+		end
+	else
+		if #fila == 0 then
+			fila = embaralhar(lista)
+		end
+		id = table.remove(fila, 1) :: string
 	end
-	local id = table.remove(fila, 1) :: string
+	listaTocando = lista
 	local s = Instance.new("Sound")
 	s.Name = "Faixa"
 	s.SoundId = id
 	s.SoundGroup = grupoMusica
 	s.Volume = 0
 	s.Parent = grupoMusica
+	if posInicial > 0 then
+		s.TimePosition = posInicial
+	end
 	s:Play()
 	local vol = ((Assets :: any).VolumeMusica or {})[id] or 1
 	TweenService:Create(s, TweenInfo.new(FADE), { Volume = vol }):Play()
@@ -138,9 +162,13 @@ local function pararMusica()
 		conexaoFim = nil
 	end
 	if tocando then
+		if listaTocando and tocando.IsLoaded and tocando.TimeLength > 0 and tocando.TimePosition < tocando.TimeLength - 5 then
+			retomar[listaTocando] = { id = tocando.SoundId, pos = tocando.TimePosition, quando = os.clock() }
+		end
 		sumir(tocando)
 		tocando = nil
 	end
+	listaTocando = nil
 end
 
 -- Troca a playlist para a era (não faz nada se já é a mesma).
