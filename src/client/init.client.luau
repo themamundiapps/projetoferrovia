@@ -1528,6 +1528,7 @@ local painelEvento: GuiObject? = nil
 local chavePainel = "" -- fase + era: muda → monta de novo
 local partesEvento: any = {}
 local ultimaFaseEvento = "espera"
+local amostrasRush: { { t: number, p: number } } = {} -- progresso dos últimos segundos (ritmo da meta)
 
 local function relogioTxt(seg: number): string
 	return string.format("%d:%02d", seg // 60, seg % 60)
@@ -1765,9 +1766,25 @@ if remoteEvento then
 			end
 			ultimaFaseEvento = ev.fase
 		end
-		-- reta final: a Mountain King (155 s) entra quando falta o tempo dela, e o clímax cai no 0:00
-		if ev.fase == "ativo" and type(ev.resta) == "number" and ev.resta <= 155 then
-			Som.definirEvento("final")
+		-- reta final: a Mountain King (155 s) termina no auge. Ela entra de modo que o auge caia quando a
+		-- meta deve ser batida (pelo ritmo dos últimos segundos) ou no 0:00, o que vier antes; se faltar
+		-- menos que a música inteira, já começa do meio dela.
+		if ev.fase == "ativo" and type(ev.resta) == "number" and type(ev.progresso) == "number" then
+			local agora = os.clock()
+			table.insert(amostrasRush, { t = agora, p = ev.progresso })
+			while #amostrasRush > 1 and agora - amostrasRush[1].t > 8 do
+				table.remove(amostrasRush, 1)
+			end
+			local primeira = amostrasRush[1]
+			local ritmo = if agora - primeira.t > 2 then (ev.progresso - primeira.p) / (agora - primeira.t) else 0
+			local eta = if ritmo > 0 then math.max(0, (ev.meta - ev.progresso) / ritmo) else math.huge
+			local fim = math.min(ev.resta, eta)
+			local DURACAO_FINAL = 155
+			if fim <= DURACAO_FINAL then
+				Som.definirEvento("final", math.max(0, DURACAO_FINAL - fim))
+			end
+		else
+			amostrasRush = {}
 		end
 		atualizarEvento(ev)
 	end)

@@ -94,6 +94,7 @@ end
 -- fica guardada com a posição; voltando para aquela playlist em até 10 min, ela continua dali
 -- (com fade) em vez de recomeçar do zero.
 local listaTocando: { string }? = nil
+local inicioForcado: number? = nil
 local ultimaTocada: string? = nil
 local retomar: { [any]: { id: string, pos: number, quando: number } } = {}
 local RETOMAR_ATE = 600
@@ -135,6 +136,9 @@ local function proxima()
 	end
 	ultimaTocada = id
 	listaTocando = lista
+	if inicioForcado and inicioForcado > 0 then
+		posInicial = inicioForcado
+	end
 	local s = Instance.new("Sound")
 	s.Name = "Faixa"
 	s.SoundId = id
@@ -232,14 +236,18 @@ function Som.definirMenu(aberto: boolean)
 end
 
 -- Hora do Rush: "aviso" (começa em...), "rush" (durante), "vitoria" (meta batida) ou nil (trilha do mapa). Troca na hora, com fade.
-function Som.definirEvento(modo: string?)
+-- `inicio` (segundos): começa a primeira faixa já nesse ponto (a reta final usa para o auge da
+-- Mountain King cair na hora em que a meta deve ser batida).
+function Som.definirEvento(modo: string?, inicio: number?)
 	if modo == emEvento then
 		return
 	end
 	emEvento = modo
 	fila = {}
 	pararMusica()
+	inicioForcado = inicio
 	proxima()
+	inicioForcado = nil
 end
 
 function Som.musica(eraId: string)
