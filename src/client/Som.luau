@@ -93,6 +93,7 @@ end
 -- fica guardada com a posição; voltando para aquela playlist em até 10 min, ela continua dali
 -- (com fade) em vez de recomeçar do zero.
 local listaTocando: { string }? = nil
+local ultimaTocada: string? = nil
 local retomar: { [any]: { id: string, pos: number, quando: number } } = {}
 local RETOMAR_ATE = 600
 
@@ -117,11 +118,18 @@ local function proxima()
 			table.remove(fila, i)
 		end
 	else
-		if #fila == 0 then
+		if #fila == 0 and emEvento then
+			fila = table.clone(lista) -- Hora do Rush: na ordem (primeiro as Valquírias), sem sortear
+		elseif #fila == 0 then
 			fila = embaralhar(lista)
+			-- embaralhou de novo: a primeira não pode ser a que acabou de tocar (senão parece que recomeçou)
+			if #fila > 1 and fila[1] == ultimaTocada then
+				table.insert(fila, table.remove(fila, 1))
+			end
 		end
 		id = table.remove(fila, 1) :: string
 	end
+	ultimaTocada = id
 	listaTocando = lista
 	local s = Instance.new("Sound")
 	s.Name = "Faixa"

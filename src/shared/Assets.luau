@@ -379,8 +379,9 @@ Assets.Musicas = {
 -- Faixa que toca primeiro ao entrar no mapa (o "tema"); as outras seguem embaralhadas.
 -- Hora do Rush (meta do servidor): clássicos agitados no lugar da trilha do mapa enquanto o evento dura,
 -- e a Ode à Alegria quando a meta é batida (APM e DistroKid; as obras são de domínio público).
-Assets.MusicaEvento = { -- durante a contagem (quase 6 min: cobre os 5 min inteiros)
+Assets.MusicaEvento = { -- durante a contagem; duas faixas para nunca repetir a mesma em seguida
 	"rbxassetid://1844280119", -- Ride Of The Valkyries (Wagner)
+	"rbxassetid://1839902553", -- William Tell Overture Finale (Rossini, banda de metais)
 } :: { string }
 Assets.MusicaAviso = { -- os 30 s de "começa em...": o final de Guilherme Tell já abre com a fanfarra
 	"rbxassetid://1839902553", -- William Tell Overture Finale (Rossini, banda de metais)
