@@ -2637,9 +2637,26 @@ end
 if RunService:IsStudio() then
 	local f = Instance.new("BindableFunction")
 	f.Name = "EventoAgora"
-	-- :Invoke(fator) começa com aviso; :Invoke("podio") pula direto para a contagem com meta mínima
+	-- :Invoke(fator) começa com aviso; :Invoke("final") pula para os 2:45 finais;
+	-- :Invoke("podio") pula direto para a contagem com meta mínima
 	-- (bate no segundo seguinte: confete, Ode e pódio na hora)
 	f.OnInvoke = function(fator: any)
+		if fator == "final" then
+			-- reta final: contagem com 2:45 no relógio e meta que bate perto do 0:00 (para ouvir a Mountain King)
+			evento.fase = "ativo"
+			evento.tipo = "lucro"
+			local soma = 0
+			for _, s in sessoes do
+				if s.carregado and s.jogador.Parent then
+					soma += ritmoEvento(s, "lucro")
+				end
+			end
+			evento.meta = math.max(1, arredondarMeta(soma * 160))
+			evento.progresso = 0
+			evento.contrib = {}
+			evento.fimEm = os.clock() + 165
+			return true
+		end
 		if fator == "podio" then
 			evento.fase = "ativo"
 			evento.tipo = "lucro"
