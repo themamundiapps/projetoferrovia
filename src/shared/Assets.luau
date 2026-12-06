@@ -398,7 +398,7 @@ Assets.MusicaVitoria = {
 
 -- Volume de faixas específicas (1 = normal); a Ode foi gravada mais baixa que as outras.
 Assets.VolumeMusica = {
-	["rbxassetid://1836280076"] = 2,
+	["rbxassetid://1836280076"] = 3,
 } :: { [string]: number }
 
 Assets.TemaMapa = {
