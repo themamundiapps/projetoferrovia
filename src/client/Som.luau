@@ -165,6 +165,9 @@ function Som.definirMapa(id: string)
 		end
 		table.insert(fila, 1, tema)
 	end
+	if emEvento and tocando then
+		return -- Hora do Rush tocando: escolher o mapa no menu não reinicia a música do evento
+	end
 	if tocando then
 		local s = tocando
 		tocando = nil
@@ -201,6 +204,10 @@ end
 
 function Som.musica(eraId: string)
 	if eraId == eraAtual and tocando then
+		return
+	end
+	if emEvento and tocando then
+		eraAtual = eraId -- Hora do Rush tocando: entrar no mapa (ou mudar de era) não reinicia a música do evento
 		return
 	end
 	-- com trilha do mapa, trocar de era não reinicia a música
