@@ -132,7 +132,7 @@ Economia.CUSTO_BASE_ESTACAO = 60 -- por porte da cidade, no nível 1 da primeira
 Economia.ERAS = {
 	-- cada era dobra a receita e o tamanho dos trens; o custo e as linhas completas pedidas sobem
 	{ id = "vapor", nome = { pt = "Era do Vapor", en = "Steam Era" }, multiplicador = 1, custo = 0, linhasCompletas = 0, capacidade = 350, anoInicio = 1852, anoFim = 1930 },
-	{ id = "diesel", nome = { pt = "Era do Diesel", en = "Diesel Era" }, multiplicador = 2, custo = 1200000, linhasCompletas = 10, capacidade = 700, anoInicio = 1930, anoFim = 1965 },
+	{ id = "diesel", nome = { pt = "Era do Diesel", en = "Diesel Era" }, multiplicador = 2, custo = 150000, linhasCompletas = 10, capacidade = 700, anoInicio = 1930, anoFim = 1965 },
 	{ id = "eletrico", nome = { pt = "Era Elétrica", en = "Electric Era" }, multiplicador = 4, custo = 18000000, linhasCompletas = 14, capacidade = 1400, anoInicio = 1965, anoFim = 2000 },
 	{ id = "alta", nome = { pt = "Era da Alta Velocidade", en = "High-Speed Era" }, multiplicador = 8, custo = 110000000, linhasCompletas = 17, capacidade = 2800, anoInicio = 2000, anoFim = 2030 },
 }

@@ -315,6 +315,26 @@ function Interface.new(tela: ScreenGui, era: any, dados: any)
 	self.btnEra.RichText = true
 	self.btnEra.ZIndex = 32
 	est:padding(self.btnEra, 22, 8)
+	-- barra fina de progresso no pé do botão (linhas feitas ou dinheiro juntado para a próxima era)
+	local trilhoEra = novo("Frame", {
+		Name = "Progresso",
+		AnchorPoint = Vector2.new(0, 0),
+		Position = UDim2.new(0, 0, 1, 2),
+		Size = UDim2.new(1, 0, 0, 5),
+		BackgroundColor3 = Color3.new(0, 0, 0),
+		BackgroundTransparency = 0.55,
+		BorderSizePixel = 0,
+		ZIndex = 33,
+	}, self.btnEra)
+	novo("UICorner", { CornerRadius = UDim.new(1, 0) }, trilhoEra)
+	self.barraEra = novo("Frame", {
+		Name = "Cheio",
+		Size = UDim2.fromScale(0, 1),
+		BackgroundColor3 = Color3.fromRGB(255, 255, 255),
+		BorderSizePixel = 0,
+		ZIndex = 34,
+	}, trilhoEra)
+	novo("UICorner", { CornerRadius = UDim.new(1, 0) }, self.barraEra)
 	self.btnEra.Activated:Connect(function()
 		self.aoAgir:Fire("modernizar", {})
 	end)
@@ -660,7 +680,19 @@ function Interface.atualizarEstado(self: Interface, estado: any)
 		self.linhaEra.Visible = true
 		local fator = math.round(proxima.multiplicador / Economia.multiplicadorEra(estado))
 		local emoji = (Emojis :: any)["era_" .. proxima.id] or Emojis.era_diesel
-		self.btnEra.Text = L(`{emoji} <b>Modernizar: {eraProx.nome}</b>\nRenda ×{fator} nas linhas · {Economia.formatar(custoEra, simbolo)}`, `{emoji} <b>Modernize: {eraProx.nome}</b>\nIncome ×{fator} on lines · {Economia.formatar(custoEra, simbolo)}`)
+		if podePagar then
+			self.btnEra.Text = L(`{emoji} <b>Modernizar: {eraProx.nome}</b>\nRenda ×{fator} nas linhas · {Economia.formatar(custoEra, simbolo)}`, `{emoji} <b>Modernize: {eraProx.nome}</b>\nIncome ×{fator} on lines · {Economia.formatar(custoEra, simbolo)}`)
+		else
+			-- linhas feitas, falta dinheiro: mostra quanto falta e quanto tempo isso leva na renda atual
+			local falta = custoEra - estado.dinheiro
+			local tempo = if estado.renda > 0 then Metas.relogio(math.ceil(falta / estado.renda)) else nil
+			local quando = if tempo then L(` · ~{tempo}`, ` · ~{tempo}`) else ""
+			self.btnEra.Text = L(
+				`{emoji} <b>{eraProx.nome}: renda ×{fator}</b>\nFaltam {Economia.formatar(falta, simbolo)}{quando}`,
+				`{emoji} <b>{eraProx.nome}: income ×{fator}</b>\n{Economia.formatar(falta, simbolo)} to go{quando}`
+			)
+		end
+		self.barraEra.Size = UDim2.fromScale(math.clamp(estado.dinheiro / math.max(custoEra, 1), 0, 1), 1)
 		Estilo.new(self.era):habilitar(self.btnEra, podePagar)
 	elseif proxima and eraProx and estado.tutorial then
 		-- ainda trancada (e só depois do tutorial, para não distrair o começo): mostra o que falta (antes o botão só aparecia já liberado e ninguém sabia como chegar lá)
@@ -671,6 +703,7 @@ function Interface.atualizarEstado(self: Interface, estado: any)
 			`{Emojis.cadeado or "🔒"} <b>{eraProx.nome}</b>\nComplete {meta} linhas para liberar · {feitas}/{meta}`,
 			`{Emojis.cadeado or "🔒"} <b>{eraProx.nome}</b>\nComplete {meta} lines to unlock · {feitas}/{meta}`
 		)
+		self.barraEra.Size = UDim2.fromScale(math.clamp(feitas / math.max(meta, 1), 0, 1), 1)
 		Estilo.new(self.era):habilitar(self.btnEra, false)
 	else
 		self.linhaEra.Visible = false
