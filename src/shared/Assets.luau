@@ -383,6 +383,10 @@ Assets.MusicaEvento = { -- durante a contagem; duas faixas para nunca repetir a 
 	"rbxassetid://1844280119", -- Ride Of The Valkyries (Wagner)
 	"rbxassetid://1839902553", -- William Tell Overture Finale (Rossini, banda de metais)
 } :: { string }
+Assets.MusicaFinal = { -- os 2:35 finais da contagem: vai acelerando e explode bem no fim do relógio
+	"rbxassetid://1839900676", -- In the Hall of the Mountain King (Grieg; APM, 155 s)
+	"rbxassetid://1839900537", -- Flight of the Bumblebee (Rimsky-Korsakov; APM) — reserva se a outra acabar
+} :: { string }
 Assets.MusicaAviso = { -- os 30 s de "começa em...": o final de Guilherme Tell já abre com a fanfarra
 	"rbxassetid://1839902553", -- William Tell Overture Finale (Rossini, banda de metais)
 } :: { string }

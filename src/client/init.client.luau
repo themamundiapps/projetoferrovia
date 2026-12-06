@@ -1765,6 +1765,10 @@ if remoteEvento then
 			end
 			ultimaFaseEvento = ev.fase
 		end
+		-- reta final: a Mountain King (155 s) entra quando falta o tempo dela, e o clímax cai no 0:00
+		if ev.fase == "ativo" and type(ev.resta) == "number" and ev.resta <= 155 then
+			Som.definirEvento("final")
+		end
 		atualizarEvento(ev)
 	end)
 end

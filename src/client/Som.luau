@@ -81,6 +81,7 @@ local function listaAtual(): { string }?
 	if emEvento then -- a Hora do Rush toca até no menu inicial
 		return if emEvento == "vitoria" then (Assets :: any).MusicaVitoria
 			elseif emEvento == "aviso" then (Assets :: any).MusicaAviso
+			elseif emEvento == "final" then (Assets :: any).MusicaFinal
 			else (Assets :: any).MusicaEvento
 	end
 	if noMenu and musicas.menu then
