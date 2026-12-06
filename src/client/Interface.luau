@@ -670,6 +670,16 @@ function Interface.atualizarEstado(self: Interface, estado: any)
 		local emoji = (Emojis :: any)["era_" .. proxima.id] or Emojis.era_diesel
 		self.btnEra.Text = L(`{emoji} <b>Modernizar: {eraProx.nome}</b>\nRenda ×{fator} nas linhas · {Economia.formatar(custoEra, simbolo)}`, `{emoji} <b>Modernize: {eraProx.nome}</b>\nIncome ×{fator} on lines · {Economia.formatar(custoEra, simbolo)}`)
 		Estilo.new(self.era):habilitar(self.btnEra, podePagar)
+	elseif proxima and eraProx and estado.tutorial then
+		-- ainda trancada (e só depois do tutorial, para não distrair o começo): mostra o que falta (antes o botão só aparecia já liberado e ninguém sabia como chegar lá)
+		local feitas = Economia.linhasCompletas(estado, self.dados)
+		local meta = Economia.metaEra(proxima, self.dados)
+		self.linhaEra.Visible = true
+		self.btnEra.Text = L(
+			`{Emojis.cadeado or "🔒"} <b>{eraProx.nome}</b>\nComplete {meta} linhas para liberar · {feitas}/{meta}`,
+			`{Emojis.cadeado or "🔒"} <b>{eraProx.nome}</b>\nComplete {meta} lines to unlock · {feitas}/{meta}`
+		)
+		Estilo.new(self.era):habilitar(self.btnEra, false)
 	else
 		self.linhaEra.Visible = false
 	end
