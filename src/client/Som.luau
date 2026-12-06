@@ -120,7 +120,10 @@ local function proxima()
 		end
 	else
 		if #fila == 0 and emEvento then
-			fila = table.clone(lista) -- Hora do Rush: na ordem (primeiro as Valquírias), sem sortear
+			fila = table.clone(lista) -- Hora do Rush: na ordem, sem sortear...
+			if emEvento == "rush" and #fila >= 2 and math.random() < 0.5 then
+				fila[1], fila[2] = fila[2], fila[1] -- ...menos a abertura da contagem: Valquírias ou Bumblebee
+			end
 		elseif #fila == 0 then
 			fila = embaralhar(lista)
 			-- embaralhou de novo: a primeira não pode ser a que acabou de tocar (senão parece que recomeçou)
