@@ -1662,7 +1662,12 @@ local function barraRush(pai: Instance, ordem: number): Frame
 	local cfa = Instance.new("UICorner")
 	cfa.CornerRadius = UDim.new(1, 0)
 	cfa.Parent = faisca
+	-- faíscas soltas que saem da ponta: quanto mais perto dos 100%, mais, maiores e mais longe
+	local faiscas: { { f: Frame, x: number, y: number, vx: number, vy: number, vida: number, max: number } } = {}
+	local acumulado = 0
+	local CORES_FAISCA = { Color3.fromRGB(255, 244, 190), Color3.fromRGB(255, 200, 80), Color3.fromRGB(255, 140, 50) }
 	local t0 = os.clock()
+	local ultimo = os.clock()
 	animBarraRush = RunService.RenderStepped:Connect(function()
 		if not caixa.Parent then
 			if animBarraRush then
@@ -1688,8 +1693,47 @@ local function barraRush(pai: Instance, ordem: number): Frame
 		local x = 8 + larg * frac
 		loco.Position = UDim2.new(0, x, 0.5, -16 + math.sin(t * 12) * 1.5)
 		faisca.Position = UDim2.new(0, x - 6, 0.5, 4)
-		faisca.Size = UDim2.fromOffset(12 + math.sin(t * 20) * 5, 12 + math.sin(t * 20) * 5)
 		faisca.Visible = frac > 0.01
+		faisca.Size = UDim2.fromOffset((12 + math.sin(t * 20) * 5) * (1 + frac), (12 + math.sin(t * 20) * 5) * (1 + frac))
+		-- solta faíscas novas (de ~5 por segundo no começo a ~90 perto dos 100%)
+		local agora = os.clock()
+		local dt = math.min(0.1, agora - ultimo)
+		ultimo = agora
+		if frac > 0.01 then
+			acumulado += dt * (5 + 85 * frac * frac)
+			while acumulado >= 1 and #faiscas < 120 do
+				acumulado -= 1
+				local tam = math.random(2, 4) + math.floor(frac * 4)
+				local f = Instance.new("Frame")
+				f.AnchorPoint = Vector2.new(0.5, 0.5)
+				f.Size = UDim2.fromOffset(tam, tam)
+				f.BackgroundColor3 = CORES_FAISCA[math.random(#CORES_FAISCA)]
+				f.BorderSizePixel = 0
+				f.ZIndex = 39
+				f.Parent = caixa
+				local vel = 40 + 160 * frac
+				local ang = math.rad(math.random(110, 250)) -- para trás e para cima/baixo
+				table.insert(faiscas, {
+					f = f, x = x - 4, y = 17 + math.random(-6, 6),
+					vx = math.cos(ang) * vel * (0.5 + math.random()), vy = math.sin(ang) * vel * (0.5 + math.random()) - 30 * frac,
+					vida = 0, max = 0.35 + 0.45 * math.random() + 0.3 * frac,
+				})
+			end
+		end
+		for i = #faiscas, 1, -1 do
+			local fa = faiscas[i]
+			fa.vida += dt
+			if fa.vida >= fa.max then
+				fa.f:Destroy()
+				table.remove(faiscas, i)
+			else
+				fa.vy += 260 * dt -- gravidade
+				fa.x += fa.vx * dt
+				fa.y += fa.vy * dt
+				fa.f.Position = UDim2.fromOffset(fa.x, fa.y)
+				fa.f.BackgroundTransparency = fa.vida / fa.max
+			end
+		end
 		-- pulso acima de 85%
 		escala.Scale = if frac > 0.85 then 1 + 0.03 * math.abs(math.sin(t * 6)) else 1
 		borda.Color = if frac > 0.85 then Color3.fromRGB(255, 240, 160):Lerp(Color3.new(1, 1, 1), math.abs(math.sin(t * 6))) else Color3.fromRGB(255, 214, 120)
