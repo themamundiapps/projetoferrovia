@@ -488,6 +488,12 @@ Assets.Sons = {
 	canhao = "rbxassetid://9114361763", -- Explosion Oxyacetylene Gas 1: estouro de morteiro (Pro Sound Effects); corta em 1,2 s
 } :: { [string]: string }
 
+-- Sons de ambiente dos eventos no mapa (em loop; o volume sobe quando o jogador chega perto)
+Assets.SonsAmbiente = {
+	muvuca = "rbxassetid://9112885241", -- Theater Crowd 1: muita gente falando ao mesmo tempo (Pro Sound Effects)
+	festa = "rbxassetid://9112779173", -- Festival Of Fools 1: multidão animada, cornetas (Pro Sound Effects)
+} :: { [string]: string }
+
 -- Locomotivas de lado no mapa (frente para a direita, 256x112): base, camada pintada com a cor da
 -- linha (tons de cinza, multiplicados pelo ImageColor3) e a versão dourada do passe Pinturas Especiais.
 -- vagao*: vagão de carga da era (192x112), engatado quando o trem pega carga numa produtora.

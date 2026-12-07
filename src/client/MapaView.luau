@@ -2622,7 +2622,7 @@ function MapaView.definirIncidente(self: MapaView, info: any)
 	local raiz = novo("TextButton", {
 		Name = "Incidente",
 		AnchorPoint = Vector2.new(0.5, 1),
-		Size = UDim2.fromOffset(230, 110),
+		Size = UDim2.fromOffset(170, 110),
 		BackgroundTransparency = 1,
 		Text = "",
 		AutoButtonColor = false,
@@ -2645,23 +2645,23 @@ function MapaView.definirIncidente(self: MapaView, info: any)
 		table.insert(partes, { obj = l, x = x, y = y, fase = fase, anim = anim })
 		return l
 	end
-	local function placa(texto: string, x: number, fase: number, cor: Color3)
+	local function placa(texto: string, x: number, y: number, fase: number, cor: Color3, z: number)
 		-- cabo + cartaz + mão: tudo num quadro que balança junto
 		local q = novo("Frame", {
 			AnchorPoint = Vector2.new(0.5, 1),
-			Position = UDim2.new(0.5, x, 1, -2),
+			Position = UDim2.new(0.5, x, 1, y),
 			Size = UDim2.fromOffset(74, 70),
 			BackgroundTransparency = 1,
-			ZIndex = zBase,
+			ZIndex = zBase + z,
 		}, raiz) :: Frame
 		novo("Frame", {
 			Name = "Cabo",
 			AnchorPoint = Vector2.new(0.5, 1),
-			Position = UDim2.new(0.5, 0, 1, -10),
-			Size = UDim2.fromOffset(4, 40),
+			Position = UDim2.new(0.5, 0, 1, 0),
+			Size = UDim2.fromOffset(4, 44),
 			BackgroundColor3 = Color3.fromRGB(122, 84, 48),
 			BorderSizePixel = 0,
-			ZIndex = zBase + 1,
+			ZIndex = zBase + z * 3 + 1,
 		}, q)
 		local cartaz = novo("TextLabel", {
 			Name = "Cartaz",
@@ -2674,22 +2674,12 @@ function MapaView.definirIncidente(self: MapaView, info: any)
 			TextScaled = true,
 			FontFace = Font.new("rbxasset://fonts/families/Bangers.json"),
 			TextColor3 = Color3.fromRGB(30, 22, 18),
-			ZIndex = zBase + 2,
+			ZIndex = zBase + z * 3 + 2,
 		}, q) :: TextLabel
 		novo("UICorner", { CornerRadius = UDim.new(0, 4) }, cartaz)
 		novo("UIStroke", { Color = Color3.fromRGB(40, 28, 20), Thickness = 2, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, cartaz)
 		novo("UIPadding", { PaddingLeft = UDim.new(0, 3), PaddingRight = UDim.new(0, 3), PaddingTop = UDim.new(0, 2), PaddingBottom = UDim.new(0, 2) }, cartaz)
-		novo("TextLabel", {
-			Name = "Mao",
-			AnchorPoint = Vector2.new(0.5, 1),
-			Position = UDim2.new(0.5, 0, 1, 0),
-			Size = UDim2.fromOffset(24, 24),
-			BackgroundTransparency = 1,
-			Text = "✊",
-			TextSize = 20,
-			ZIndex = zBase + 3,
-		}, q)
-		table.insert(partes, { obj = q, x = x, y = -2, fase = fase, anim = "placa" })
+		table.insert(partes, { obj = q, x = x, y = y, fase = fase, anim = "placa" })
 	end
 	local v = info.visual
 	if v == "protesto" or v == "greve" then
@@ -2698,8 +2688,10 @@ function MapaView.definirIncidente(self: MapaView, info: any)
 			else { Color3.fromRGB(250, 235, 200), Color3.fromRGB(255, 214, 90), Color3.fromRGB(250, 235, 200) }
 		local placas = info.placas or {}
 		local n = math.max(1, #placas)
-		for i, x in { -76, 0, 76 } do
-			placa(placas[(i - 1) % n + 1] or "!", x, i * 1.7, cores[i])
+		-- bem juntas, como um grupo: a do meio um pouco mais alta e na frente
+		local posicoes = { { -36, 4, 1 }, { 36, 6, 2 }, { 0, -8, 3 } }
+		for i, p in posicoes do
+			placa(placas[(i - 1) % n + 1] or "!", p[1], p[2], i * 1.7, cores[i], p[3])
 		end
 	elseif v == "quebra" then
 		emoji("🚂", 0, -22, 34, "tremer", 0, 2)
@@ -2729,7 +2721,7 @@ function MapaView.definirIncidente(self: MapaView, info: any)
 		FontFace = self.era.fontes.display,
 		TextSize = 20,
 		TextColor3 = Color3.new(1, 1, 1),
-		ZIndex = zBase + 5,
+		ZIndex = zBase + 12,
 	}, raiz) :: TextLabel
 	novo("UICorner", { CornerRadius = UDim.new(1, 0) }, selo)
 	novo("UIStroke", { Color = Color3.new(1, 1, 1), Thickness = 2, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, selo)
@@ -2739,10 +2731,24 @@ function MapaView.definirIncidente(self: MapaView, info: any)
 		self.aoIncidente:Fire()
 	end)
 	local inicio = os.clock()
-	local conexao = RunService.RenderStepped:Connect(function()
+	-- som de ambiente (muvuca, festa): só se ouve de perto, com zoom e o desenho perto do meio da tela
+	local som: Sound? = if info.criarSom then info.criarSom() else nil
+	local volumeSom = 0
+	local conexao = RunService.RenderStepped:Connect(function(dt: number)
 		local z = self.zoom
 		local p = info.pos * z
 		raiz.Position = UDim2.fromOffset(math.round(p.X), math.round(p.Y - 6))
+		if som then
+			local tela = self.raiz.AbsoluteSize
+			local centro = self.raiz.AbsolutePosition + tela / 2
+			local aqui = raiz.AbsolutePosition + raiz.AbsoluteSize / 2
+			local perto = math.clamp(1 - (aqui - centro).Magnitude / (0.55 * math.max(tela.X, tela.Y, 1)), 0, 1)
+			local zoomRel = z / math.max(self.zoomMin, 0.01)
+			local aproximou = math.clamp((zoomRel - 1.8) / 1.6, 0, 1)
+			local alvo = (info.volume or 0.6) * perto * aproximou
+			volumeSom += (alvo - volumeSom) * math.min(1, dt * 3)
+			som.Volume = volumeSom
+		end
 		local t = os.clock() - inicio
 		for _, pt in partes do
 			local a, f = pt.anim, t * 2 + pt.fase
@@ -2776,6 +2782,9 @@ function MapaView.definirIncidente(self: MapaView, info: any)
 	eu.incidente = { chave = info.chave, raiz = raiz, conexao = conexao }
 	local original = raiz.Destroying:Connect(function()
 		conexao:Disconnect()
+		if som then
+			som:Destroy()
+		end
 	end)
 	local _ = original
 end

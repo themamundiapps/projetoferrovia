@@ -303,6 +303,24 @@ function Som.efeito(nome: string)
 	end
 end
 
+-- Som de ambiente em loop (eventos no mapa). Começa mudo: quem chama controla o volume e destrói o Sound.
+-- nil com os efeitos desligados.
+function Som.ambiente(nome: string): Sound?
+	local id = (Assets.SonsAmbiente :: any)[nome]
+	if not efeitosLigados or not id then
+		return nil
+	end
+	local s = Instance.new("Sound")
+	s.Name = "Ambiente_" .. nome
+	s.SoundId = id
+	s.Looped = true
+	s.Volume = 0
+	s.SoundGroup = grupoEfeitos
+	s.Parent = grupoEfeitos
+	s:Play()
+	return s
+end
+
 function Som.definir(chave: string, valor: boolean)
 	if chave == "musica" then
 		musicaLigada = valor
