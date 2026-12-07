@@ -159,7 +159,10 @@ function IncidenteCard._atualizar(self: IncidenteCard)
 	end
 	local resta = math.max(0, inc.ate - Economia.relogio())
 	local tempo = string.format("%d:%02d", resta // 60, resta % 60)
-	self.lblRotulo.Text = L(`{Emojis.alerta} ACONTECENDO NO MAPA · some em {tempo}`, `{Emojis.alerta} HAPPENING ON THE MAP · gone in {tempo}`)
+	local rotulo = L(`{Emojis.alerta} ACONTECENDO NO MAPA · some em {tempo}`, `{Emojis.alerta} HAPPENING ON THE MAP · gone in {tempo}`)
+	if self.lblRotulo.Text ~= rotulo then
+		self.lblRotulo.Text = rotulo
+	end
 	local ctx = self:_contexto(estado, def, inc.alvo)
 	local simbolo = self.dados.simbolo
 	for i, op in def.opcoes do
@@ -173,9 +176,15 @@ function IncidenteCard._atualizar(self: IncidenteCard)
 				efeitos = L("nada muda", "nothing changes")
 			end
 			local falta = if pode then "" else L(`  ({Emojis.alerta} faltam {Economia.formatar(custo - estado.dinheiro, simbolo)})`, `  ({Emojis.alerta} {Economia.formatar(custo - estado.dinheiro, simbolo)} short)`)
-			b.Text = `<b>{nome}</b>\n<font size="13">{efeitos}{falta}</font>`
-			self.liberado[i] = pode
-			self.est:habilitar(b, pode)
+			-- só mexe no botão quando algo mudou: reescrever a cada segundo fazia a janela piscar
+			local texto = `<b>{nome}</b>\n<font size="13">{efeitos}{falta}</font>`
+			if b.Text ~= texto then
+				b.Text = texto
+			end
+			if self.liberado[i] ~= pode then
+				self.liberado[i] = pode
+				self.est:habilitar(b, pode)
+			end
 		end
 	end
 end
