@@ -492,7 +492,7 @@ Assets.Sons = {
 Assets.SonsAmbiente = {
 	muvuca = "rbxassetid://9114360485", -- Excited Foreign Crowd 4: grupo gritando, protesto (Pro Sound Effects)
 	vapor = "rbxassetid://9125353894", -- Air Release Slow Dull Hiss: vapor vazando da locomotiva quebrada (Pro Sound Effects)
-	chique = "rbxassetid://9117239799", -- Party Crowd 1: conversa sofisticada e risadas, passageiro ilustre (Pro Sound Effects)
+	chique = "rbxassetid://9112842038", -- Party Walla 1: conversa e muitos copos brindando, passageiro ilustre (Pro Sound Effects)
 	festa = "rbxassetid://9112779173", -- Festival Of Fools 1: multidão animada, cornetas (Pro Sound Effects)
 } :: { [string]: string }
 
