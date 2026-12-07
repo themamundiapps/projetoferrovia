@@ -8,7 +8,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Assets = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Assets"))
 
-local VOLUME_MUSICA = 0.15
+local VOLUME_MUSICA = 0.1 -- era 0.15 até 06/12 (o Leonardo pediu a trilha mais baixa)
 local VOLUME_EFEITOS = 0.35
 local FADE = 1.5
 
@@ -305,7 +305,7 @@ end
 
 -- Abaixa a trilha quando um som de ambiente do mapa está audível (0 = normal, 1 = bem baixa).
 function Som.abafar(fator: number)
-	grupoMusica.Volume = VOLUME_MUSICA * (1 - 0.75 * math.clamp(fator, 0, 1))
+	grupoMusica.Volume = VOLUME_MUSICA * (1 - 0.5 * math.clamp(fator, 0, 1))
 end
 
 -- Som de ambiente em loop (eventos no mapa). Começa mudo: quem chama controla o volume e destrói o Sound.
