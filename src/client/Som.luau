@@ -303,6 +303,11 @@ function Som.efeito(nome: string)
 	end
 end
 
+-- Abaixa a trilha quando um som de ambiente do mapa está audível (0 = normal, 1 = bem baixa).
+function Som.abafar(fator: number)
+	grupoMusica.Volume = VOLUME_MUSICA * (1 - 0.75 * math.clamp(fator, 0, 1))
+end
+
 -- Som de ambiente em loop (eventos no mapa). Começa mudo: quem chama controla o volume e destrói o Sound.
 -- nil com os efeitos desligados.
 function Som.ambiente(nome: string): Sound?

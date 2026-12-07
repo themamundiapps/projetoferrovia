@@ -484,6 +484,7 @@ local function aplicarNaTela(estado: any)
 					return if nome then Som.ambiente(nome) else nil
 				end,
 				volume = if def.visual == "festa" then 1.6 else 2.6, -- o grupo de efeitos já abaixa bastante
+				aoVolume = Som.abafar,
 			})
 		else
 			mapa:definirIncidente(nil)

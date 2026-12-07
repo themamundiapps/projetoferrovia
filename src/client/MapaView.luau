@@ -2747,6 +2747,10 @@ function MapaView.definirIncidente(self: MapaView, info: any)
 			local alvo = (info.volume or 0.6) * perto * aproximou
 			volumeSom += (alvo - volumeSom) * math.min(1, dt * 3)
 			som.Volume = volumeSom
+			if info.aoVolume then
+				-- quanto mais perto, mais baixa fica a trilha (a muvuca aparece)
+				info.aoVolume(volumeSom / math.max(info.volume or 1, 0.01))
+			end
 		end
 		local t = os.clock() - inicio
 		for _, pt in partes do
@@ -2783,6 +2787,9 @@ function MapaView.definirIncidente(self: MapaView, info: any)
 		conexao:Disconnect()
 		if som then
 			som:Destroy()
+		end
+		if info.aoVolume then
+			info.aoVolume(0)
 		end
 	end)
 	local _ = original
