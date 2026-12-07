@@ -490,7 +490,9 @@ Assets.Sons = {
 
 -- Sons de ambiente dos eventos no mapa (em loop; o volume sobe quando o jogador chega perto)
 Assets.SonsAmbiente = {
-	muvuca = "rbxassetid://9112885241", -- Theater Crowd 1: muita gente falando ao mesmo tempo (Pro Sound Effects)
+	muvuca = "rbxassetid://9114360485", -- Excited Foreign Crowd 4: grupo gritando, protesto (Pro Sound Effects)
+	vapor = "rbxassetid://9125353894", -- Air Release Slow Dull Hiss: vapor vazando da locomotiva quebrada (Pro Sound Effects)
+	chique = "rbxassetid://9117239799", -- Party Crowd 1: conversa sofisticada e risadas, passageiro ilustre (Pro Sound Effects)
 	festa = "rbxassetid://9112779173", -- Festival Of Fools 1: multidão animada, cornetas (Pro Sound Effects)
 } :: { [string]: string }
 

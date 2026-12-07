@@ -480,10 +480,11 @@ local function aplicarNaTela(estado: any)
 				placas = placas,
 				-- muvuca nos protestos e greves, multidão animada na festa
 				criarSom = function()
-					local nome = if def.visual == "festa" then "festa" elseif def.visual == "protesto" or def.visual == "greve" then "muvuca" else nil
+					local nome = ({ festa = "festa", protesto = "muvuca", greve = "muvuca", quebra = "vapor", vip = "chique" } :: any)[def.visual]
 					return if nome then Som.ambiente(nome) else nil
 				end,
-				volume = if def.visual == "festa" then 1.6 else 6, -- a muvuca é uma gravação baixa; o grupo de efeitos ainda abaixa
+				-- volume de cada um (o grupo de efeitos ainda multiplica por 0,35)
+				volume = ({ festa = 1.6, protesto = 2.5, greve = 2.5, quebra = 2.5, vip = 2 } :: any)[def.visual] or 1.5,
 				aoVolume = Som.abafar,
 			})
 		else

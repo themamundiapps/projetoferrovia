@@ -2611,8 +2611,24 @@ function MapaView.definirIncidente(self: MapaView, info: any)
 		return
 	end
 	if eu.incidente then
-		eu.incidente.raiz:Destroy()
+		-- sai rápido: fica transparente, encolhe um pouco e o som abaixa junto
+		local velho = eu.incidente
 		eu.incidente = nil
+		velho.saindo = true
+		local tempo = TweenInfo.new(0.3, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+		TweenService:Create(velho.escala, tempo, { Scale = 0.6 }):Play()
+		for _, d in velho.raiz:GetDescendants() do
+			if d:IsA("TextLabel") then
+				TweenService:Create(d, tempo, { TextTransparency = 1, BackgroundTransparency = 1 }):Play()
+			elseif d:IsA("Frame") then
+				TweenService:Create(d, tempo, { BackgroundTransparency = 1 }):Play()
+			elseif d:IsA("UIStroke") then
+				TweenService:Create(d, tempo, { Transparency = 1 }):Play()
+			end
+		end
+		task.delay(0.32, function()
+			velho.raiz:Destroy()
+		end)
 	end
 	if not info or not info.pos then
 		return
@@ -2732,12 +2748,19 @@ function MapaView.definirIncidente(self: MapaView, info: any)
 	local inicio = os.clock()
 	-- som de ambiente (muvuca, festa): só se ouve de perto, com zoom e o desenho perto do meio da tela
 	local som: Sound? = if info.criarSom then info.criarSom() else nil
+	local estado = { saindo = false }
 	local volumeSom = 0
 	local conexao = RunService.RenderStepped:Connect(function(dt: number)
 		local z = self.zoom
 		local p = info.pos * z
 		raiz.Position = UDim2.fromOffset(math.round(p.X), math.round(p.Y - 6))
-		if som then
+		if som and estado.saindo then
+			-- saindo: o som cai até zero em ~0,3 s
+			som.Volume = math.max(0, som.Volume - (info.volume or 1) * dt / 0.3)
+			if info.aoVolume then
+				info.aoVolume(som.Volume / math.max(info.volume or 1, 0.01))
+			end
+		elseif som then
 			local tela = self.raiz.AbsoluteSize
 			local centro = self.raiz.AbsolutePosition + tela / 2
 			local aqui = raiz.AbsolutePosition + raiz.AbsoluteSize / 2
@@ -2782,7 +2805,14 @@ function MapaView.definirIncidente(self: MapaView, info: any)
 		end
 	end)
 	table.insert(self.conexoes, conexao)
-	eu.incidente = { chave = info.chave, raiz = raiz, conexao = conexao }
+	eu.incidente = setmetatable({ chave = info.chave, raiz = raiz, conexao = conexao, escala = escala }, {
+		__newindex = function(t, k, v)
+			if k == "saindo" then
+				estado.saindo = v
+			end
+			rawset(t, k, v)
+		end,
+	})
 	local original = raiz.Destroying:Connect(function()
 		conexao:Disconnect()
 		if som then
