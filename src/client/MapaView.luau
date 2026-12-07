@@ -2710,23 +2710,22 @@ function MapaView.definirIncidente(self: MapaView, info: any)
 			emoji("🎈", x, -62 + (i % 2) * 10, 24, "balao", i * 1.1, 2)
 		end
 	end
-	-- selo "toque aqui" em cima: um ponto de exclamação que pulsa, na cor de destaque da era
+	-- "!" em cima, grande, branco com contorno escuro, pulsando: dá para tocar
 	local selo = novo("TextLabel", {
 		Name = "Selo",
 		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.new(0.5, 0, 0, 2),
-		Size = UDim2.fromOffset(26, 26),
-		BackgroundColor3 = c.accent,
+		Position = UDim2.new(0.5, 0, 0, -6),
+		Size = UDim2.fromOffset(40, 50),
+		BackgroundTransparency = 1,
 		Text = "!",
-		FontFace = self.era.fontes.display,
-		TextSize = 20,
+		FontFace = Font.new("rbxasset://fonts/families/Bangers.json"),
+		TextSize = 52,
 		TextColor3 = Color3.new(1, 1, 1),
 		ZIndex = zBase + 12,
 	}, raiz) :: TextLabel
-	novo("UICorner", { CornerRadius = UDim.new(1, 0) }, selo)
-	novo("UIStroke", { Color = Color3.new(1, 1, 1), Thickness = 2, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, selo)
+	novo("UIStroke", { Color = Color3.fromRGB(25, 18, 14), Thickness = 3.5, ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual }, selo)
 	local pulso = novo("UIScale", {}, selo) :: UIScale
-	TweenService:Create(pulso, TweenInfo.new(0.5, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { Scale = 1.25 }):Play()
+	TweenService:Create(pulso, TweenInfo.new(0.5, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { Scale = 1.2 }):Play()
 	raiz.Activated:Connect(function()
 		self.aoIncidente:Fire()
 	end)
@@ -2742,9 +2741,9 @@ function MapaView.definirIncidente(self: MapaView, info: any)
 			local tela = self.raiz.AbsoluteSize
 			local centro = self.raiz.AbsolutePosition + tela / 2
 			local aqui = raiz.AbsolutePosition + raiz.AbsoluteSize / 2
-			local perto = math.clamp(1 - (aqui - centro).Magnitude / (0.55 * math.max(tela.X, tela.Y, 1)), 0, 1)
+			local perto = math.clamp(1 - (aqui - centro).Magnitude / (0.8 * math.max(tela.X, tela.Y, 1)), 0, 1)
 			local zoomRel = z / math.max(self.zoomMin, 0.01)
-			local aproximou = math.clamp((zoomRel - 1.8) / 1.6, 0, 1)
+			local aproximou = math.clamp((zoomRel - 1.5) / 1.5, 0, 1)
 			local alvo = (info.volume or 0.6) * perto * aproximou
 			volumeSom += (alvo - volumeSom) * math.min(1, dt * 3)
 			som.Volume = volumeSom
